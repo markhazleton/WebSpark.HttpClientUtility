@@ -1,16 +1,4 @@
 {
-    "chat.promptFilesRecommendations": {
-        "speckit.constitution": true,
-        "speckit.specify": true,
-        "speckit.plan": true,
-        "speckit.tasks": true,
-        "speckit.implement": true,
-        "devspark.constitution": true,
-        "devspark.specify": true,
-        "devspark.plan": true,
-        "devspark.tasks": true,
-        "devspark.implement": true
-    },
     "chat.tools.terminal.autoApprove": {
         ".devspark/scripts/bash/": true,
         ".devspark/scripts/powershell/": true
