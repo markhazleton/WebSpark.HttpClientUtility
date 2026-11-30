@@ -109,7 +109,7 @@ We welcome contributions! Here's how you can help:
 
 1. **Report Issues**: Found a bug? [Open an issue](https://github.com/markhazleton/WebSpark.HttpClientUtility/issues)
 2. **Suggest Features**: Have an idea? [Start a discussion](https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions)
-3. **Submit PRs**: Want to contribute code? [Read the contributing guide](https://github.com/markhazleton/WebSpark.HttpClientUtility/blob/main/documentation/CONTRIBUTING.md)
+3. **Submit PRs**: Want to contribute code? [Read the contributing guide](https://github.com/markhazleton/WebSpark.HttpClientUtility/blob/main/.github/CONTRIBUTING.md)
 
 ### Development Setup
 
