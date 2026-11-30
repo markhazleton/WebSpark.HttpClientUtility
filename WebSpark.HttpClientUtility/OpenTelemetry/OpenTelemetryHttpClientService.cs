@@ -17,7 +17,7 @@ namespace WebSpark.HttpClientUtility.OpenTelemetry;
 /// - Error tracking and correlation
 /// - Integration with observability platforms
 /// </remarks>
-public class OpenTelemetryHttpClientService : IHttpClientService
+public class OpenTelemetryHttpClientService : IHttpClientService, IDisposable
 {
     private readonly IHttpClientService _innerService;
     private readonly ILogger<OpenTelemetryHttpClientService> _logger;
@@ -250,5 +250,7 @@ public class OpenTelemetryHttpClientService : IHttpClientService
         {
             disposableService.Dispose();
         }
+
+        GC.SuppressFinalize(this);
     }
 }

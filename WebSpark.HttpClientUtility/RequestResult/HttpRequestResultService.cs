@@ -23,8 +23,9 @@ namespace WebSpark.HttpClientUtility.RequestResult;
 public class HttpRequestResultService(
     ILogger<HttpRequestResultService> _logger,
     IConfiguration _configuration,
-    HttpClient httpClient) : IHttpRequestResultService
+    HttpClient httpClient) : IHttpRequestResultService, IDisposable, IAsyncDisposable
 {
+    private bool _disposed;
     private readonly HttpClient _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
     private readonly ILogger<HttpRequestResultService> _logger = _logger ?? throw new ArgumentNullException(nameof(_logger));
     private readonly CurlCommandSaver _curlCommandSaver = new(_logger, _configuration);
@@ -392,5 +393,64 @@ public class HttpRequestResultService(
 
         // Return a completed task with the modified httpSendResults
         return Task.FromResult(httpSendResults);
+    }
+
+    /// <summary>
+    /// Releases resources owned by this service and writes any pending cURL command records.
+    /// The injected <see cref="HttpClient"/> is not disposed; its lifetime belongs to the caller
+    /// or to <see cref="IHttpClientFactory"/>.
+    /// </summary>
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Asynchronously releases resources owned by this service and writes any pending cURL command
+    /// records without blocking. The DI container calls this when an async scope is disposed.
+    /// The injected <see cref="HttpClient"/> is not disposed.
+    /// </summary>
+    /// <returns>A task that completes when cleanup is finished.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        await DisposeAsyncCore().ConfigureAwait(false);
+        Dispose(disposing: false);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Releases resources owned by this service.
+    /// </summary>
+    /// <param name="disposing">True when called from <see cref="Dispose()"/>; false from a finalizer or after async disposal.</param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (disposing)
+        {
+            _curlCommandSaver.Dispose();
+        }
+
+        _disposed = true;
+    }
+
+    /// <summary>
+    /// Performs the asynchronous cleanup for <see cref="DisposeAsync"/>. Derived classes overriding
+    /// this should call the base implementation.
+    /// </summary>
+    /// <returns>A task that completes when cleanup is finished.</returns>
+    protected virtual async ValueTask DisposeAsyncCore()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        await _curlCommandSaver.DisposeAsync().ConfigureAwait(false);
+        _disposed = true;
     }
 }
