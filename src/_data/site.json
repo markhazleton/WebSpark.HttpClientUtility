@@ -3,6 +3,7 @@
   "title": "WebSpark.HttpClientUtility - Production-Ready HttpClient Wrapper",
   "description": "A comprehensive HttpClient wrapper for .NET 8+ with resilience, caching, telemetry, and web crawling capabilities.",
   "url": "https://httpclientutility.makeboldspark.com",
+  "demoUrl": "https://httpclientdecorator.makeboldspark.com/",
   "repositoryUrl": "https://github.com/markhazleton/WebSpark.HttpClientUtility",
   "nugetUrl": "https://www.nuget.org/packages/WebSpark.HttpClientUtility",
   "issueTrackerUrl": "https://github.com/markhazleton/WebSpark.HttpClientUtility/issues",

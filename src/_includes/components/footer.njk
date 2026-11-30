@@ -4,6 +4,7 @@
       <div class="footer-section">
         <h3>{{ site.name }}</h3>
         <p>Version {{ nuget.version }}</p>
+        <p>See it in action: <a href="{{ site.demoUrl }}" target="_blank" rel="noopener noreferrer">HttpClientDecorator live demo</a></p>
         {% if nuget.cached %}
         <p class="cache-notice">⚠️ Data cached: {{ nuget.cacheTimestamp }}</p>
         {% endif %}

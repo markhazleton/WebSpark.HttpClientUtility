@@ -29,9 +29,20 @@
       "label": "About",
       "url": "/about/",
       "order": 6
+    },
+    {
+      "label": "Live Demo",
+      "url": "https://httpclientdecorator.makeboldspark.com/",
+      "order": 7,
+      "external": true
     }
   ],
   "footer": [
+    {
+      "label": "Live Demo",
+      "url": "https://httpclientdecorator.makeboldspark.com/",
+      "external": true
+    },
     {
       "label": "GitHub",
       "url": "https://github.com/markhazleton/WebSpark.HttpClientUtility",
