@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This is a production-ready **NuGet library** that provides a comprehensive HttpClient wrapper with resilience, caching, telemetry, and web crawling capabilities. Target frameworks: .NET 8 LTS (until Nov 2026), .NET 9, and .NET 10 LTS (until Nov 2028).
+This is a production-ready **NuGet library** that provides a comprehensive HttpClient wrapper with resilience, caching, telemetry, and web crawling capabilities. Target frameworks: `net8.0`, `net9.0`, and `net10.0` (.NET 10 LTS, supported until Nov 2028). .NET 8 reached end of support on 2026-11-10 but stays a target until the next MAJOR release, because dropping a target framework is a breaking change.
 
 **Core Purpose**: Eliminate boilerplate HTTP code while providing enterprise-grade features through simple, fluent dependency injection.
 
@@ -37,7 +37,8 @@ IHttpRequestResultService service = HttpRequestResultService; // Base
     - `MemoryCache/` - Response caching infrastructure
     - `OpenTelemetry/` - Optional OTLP integration
     - `StringConverter/` - JSON serialization abstraction (System.Text.Json default, Newtonsoft opt-in)
-- `WebSpark.HttpClientUtility.Test/` - MSTest-based tests (252+ passing)
+- `WebSpark.HttpClientUtility.Test/` - MSTest-based tests for the base package (the passing count must not decrease)
+- `WebSpark.HttpClientUtility.Crawler.Test/` - MSTest-based tests for the crawler package
 - `WebSpark.HttpClientUtility.Web/` - Demo ASP.NET Core app
 
 ## Developer Workflows
@@ -175,7 +176,7 @@ public async Task<HttpRequestResult<T>> SendAsync<T>(HttpRequestResult<T> reques
 ### 6. Code Analysis
 
 - **WarningLevel**: 5 (highest)
-- **TreatWarningsAsErrors**: false (but keep warnings minimal)
+- **TreatWarningsAsErrors**: true (set in `Directory.Build.props`; includes NuGet audit warnings like NU1902, so a new advisory against a dependency fails restore until the dependency is updated; do not suppress it)
 - **EnableNETAnalyzers**: true
 - **Suppress CA2007 in tests** (ConfigureAwait not needed)
 - **Always review and fix warnings**: After writing new code, run `dotnet build` and address any warnings. Most warnings indicate real issues or non-idiomatic patterns that should be corrected before committing.
@@ -237,7 +238,8 @@ Uses `Microsoft.Extensions.Caching.Memory.IMemoryCache`. Cache keys are request 
 
 ## Version History Context
 
-- **v2.5.0** (current): Lockstep version bump; demo app pinned to net10.0 only; Vite manifest moved out of hidden dir
+- **v2.5.1**: Dependency updates
+- **v2.5.0**: Lockstep version bump; demo app pinned to net10.0 only; Vite manifest moved out of hidden dir
 - **v2.0.0**: Package split — base package + Crawler extension package; atomic CI/CD publishing
 - **v1.4.0**: Added .NET 8 LTS support, simplified DI registration
 - **v1.3.2**: Fixed test reliability, improved mock patterns
@@ -277,8 +279,8 @@ See `CHANGELOG.md` for full history.
 - **Lockstep Versioning**: Both packages always have identical version numbers
 - **Atomic Releases**: Single CI/CD workflow builds, tests, and publishes both packages atomically
 - **Shared Signing Key**: Both packages signed with `HttpClientUtility.snk` for assembly compatibility
-- **Test Split**: ~400 base tests + ~130 crawler tests in separate MSTest projects
-- **Migration Path**: Clear decision tree in `specs/003-split-nuget-packages/quickstart.md` (80% of users need no code changes)
+- **Test Split**: Base and crawler tests live in separate MSTest projects (`WebSpark.HttpClientUtility.Test`, `WebSpark.HttpClientUtility.Crawler.Test`)
+- **Migration Path**: "Upgrading from v1.x" section of `README.md` (non-crawler users need no code changes)
 
 ### Ongoing Maintenance Notes
 
@@ -292,9 +294,5 @@ When working in the split architecture:
 
 **Reference Documents**:
 
-- Specification: `specs/003-split-nuget-packages/spec.md`
-- Implementation Plan: `specs/003-split-nuget-packages/plan.md`
-- Research: `specs/003-split-nuget-packages/research.md`
-- Data Model: `specs/003-split-nuget-packages/data-model.md`
-- API Contracts: `specs/003-split-nuget-packages/contracts/`
-- Migration Guide: `specs/003-split-nuget-packages/quickstart.md`
+- Release notes: `CHANGELOG.md`, `[2.0.0]` entry
+- Migration Guide: "Upgrading from v1.x" section of `README.md`
