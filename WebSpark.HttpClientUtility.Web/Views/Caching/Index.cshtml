@@ -1,179 +1,147 @@
 @{
-    ViewData["Title"] = "Response Caching";
+    ViewData["Title"] = "Response caching";
 }
 
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-lg-12">
- <h1>⚡ Response Caching</h1>
- <p class="lead">Automatic HTTP response caching with configurable TTL to reduce API calls and improve performance</p>
+<header class="page-header">
+    <p class="eyebrow">Reliability and speed</p>
+    <h1>Response caching</h1>
+    <p class="lead">
+        Cache HTTP responses in memory for as long as you choose. Repeat calls return in milliseconds and your
+        upstream API sees fewer requests.
+    </p>
+</header>
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h2 class="h5 mb-0">Cached request</h2>
+    </div>
+    <div class="card-body">
+        <p>This request is cached for five minutes. Run it more than once and compare the durations.</p>
+        <form action="/Caching/CachedRequest" method="get">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="category">Category</label>
+                    <select id="category" name="category" class="form-select">
+                        <option value="Programming">Programming</option>
+                        <option value="Misc">Miscellaneous</option>
+                        <option value="Pun">Pun</option>
+                    </select>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-play-circle" aria-hidden="true"></i> Run cached request
+                    </button>
+                </div>
+            </div>
+        </form>
+        <div class="alert alert-info mt-3 mb-0">
+            <i class="bi bi-info-circle" aria-hidden="true"></i> <strong>Tip:</strong> the first request goes to the
+            API. Every repeat within five minutes comes straight from the cache.
         </div>
     </div>
+</div>
 
-    <div class="row mt-4">
-   <div class="col-md-12">
-     <div class="card shadow-sm mb-4">
-   <div class="card-header bg-info text-white">
-<h5 class="mb-0">Cached Request Demo</h5>
-     </div>
-  <div class="card-body">
-    <p>This request will be cached for 5 minutes. Run it multiple times to see the performance improvement!</p>
-      <form action="/Caching/CachedRequest" method="get">
-     <div class="row">
-     <div class="col-md-6">
-   <label class="form-label">Category</label>
- <select name="category" class="form-select">
-        <option value="Programming">Programming</option>
-    <option value="Misc">Miscellaneous</option>
-        <option value="Pun">Pun</option>
-     </select>
-    </div>
-        <div class="col-md-6 d-flex align-items-end">
-       <button type="submit" class="btn btn-info w-100">
-      <i class="bi bi-play-circle"></i> Execute Cached Request
-       </button>
- </div>
-  </div>
-    </form>
-      <div class="alert alert-warning mt-3">
-  <i class="bi bi-info-circle"></i> <strong>Tip:</strong> Click the button multiple times to see caching in action. 
-       The first request will hit the API, subsequent requests will return instantly from cache!
-       </div>
-      </div>
-     </div>
- </div>
-    </div>
+<section class="section-gap" aria-labelledby="how-title">
+    <p class="eyebrow">How it works</p>
+    <h2 id="how-title" class="section-title">Five steps, handled for you</h2>
+    <ol class="prose">
+        <li><strong>First request:</strong> the response is fetched from the API and stored in memory.</li>
+        <li><strong>Cache key:</strong> a unique key is built from the request URL and method.</li>
+        <li><strong>Repeat requests:</strong> calls with the same key return straight from the cache.</li>
+        <li><strong>Expiry:</strong> after the duration you set, for example five minutes, the entry expires.</li>
+        <li><strong>Refresh:</strong> the next request after expiry fetches fresh data and caches it again.</li>
+    </ol>
+</section>
 
-    <!-- How It Works -->
-    <div class="row mt-4">
- <div class="col-lg-12">
-       <div class="card">
-  <div class="card-header">
-    <h5 class="mb-0">🔧 How It Works</h5>
-  </div>
-      <div class="card-body">
-       <ol>
-     <li><strong>First Request:</strong> When you make a request with caching enabled, it fetches from the API and stores the response in memory</li>
-       <li><strong>Cache Key:</strong> A unique key is generated based on the request URL and method</li>
-       <li><strong>Subsequent Requests:</strong> Future requests with the same key return instantly from cache</li>
-      <li><strong>TTL Expiration:</strong> After the specified duration (e.g., 5 minutes), the cache entry expires</li>
-       <li><strong>Auto Refresh:</strong> Next request after expiration fetches fresh data and updates the cache</li>
- </ol>
- </div>
-  </div>
- </div>
-    </div>
+<section class="section-gap" aria-labelledby="code-title">
+    <p class="eyebrow">In your code</p>
+    <h2 id="code-title" class="section-title">Register the cache, then set a duration</h2>
 
-    <!-- Code Example -->
- <div class="row mt-4">
-        <div class="col-lg-12">
-   <div class="card">
-  <div class="card-header">
-      <h5 class="mb-0">📝 Code Example</h5>
-       </div>
-<div class="card-body">
-        <h6>Configuration in Program.cs</h6>
-    <pre class="bg-dark text-light p-3 rounded"><code>// Add Memory Cache
+    <h3 class="h6">Program.cs</h3>
+    <pre class="code-block"><code>// Add the memory cache
 builder.Services.AddMemoryCache();
 
-// Add caching decorator to the service chain
+// Add the caching decorator to the service chain
 builder.Services.AddScoped&lt;IHttpRequestResultService&gt;(provider =>
 {
     IHttpRequestResultService service = provider.GetRequiredService&lt;HttpRequestResultService&gt;();
-    
-    // Wrap with caching decorator
+
+    // Wrap with the caching decorator
     service = new HttpRequestResultServiceCache(
-  provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceCache&gt;&gt;(),
+        provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceCache&gt;&gt;(),
         service,
-     provider.GetRequiredService&lt;IMemoryCache&gt;()
+        provider.GetRequiredService&lt;IMemoryCache&gt;()
     );
-    
+
     return service;
 });</code></pre>
 
-       <h6 class="mt-4">Usage in Application Code</h6>
-   <pre class="bg-dark text-light p-3 rounded"><code>// Create request with caching enabled
+    <h3 class="h6 mt-4">Application code</h3>
+    <pre class="code-block"><code>// Create a request with caching enabled
 var request = new HttpRequestResult&lt;JokeResponse&gt;
 {
     RequestPath = "https://v2.jokeapi.dev/joke/Programming?safe-mode",
     RequestMethod = HttpMethod.Get,
-CacheDurationMinutes = 5 // Cache for 5 minutes
+    CacheDurationMinutes = 5 // Cache for 5 minutes
 };
 
 var result = await _requestResultService.HttpSendRequestResultAsync(request);
 
-// Check if response came from cache
+// Check whether the response came from the cache
 var isCacheHit = result.RequestContext.TryGetValue("CacheHit", out var hit) && (bool)hit;
 
 if (isCacheHit)
 {
-    Console.WriteLine($"✓ Response from cache! (Age: {result.RequestContext["CacheAge"]})");
+    Console.WriteLine($"Response from cache (age: {result.RequestContext["CacheAge"]})");
 }
 else
 {
-    Console.WriteLine("↻ Fresh response from API, now cached");
+    Console.WriteLine("Fresh response from the API, now cached");
 }</code></pre>
-     </div>
+</section>
+
+<section class="section-gap" aria-labelledby="perf-title">
+    <div class="row g-5">
+        <div class="col-lg-6">
+            <p class="eyebrow">Why it helps</p>
+            <h2 id="perf-title" class="section-title">Faster pages, fewer API calls</h2>
+            <ul>
+                <li><strong>Lower latency:</strong> near-instant responses from memory.</li>
+                <li><strong>Lower API costs:</strong> fewer calls to metered services.</li>
+                <li><strong>Less upstream load:</strong> lighter traffic on the APIs you depend on.</li>
+                <li><strong>Rate-limit headroom:</strong> stay inside published limits.</li>
+                <li><strong>Graceful degradation:</strong> cached data is still there if the API slows down.</li>
+            </ul>
         </div>
- </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="h5 mb-0">Typical performance</h3>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Request</th>
+                                <th scope="col">Typical duration</th>
+                                <th scope="col">Difference</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>First request (API)</td>
+                                <td>200 to 500 ms</td>
+                                <td>Baseline</td>
+                            </tr>
+                            <tr class="table-success">
+                                <td>Cached request</td>
+                                <td>1 to 5 ms</td>
+                                <td><strong>About 99% faster</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
-
-    <!-- Benefits -->
-    <div class="row mt-4">
-        <div class="col-lg-12">
-       <div class="alert alert-success">
-      <h5><i class="bi bi-check-circle"></i> Benefits of Caching</h5>
-       <div class="row">
-      <div class="col-md-6">
-   <ul>
-   <li><strong>Reduced Latency:</strong> Near-instant responses from cache</li>
-        <li><strong>Lower API Costs:</strong> Fewer API calls = lower costs</li>
-  <li><strong>Better Performance:</strong> Faster page loads and better UX</li>
-       </ul>
-     </div>
-   <div class="col-md-6">
-    <ul>
-        <li><strong>Reduced Load:</strong> Less stress on external APIs</li>
-       <li><strong>Rate Limit Protection:</strong> Stay within API rate limits</li>
-      <li><strong>Offline Capability:</strong> Serve cached data even if API is down</li>
-</ul>
-     </div>
-   </div>
-</div>
-  </div>
-    </div>
-
-    <!-- Performance Comparison -->
-    <div class="row mt-4">
-     <div class="col-lg-12">
-   <div class="card border-primary">
-        <div class="card-header bg-primary text-white">
-      <h5 class="mb-0">📊 Expected Performance</h5>
-      </div>
-       <div class="card-body">
-      <table class="table table-striped">
-       <thead>
-       <tr>
-     <th>Request Type</th>
-        <th>Typical Duration</th>
-     <th>Improvement</th>
-       </tr>
-    </thead>
-       <tbody>
-  <tr>
-     <td><strong>First Request (API)</strong></td>
-     <td>200-500ms</td>
-     <td>Baseline</td>
-   </tr>
-       <tr class="table-success">
-       <td><strong>Cached Request</strong></td>
-       <td>1-5ms</td>
-      <td><span class="badge bg-success">99% faster! ⚡</span></td>
-      </tr>
-       </tbody>
-  </table>
- </div>
-   </div>
-   </div>
-    </div>
-</div>
+</section>

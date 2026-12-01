@@ -30,12 +30,12 @@ public class FeatureCardViewModel
 {
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
+    /// <summary>Bootstrap Icons class name, for example <c>bi-globe2</c>.</summary>
     public string Icon { get; set; } = string.Empty;
     public string DemoUrl { get; set; } = string.Empty;
     public string Category { get; set; } = string.Empty;
     public List<string> KeyFeatures { get; set; } = new();
     public string BadgeText { get; set; } = string.Empty;
-    public string BadgeColor { get; set; } = "primary";
 }
 
 /// <summary>

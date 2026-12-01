@@ -1,0 +1,45 @@
+/**
+ * Make Bold brand webfonts (self-hosted, Latin subset, WOFF2).
+ * Be Vietnam Pro: display and headings. Inter Tight: body and UI.
+ * Both are licensed under the SIL Open Font License 1.1 (see ../fonts/OFL-*.txt).
+ */
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/BeVietnamPro-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/BeVietnamPro-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../fonts/BeVietnamPro-ExtraBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/InterTight-Variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/InterTight-Italic-Variable.woff2') format('woff2');
+}

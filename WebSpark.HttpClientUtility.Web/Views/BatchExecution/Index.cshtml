@@ -1,44 +1,98 @@
 @model WebSpark.HttpClientUtility.Web.Models.BatchExecutionPageViewModel
 @using System.Text.Json
 @{
-    ViewData["Title"] = "Batch Execution Demo";
+    ViewData["Title"] = "Batch execution";
     var sampleJson = JsonSerializer.Serialize(Model.SampleRequest, new JsonSerializerOptions { WriteIndented = true });
 }
 
-<div class="container py-4">
-    <h1 class="mb-3">Batch Execution Demo</h1>
-    <p class="text-muted">Submit a batch run and watch live progress updates from polling endpoints.</p>
+<header class="page-header">
+    <p class="eyebrow">Live demo</p>
+    <h1>Batch execution</h1>
+    <p class="lead">
+        Describe a batch of requests in JSON, start the run and watch progress update live. When it finishes you
+        get success counts, failures and P95 latency.
+    </p>
+</header>
 
-    <div class="alert alert-info">
-        Demo runs are capped at <strong>@Model.DemoMaxPlannedRequests</strong> planned requests.
-        This sample is preconfigured for UISampleSpark employee endpoints.
-        <a href="https://ui.makeboldspark.com" target="_blank" rel="noopener noreferrer">Visit UISampleSpark website</a>
-        or review
-        <a href="https://ui.makeboldspark.com/swagger/v1/swagger.json" target="_blank" rel="noopener noreferrer">Swagger JSON</a>.
+<div class="alert alert-info">
+    Demo runs are capped at <strong>@Model.DemoMaxPlannedRequests</strong> planned requests. The sample below
+    calls the UISampleSpark employee endpoints:
+    <a href="https://ui.makeboldspark.com" target="_blank" rel="noopener noreferrer">visit UISampleSpark</a>
+    or review its
+    <a href="https://ui.makeboldspark.com/swagger/v1/swagger.json" target="_blank" rel="noopener noreferrer">Swagger JSON</a>.
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Batch configuration</h2>
+            </div>
+            <div class="card-body">
+                <label for="batchInput" class="form-label">Configuration JSON</label>
+                <textarea id="batchInput" class="form-control font-monospace" rows="16">@sampleJson</textarea>
+            </div>
+            <div class="card-footer">
+                <button id="startRunButton" class="btn btn-primary">Start run</button>
+            </div>
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label for="batchInput" class="form-label">Batch Configuration JSON</label>
-        <textarea id="batchInput" class="form-control" rows="16">@sampleJson</textarea>
-    </div>
-
-    <button id="startRunButton" class="btn btn-primary">Start Run</button>
-
-    <hr class="my-4" />
-
-    <div id="statusPanel" class="d-none">
-        <h2 class="h4">Run Status</h2>
-        <p><strong>Run ID:</strong> <span id="runId">-</span></p>
-        <p><strong>Status:</strong> <span id="runStatus">-</span></p>
-        <p><strong>Progress:</strong> <span id="runProgress">0/0</span></p>
-        <p><strong>Success:</strong> <span id="successCount">0</span> | <strong>Failure:</strong> <span id="failureCount">0</span></p>
-        <p><strong>P95 (ms):</strong> <span id="p95">0</span></p>
-    </div>
-
-    <div id="resultPanel" class="d-none">
-        <h2 class="h4 mt-4">Completed Results</h2>
-        <pre id="resultJson" class="bg-light border p-3 rounded" style="max-height: 320px; overflow:auto;"></pre>
+    <div class="col-lg-5">
+        <div id="statusPanel" class="card shadow-sm batch-status d-none" aria-live="polite">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Run status</h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="metric">
+                            <p class="metric-label">Run ID</p>
+                            <p class="mb-0"><code id="runId">-</code></p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric h-100">
+                            <p class="metric-label">Status</p>
+                            <p class="metric-value fs-6" id="runStatus">-</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric h-100">
+                            <p class="metric-label">Progress</p>
+                            <p class="metric-value" id="runProgress">0/0</p>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="metric h-100">
+                            <p class="metric-label">Success</p>
+                            <p class="metric-value text-success" id="successCount">0</p>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="metric h-100">
+                            <p class="metric-label">Failure</p>
+                            <p class="metric-value text-danger" id="failureCount">0</p>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="metric h-100">
+                            <p class="metric-label">P95 (ms)</p>
+                            <p class="metric-value" id="p95">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="run-placeholder metric h-100 d-flex flex-column justify-content-center text-center p-4">
+            <i class="bi bi-hourglass-split fs-2 text-primary mb-2" aria-hidden="true"></i>
+            <p class="mb-0 text-muted">Start a run to see live progress here.</p>
+        </div>
     </div>
 </div>
 
-
+<div id="resultPanel" class="d-none section-gap">
+    <p class="eyebrow">Results</p>
+    <h2 class="section-title">Completed run</h2>
+    <pre id="resultJson" class="code-block result-json"></pre>
+</div>

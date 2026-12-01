@@ -1,118 +1,106 @@
 @{
-    ViewData["Title"] = "Request Result Pattern";
+    ViewData["Title"] = "Request result";
 }
 
-<div class="container mt-4">
-    <div class="row">
-   <div class="col-lg-12">
-      <h1>📊 Request Result Pattern</h1>
-<p class="lead">Rich HTTP responses with correlation IDs, timing metrics, caller information, and comprehensive error tracking</p>
+<header class="page-header">
+    <p class="eyebrow">Core demo</p>
+    <h1>Request result</h1>
+    <p class="lead">
+        HttpRequestResult returns more than a response. Each call carries its correlation ID, timing, caller
+        information and a full error list, so you can see what happened without adding more logging.
+    </p>
+</header>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Request with full context</h2>
+            </div>
+            <div class="card-body">
+                <p>Fetch a joke and get the correlation ID, timing and context back with it.</p>
+                <form action="/RequestResult/BasicRequest" method="get">
+                    <div class="mb-3">
+                        <label class="form-label" for="category">Category</label>
+                        <select id="category" name="category" class="form-select">
+                            <option value="Programming">Programming</option>
+                            <option value="Misc">Miscellaneous</option>
+                            <option value="Pun">Pun</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-play-circle" aria-hidden="true"></i> Run with context
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 
-    <div class="row mt-4">
-<div class="col-md-6">
-   <div class="card shadow-sm mb-4">
-    <div class="card-header bg-primary text-white">
-       <h5 class="mb-0">Basic Request with Context</h5>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Request with custom headers</h2>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <p>Add your own headers to a request and see them carried through.</p>
+                <form action="/RequestResult/WithHeaders" method="get" class="mt-auto">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-play-circle" aria-hidden="true"></i> Run with headers
+                    </button>
+                </form>
+            </div>
         </div>
-     <div class="card-body">
-     <p>Get a joke with full request context, correlation ID, and timing metrics</p>
-     <form action="/RequestResult/BasicRequest" method="get">
-        <div class="mb-3">
-  <label class="form-label">Category</label>
-        <select name="category" class="form-select">
-<option value="Programming">Programming</option>
-     <option value="Misc">Miscellaneous</option>
- <option value="Pun">Pun</option>
-  </select>
-        </div>
-    <button type="submit" class="btn btn-primary w-100">
-       <i class="bi bi-play-circle"></i> Execute with Context
-      </button>
-   </form>
-  </div>
-  </div>
-        </div>
+    </div>
+</div>
 
-  <div class="col-md-6">
- <div class="card shadow-sm mb-4">
-    <div class="card-header bg-success text-white">
-    <h5 class="mb-0">Request with Custom Headers</h5>
+<section class="section-gap" aria-labelledby="features-title">
+    <p class="eyebrow">What you get back</p>
+    <h2 id="features-title" class="section-title">Everything about the call, in one object</h2>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="benefit">
+                <h3>Context</h3>
+                <ul class="mb-0">
+                    <li>Correlation ID for request tracking</li>
+                    <li>Request duration in milliseconds</li>
+                    <li>Caller member name, file path and line number</li>
+                    <li>Request and response timestamps</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="benefit">
+                <h3>Errors</h3>
+                <ul class="mb-0">
+                    <li>A complete error list</li>
+                    <li>HTTP status code and success flag</li>
+                    <li>Request context dictionary</li>
+                    <li>Exception detail and structured logging</li>
+                </ul>
+            </div>
+        </div>
     </div>
-     <div class="card-body">
-    <p>Demonstrates adding custom headers to HTTP requests</p>
-      <form action="/RequestResult/WithHeaders" method="get">
-      <button type="submit" class="btn btn-success w-100">
-       <i class="bi bi-play-circle"></i> Execute with Headers
-     </button>
-       </form>
-      </div>
-    </div>
- </div>
-    </div>
+</section>
 
- <!-- Features -->
-    <div class="row mt-4">
-        <div class="col-lg-12">
-     <div class="card">
-   <div class="card-header">
-       <h5 class="mb-0">🎯 HttpRequestResult Features</h5>
-        </div>
-       <div class="card-body">
-      <div class="row">
-     <div class="col-md-6">
-   <h6>Context Information</h6>
-      <ul>
- <li>Correlation ID for request tracking</li>
-   <li>Request duration in milliseconds</li>
-  <li>Caller member name</li>
-  <li>Caller file path</li>
-<li>Caller line number</li>
-      <li>Request/Response timestamps</li>
-    </ul>
-      </div>
-       <div class="col-md-6">
-        <h6>Error Handling</h6>
-      <ul>
-       <li>Comprehensive error list</li>
-<li>HTTP status code</li>
-      <li>Success/failure indicators</li>
-   <li>Request context dictionary</li>
-         <li>Detailed exception information</li>
-   <li>Structured logging integration</li>
- </ul>
-     </div>
-  </div>
-     </div>
-        </div>
-        </div>
-    </div>
-
-    <!-- Code Example -->
-    <div class="row mt-4">
-   <div class="col-lg-12">
-     <div class="card">
-   <div class="card-header">
-       <h5 class="mb-0">📝 Code Example</h5>
-        </div>
-    <div class="card-body">
-     <pre class="bg-dark text-light p-3 rounded"><code>// Create request with full context
+<section class="section-gap" aria-labelledby="code-title">
+    <p class="eyebrow">In your code</p>
+    <h2 id="code-title" class="section-title">Send a request and read its context</h2>
+    <pre class="code-block"><code>// Create a request with full context
 var request = new HttpRequestResult&lt;JokeResponse&gt;
 {
     RequestPath = "https://v2.jokeapi.dev/joke/Programming?safe-mode",
- RequestMethod = HttpMethod.Get,
+    RequestMethod = HttpMethod.Get,
     IsDebugEnabled = true, // Enable detailed logging
     RequestHeaders = new Dictionary&lt;string, string&gt;
     {
         ["X-Custom-Header"] = "MyValue"
-}
+    }
 };
 
-// Execute request
+// Execute the request
 var result = await _requestResultService.HttpSendRequestResultAsync(request);
 
-// Access rich context
+// Read the context
 Console.WriteLine($"Correlation ID: {result.CorrelationId}");
 Console.WriteLine($"Duration: {result.RequestDurationMilliseconds}ms");
 Console.WriteLine($"Called from: {result.CallerMemberName} at line {result.CallerLineNumber}");
@@ -125,27 +113,19 @@ if (result.IsSuccessStatusCode)
 }
 else
 {
-   Console.WriteLine($"Errors: {string.Join(", ", result.ErrorList)}");
+    Console.WriteLine($"Errors: {string.Join(", ", result.ErrorList)}");
 }</code></pre>
-     </div>
-    </div>
- </div>
-    </div>
+</section>
 
-    <!-- Benefits -->
-    <div class="row mt-4">
- <div class="col-lg-12">
- <div class="alert alert-info">
-       <h5><i class="bi bi-lightbulb"></i> Why Use HttpRequestResult?</h5>
-     <ul class="mb-0">
-      <li><strong>Debugging:</strong> Correlation IDs make tracking requests across logs easy</li>
-     <li><strong>Performance Monitoring:</strong> Built-in timing helps identify bottlenecks</li>
-   <li><strong>Error Handling:</strong> Comprehensive error information for better debugging</li>
-   <li><strong>Observability:</strong> Caller information helps understand request origins</li>
-   <li><strong>Context Propagation:</strong> Pass additional context through requests</li>
-      <li><strong>Testing:</strong> Rich result objects make unit testing easier</li>
+<section class="section-gap" aria-labelledby="why-title">
+    <div class="alert alert-info mb-0">
+        <h2 id="why-title" class="h5"><i class="bi bi-lightbulb" aria-hidden="true"></i> Why it helps</h2>
+        <ul class="mb-0">
+            <li><strong>Debugging:</strong> correlation IDs tie log lines to one request.</li>
+            <li><strong>Performance:</strong> built-in timing shows where the time goes.</li>
+            <li><strong>Error handling:</strong> the full error list, not just a status code.</li>
+            <li><strong>Observability:</strong> caller information shows where a request came from.</li>
+            <li><strong>Testing:</strong> rich result objects are easy to assert against.</li>
         </ul>
-   </div>
- </div>
     </div>
-</div>
+</section>

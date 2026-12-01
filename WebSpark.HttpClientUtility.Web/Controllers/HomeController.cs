@@ -18,102 +18,93 @@ public class HomeController : Controller
         {
             new()
             {
-                Title = "Basic HTTP Operations",
-                Description = "Simple, type-safe HTTP requests with automatic serialization",
-                Icon = "🌐",
+                Title = "Basic HTTP",
+                Description = "Typed GET and POST calls with JSON handled for you.",
+                Icon = "bi-globe2",
                 DemoUrl = "/BasicHttp",
-                Category = "Core Features",
-                KeyFeatures = new() { "GET, POST, PUT, DELETE", "Type-safe responses", "Automatic JSON handling" },
-                BadgeText = "Essential",
-                BadgeColor = "primary"
+                Category = "Core",
+                KeyFeatures = new() { "GET, POST, PUT and DELETE", "Typed responses", "Automatic JSON serialization" },
+                BadgeText = "Start here"
             },
             new()
             {
-                Title = "Request Result Pattern",
-                Description = "Rich context with correlation IDs, timing metrics, and detailed errors",
-                Icon = "📊",
+                Title = "Request result",
+                Description = "Every call returns its timing, correlation ID and errors in one object.",
+                Icon = "bi-clipboard-data",
                 DemoUrl = "/RequestResult",
-                Category = "Core Features",
-                KeyFeatures = new() { "Correlation tracking", "Caller information", "Comprehensive context" },
-                BadgeText = "Core",
-                BadgeColor = "success"
+                Category = "Core",
+                KeyFeatures = new() { "Correlation tracking", "Caller information", "Full request context" },
+                BadgeText = "Core"
             },
             new()
             {
-                Title = "Configuration & Logging",
-                Description = "Complete guide to configuring the library with advanced logging options",
-                Icon = "⚙️",
+                Title = "Configuration and logging",
+                Description = "Set the library up in one line, then tune logging to the level you need.",
+                Icon = "bi-sliders",
                 DemoUrl = "/Configuration",
-                Category = "Core Features",
-                KeyFeatures = new() { "appsettings.json setup", "Log levels", "cURL logging", "Environment configs" },
-                BadgeText = "Essential",
-                BadgeColor = "primary"
+                Category = "Core",
+                KeyFeatures = new() { "appsettings.json setup", "Log levels", "cURL logging", "Per-environment settings" },
+                BadgeText = "Start here"
             },
             new()
             {
-                Title = "Resilience & Polly",
-                Description = "Built-in retry policies and circuit breakers for fault tolerance",
-                Icon = "🛡️",
+                Title = "Resilience",
+                Description = "Retries and circuit breakers through Polly, so a flaky dependency stays a small problem.",
+                Icon = "bi-shield-check",
                 DemoUrl = "/Resilience",
-                Category = "Advanced",
+                Category = "Reliability and speed",
                 KeyFeatures = new() { "Automatic retries", "Circuit breaker", "Exponential backoff" },
-                BadgeText = "Advanced",
-                BadgeColor = "warning"
+                BadgeText = "Advanced"
             },
             new()
             {
-                Title = "Response Caching",
-                Description = "Automatic response caching with configurable TTL",
-                Icon = "⚡",
+                Title = "Response caching",
+                Description = "Serve repeat requests from memory with a cache duration you control.",
+                Icon = "bi-lightning",
                 DemoUrl = "/Caching",
-                Category = "Performance",
-                KeyFeatures = new() { "Memory caching", "Cache hit/miss tracking", "TTL configuration" },
-                BadgeText = "Performance",
-                BadgeColor = "info"
+                Category = "Reliability and speed",
+                KeyFeatures = new() { "In-memory caching", "Hit and miss tracking", "Configurable duration" },
+                BadgeText = "Performance"
             },
             new()
             {
-                Title = "Concurrent Processing",
-                Description = "Execute multiple HTTP requests in parallel efficiently",
-                Icon = "🚀",
+                Title = "Concurrent requests",
+                Description = "Run many HTTP calls in parallel with a ceiling you set.",
+                Icon = "bi-diagram-3",
                 DemoUrl = "/Concurrent",
-                Category = "Performance",
-                KeyFeatures = new() { "Parallel execution", "Controlled concurrency", "Result aggregation" },
-                BadgeText = "Performance",
-                BadgeColor = "info"
+                Category = "Reliability and speed",
+                KeyFeatures = new() { "Parallel execution", "Controlled concurrency", "Aggregated results" },
+                BadgeText = "Performance"
             },
             new()
             {
-                Title = "Authentication Providers",
-                Description = "Multiple authentication strategies out of the box",
-                Icon = "🔐",
+                Title = "Authentication",
+                Description = "Attach API keys, bearer tokens or basic credentials without hand-built headers.",
+                Icon = "bi-key",
                 DemoUrl = "/Authentication",
-                Category = "Security",
-                KeyFeatures = new() { "API Key", "Bearer Token", "Basic Auth", "Custom providers" },
-                BadgeText = "Security",
-                BadgeColor = "danger"
+                Category = "Security and insight",
+                KeyFeatures = new() { "API key", "Bearer token", "Basic auth", "Custom providers" },
+                BadgeText = "Security"
             },
             new()
             {
-                Title = "Telemetry & Observability",
-                Description = "OpenTelemetry integration for comprehensive monitoring",
-                Icon = "📈",
+                Title = "Telemetry",
+                Description = "OpenTelemetry tracing and metrics, ready for the collector you already run.",
+                Icon = "bi-activity",
                 DemoUrl = "/Telemetry",
-                Category = "Observability",
+                Category = "Security and insight",
                 KeyFeatures = new() { "OpenTelemetry", "Request tracking", "Performance metrics" },
-                BadgeText = "Observability",
-                BadgeColor = "secondary"
+                BadgeText = "Observability"
             },
             new()
             {
-                Title = "Utilities & Tools",
-                Description = "Fire-and-forget tasks, cURL generation, and more",
-                Icon = "🔧",
+                Title = "Utilities",
+                Description = "Fire-and-forget tasks, cURL generation and query-string helpers.",
+                Icon = "bi-tools",
                 DemoUrl = "/Utilities",
                 Category = "Tools",
-                KeyFeatures = new() { "FireAndForget", "cURL generator", "Query string builders" },
-                BadgeText = "Tools",
-                BadgeColor = "dark"
+                KeyFeatures = new() { "Fire and forget", "cURL generator", "Query-string builders" },
+                BadgeText = "Tools"
             }
         };
 
