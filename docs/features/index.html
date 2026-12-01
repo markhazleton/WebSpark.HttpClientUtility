@@ -3,30 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Features | WebSpark.HttpClientUtility</title>
-  <meta name="description" content="Comprehensive features of WebSpark.HttpClientUtility including resilience, caching, telemetry, and web crawling.">
+  <title>Features | WebSpark.HttpClientUtility by Make Bold Spark</title>
+  <meta name="description" content="What WebSpark.HttpClientUtility does, from one-line setup to resilience, caching, telemetry, batch runs and crawling.">
+  <meta name="theme-color" content="#982407">
 
   <!-- Open Graph -->
   <meta property="og:title" content="Features">
-  <meta property="og:description" content="Comprehensive features of WebSpark.HttpClientUtility including resilience, caching, telemetry, and web crawling.">
+  <meta property="og:description" content="What WebSpark.HttpClientUtility does, from one-line setup to resilience, caching, telemetry, batch runs and crawling.">
   <meta property="og:url" content="https://httpclientutility.makeboldspark.com/features/">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WebSpark.HttpClientUtility by Make Bold Spark">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Features">
-  <meta name="twitter:description" content="Comprehensive features of WebSpark.HttpClientUtility including resilience, caching, telemetry, and web crawling.">
+  <meta name="twitter:description" content="What WebSpark.HttpClientUtility does, from one-line setup to resilience, caching, telemetry, batch runs and crawling.">
 
   <!-- Canonical -->
   <link rel="canonical" href="https://httpclientutility.makeboldspark.com/features/">
 
+  <!-- Fonts: preload the two faces every page uses first -->
+  <link rel="preload" href="../assets/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/BeVietnamPro-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="../assets/css/main.css">
   <link rel="stylesheet" href="../assets/css/prism-tomorrow.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
 
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="../favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="../icon.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/makebold-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="../icon.png">
 
   <!-- Google tag (gtag.js) -->
@@ -40,21 +46,27 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-header">
   <div class="container">
     <div class="header-content">
-      <div class="site-logo">
-        <a href="../">WebSpark.HttpClientUtility</a>
-      </div>
-      
-      <nav class="main-nav">
+      <a class="brand-lockup" href="../" aria-label="WebSpark.HttpClientUtility documentation home">
+        <img src="../assets/images/makebold-mark.svg" alt="" width="40" height="20">
+        <span class="brand-lockup-text">
+          <span class="brand-lockup-name">HttpClientUtility</span>
+          <span class="brand-lockup-sub">Make Bold Spark</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
         <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
-        <label for="nav-toggle" class="nav-toggle-label">
+        <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true">
           <span></span>
           <span></span>
           <span></span>
         </label>
-        
+
         <ul class="nav-menu">
           
           <li class="nav-item">
@@ -62,15 +74,15 @@
           </li>
           
           <li class="nav-item active">
-            <a href="../features/">Features</a>
+            <a href="../features/" aria-current="page">Features</a>
           </li>
           
           <li class="nav-item">
-            <a href="../getting-started/">Getting Started</a>
+            <a href="../getting-started/">Getting started</a>
           </li>
           
           <li class="nav-item">
-            <a href="../api-reference/">API Reference</a>
+            <a href="../api-reference/">API reference</a>
           </li>
           
           <li class="nav-item">
@@ -81,8 +93,8 @@
             <a href="../about/">About</a>
           </li>
           
-          <li class="nav-item">
-            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live Demo</a>
+          <li class="nav-item nav-cta">
+            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live demo</a>
           </li>
           
         </ul>
@@ -92,12 +104,14 @@
 </header>
 
 
-  <main class="main-content">
+  
+  <main id="main" class="main-content">
     <div class="container">
-      <h1>Features</h1>
-<p>WebSpark.HttpClientUtility provides a comprehensive set of features designed to simplify HTTP client usage in .NET applications.</p>
-<h2>Core Features</h2>
-<h3>🚀 Simple Service Registration</h3>
+      <article class="page">
+        <h1>Features</h1>
+<p>Everything the library does, with the code to turn each feature on.</p>
+<h2>Core features</h2>
+<h3>Simple service registration</h3>
 <p>One-line setup with fluent configuration:</p>
 <pre><code class="language-csharp">// Basic setup
 services.AddHttpClientUtility();
@@ -117,7 +131,7 @@ services.AddHttpClientUtility(options =&gt; {
     options.ResilienceOptions.RetryDelay = TimeSpan.FromSeconds(2);
 });
 </code></pre>
-<h3>🔄 Resilience with Polly Integration</h3>
+<h3>Resilience with Polly integration</h3>
 <p>Built-in retry policies and circuit breakers:</p>
 <ul>
 <li><strong>Automatic Retry</strong>: Configurable retry attempts with exponential backoff</li>
@@ -132,8 +146,8 @@ services.AddHttpClientUtility(options =&gt; {
 <li><code>CircuitBreakerThreshold</code> (default: 5 failures)</li>
 <li><code>CircuitBreakerDuration</code> (default: 30 seconds)</li>
 </ul>
-<h3>💾 Response Caching</h3>
-<p>Intelligent caching with configurable duration:</p>
+<h3>Response caching</h3>
+<p>Caching with a duration you set per request:</p>
 <pre><code class="language-csharp">var request = new HttpRequestResult&lt;WeatherData&gt;
 {
     RequestPath = &quot;https://api.example.com/weather&quot;,
@@ -149,8 +163,8 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
 <li><strong>Memory Efficient</strong>: Uses <code>IMemoryCache</code> from Microsoft.Extensions.Caching</li>
 <li><strong>Cache Keys</strong>: Based on request path for efficient lookup</li>
 </ul>
-<h3>📊 Telemetry &amp; Observability</h3>
-<p>OpenTelemetry integration with comprehensive metrics:</p>
+<h3>Telemetry and observability</h3>
+<p>OpenTelemetry integration with metrics and tracing:</p>
 <pre><code class="language-csharp">services.AddWebSparkOpenTelemetry(tracerBuilder =&gt; {
     tracerBuilder
         .AddOtlpExporter()
@@ -164,7 +178,7 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
 <li><strong>Metrics</strong>: Success rate, response time, error counts</li>
 <li><strong>OTLP Support</strong>: Modern OpenTelemetry Protocol integration</li>
 </ul>
-<h3>🧩 Batch Execution Orchestration</h3>
+<h3>Batch execution orchestration</h3>
 <p>Execute environment x user x request combinations with progress and aggregate statistics:</p>
 <pre><code class="language-csharp">services.AddHttpClientUtility(options =&gt;
 {
@@ -183,8 +197,8 @@ var result = await batchExecutionService.ExecuteAsync(configuration, resultSink,
 <li><strong>Streaming Results</strong>: Optional <code>IBatchExecutionResultSink</code> receives per-item outcomes as they complete</li>
 <li><strong>Statistics &amp; Percentiles</strong>: Total/success/failure plus P50, P95, and P99 timings</li>
 </ul>
-<h3>🕷️ Web Crawling</h3>
-<p>Full-featured web crawler with robots.txt support:</p>
+<h3>Web crawling</h3>
+<p>A web crawler that respects robots.txt:</p>
 <pre><code class="language-csharp">var options = new CrawlerOptions
 {
     BaseUrl = &quot;https://example.com&quot;,
@@ -205,7 +219,7 @@ await crawler.CrawlAsync(cancellationToken);
 <li><strong>SignalR Integration</strong>: Real-time progress updates</li>
 <li><strong>Concurrent Crawling</strong>: Parallel page processing</li>
 </ul>
-<h3>🔐 Authentication</h3>
+<h3>Authentication</h3>
 <p>Multiple authentication providers built-in:</p>
 <pre><code class="language-csharp">// Bearer Token
 var bearerAuth = new BearerTokenAuthenticationProvider(&quot;your-token&quot;);
@@ -222,7 +236,7 @@ var request = new HttpRequestResult&lt;Data&gt;
     AuthenticationProvider = bearerAuth
 };
 </code></pre>
-<h3>🧪 Testing Support</h3>
+<h3>Testing support</h3>
 <p>Mock service for unit testing:</p>
 <pre><code class="language-csharp">var mockResponse = new HttpResponseMessage(HttpStatusCode.OK)
 {
@@ -234,18 +248,18 @@ var result = await mockService.HttpSendRequestResultAsync(request);
 
 Assert.IsTrue(result.IsSuccessStatusCode);
 </code></pre>
-<h3>🔧 Advanced Features</h3>
-<h4>Object Pooling</h4>
+<h3>Advanced features</h3>
+<h4>Object pooling</h4>
 <p>Efficient memory management with object pool pattern for high-throughput scenarios.</p>
-<h4>Fire-and-Forget Requests</h4>
+<h4>Fire-and-forget requests</h4>
 <p>Background HTTP requests without waiting for responses.</p>
-<h4>Concurrent Requests</h4>
+<h4>Concurrent requests</h4>
 <p>Execute multiple HTTP requests in parallel with automatic result aggregation.</p>
-<h4>Request/Response Streaming</h4>
+<h4>Request and response streaming</h4>
 <p>Support for streaming large files and real-time data.</p>
-<h4>CURL Command Generation</h4>
-<p>Save requests as CURL commands for debugging and sharing.</p>
-<h2>Decorator Pattern Architecture</h2>
+<h4>cURL command generation</h4>
+<p>Save requests as cURL commands for debugging and sharing.</p>
+<h2>Decorator pattern architecture</h2>
 <p>The library uses a decorator pattern for composable features:</p>
 <ol>
 <li><strong>Base Layer</strong>: <code>HttpRequestResultService</code> - Core HTTP functionality</li>
@@ -257,82 +271,98 @@ Assert.IsTrue(result.IsSuccessStatusCode);
 <ul>
 <li>Enable only the features you need</li>
 <li>Maintain clean separation of concerns</li>
-<li>Easy to test each layer independently</li>
+<li>Test each layer on its own</li>
 <li>Extend with custom decorators</li>
 </ul>
-<h2>Framework Support</h2>
+<h2>Framework support</h2>
 <ul>
-<li>✅ .NET 8.0 (LTS - Long-Term Support)</li>
-<li>✅ .NET 9.0 (Latest)</li>
-<li>✅ .NET 10.0 (Latest)</li>
+<li>.NET 10</li>
+<li>.NET 9</li>
+<li>.NET 8 (still targeted; Microsoft support ended November 2026)</li>
 </ul>
-<h2>Production Ready</h2>
+<h2>Production ready</h2>
 <ul>
-<li><strong>Comprehensive test coverage</strong>: Verified across .NET 8, .NET 9, and .NET 10</li>
-<li><strong>Strong Naming</strong>: Assembly is signed for enterprise scenarios</li>
-<li><strong>Nullable Reference Types</strong>: Full nullability annotations</li>
-<li><strong>Code Analysis</strong>: Warning level 5 with .NET analyzers enabled</li>
-<li><strong>Multi-Targeting</strong>: Supports .NET 8 LTS, .NET 9, and .NET 10</li>
+<li><strong>Automated tests</strong>: the full suite runs on .NET 8, .NET 9 and .NET 10</li>
+<li><strong>Strong naming</strong>: the assembly is signed</li>
+<li><strong>Nullable reference types</strong>: full nullability annotations</li>
+<li><strong>Code analysis</strong>: warning level 5 with .NET analyzers enabled</li>
+<li><strong>Multi-targeting</strong>: .NET 8, .NET 9 and .NET 10</li>
 </ul>
-<h2>Next Steps</h2>
+<h2>Next steps</h2>
 <div class="cta-buttons">
-  <a href="/getting-started/" class="button primary">Get Started</a>
-  <a href="/examples/" class="button secondary">View Examples</a>
+  <a href="/getting-started/" class="button primary">Get started</a>
+  <a href="/examples/" class="button secondary">See examples</a>
 </div>
 
+      </article>
     </div>
   </main>
+  
 
   <footer class="site-footer">
   <div class="container">
     <div class="footer-content">
-      <div class="footer-section">
-        <h3>WebSpark.HttpClientUtility</h3>
-        <p>Version 2.5.1</p>
-        <p>See it in action: <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">HttpClientDecorator live demo</a></p>
+      <div class="footer-section footer-brand">
+        <img src="../assets/images/makebold-mark.svg" alt="" width="44" height="22">
+        <p>WebSpark.HttpClientUtility is a .NET library for HTTP calls with resilience, caching and telemetry built in. Version 2.5.1.</p>
         
       </div>
-      
+
       <div class="footer-section">
-        <h3>Links</h3>
+        <h3>Docs</h3>
+        <ul class="footer-links">
+          
+          <li><a href="../">Home</a></li>
+          
+          <li><a href="../features/">Features</a></li>
+          
+          <li><a href="../getting-started/">Getting started</a></li>
+          
+          <li><a href="../api-reference/">API reference</a></li>
+          
+          <li><a href="../examples/">Examples</a></li>
+          
+          <li><a href="../about/">About</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Project</h3>
         <ul class="footer-links">
           
           <li>
-            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">
-              Live Demo
-            </a>
+            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live demo</a>
           </li>
           
           <li>
-            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
+            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">GitHub</a>
           </li>
           
           <li>
-            <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">
-              NuGet
-            </a>
+            <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">NuGet</a>
           </li>
           
           <li>
-            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues" target="_blank" rel="noopener noreferrer">
-              Issues
-            </a>
+            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues" target="_blank" rel="noopener noreferrer">Issues</a>
           </li>
           
         </ul>
       </div>
-      
+
       <div class="footer-section">
-        <p>&copy; 2025 <a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">Mark Hazleton</a></p>
-        <p>
-          <a href="https://httpclientutility.makeboldspark.com/">WebSpark.HttpClientUtility</a> —
-          built by <a href="https://markhazleton.com">Mark Hazleton</a> ·
-          <a href="https://makeboldsolutions.com">Make Bold Solutions</a>
-        </p>
-        <p>Licensed under MIT</p>
+        <h3>Make Bold</h3>
+        <ul class="footer-links">
+          <li><a href="https://makeboldspark.com" target="_blank" rel="noopener noreferrer">Make Bold Spark</a></li>
+          <li><a href="https://makeboldsolutions.com" target="_blank" rel="noopener noreferrer">Make Bold Solutions</a></li>
+          <li><a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">Mark Hazleton</a></li>
+        </ul>
       </div>
+    </div>
+
+    <div class="footer-base">
+      <span>&copy; 2026 Make Bold Spark. Released under the MIT license.</span>
+      <span>Built and maintained by Mark Hazleton.</span>
     </div>
   </div>
 </footer>
