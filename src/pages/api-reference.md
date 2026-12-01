@@ -1,15 +1,15 @@
 ---
 layout: layouts/base.njk
-title: API Reference
-description: Complete API reference for WebSpark.HttpClientUtility classes and interfaces.
+title: API reference
+description: The public classes and interfaces in WebSpark.HttpClientUtility.
 permalink: /api-reference/
 ---
 
-# API Reference
+# API reference
 
-Complete reference documentation for WebSpark.HttpClientUtility.
+The public types you work with, grouped by feature.
 
-## Core Interfaces
+## Core interfaces
 
 ### IHttpRequestResultService
 
@@ -27,7 +27,7 @@ public interface IHttpRequestResultService
 **Methods:**
 - `HttpSendRequestResultAsync<T>` - Sends an HTTP request and returns a typed result
 
-## Core Classes
+## Core classes
 
 ### HttpRequestResult&lt;T&gt;
 
@@ -76,7 +76,7 @@ public class HttpRequestResult<T>
 | `IsSuccessStatusCode` | `bool` | True if status code is 2xx |
 | `RequestDuration` | `long` | Request duration in milliseconds |
 
-## Service Registration Extensions
+## Service registration extensions
 
 ### ServiceCollectionExtensions
 
@@ -132,7 +132,7 @@ public class HttpRequestResultPollyOptions
 }
 ```
 
-## Batch Execution
+## Batch execution
 
 ### IBatchExecutionService
 
@@ -256,7 +256,7 @@ public class ApiKeyAuthenticationProvider : IAuthenticationProvider
 }
 ```
 
-## Web Crawling
+## Web crawling
 
 ### CrawlerOptions
 
@@ -354,7 +354,7 @@ public class MockHttpRequestResultService<T> : IHttpRequestResultService
 }
 ```
 
-## Concurrent Requests
+## Concurrent requests
 
 ### IConcurrentHttpService
 
@@ -369,9 +369,9 @@ public interface IConcurrentHttpService
 }
 ```
 
-## OpenTelemetry Integration
+## OpenTelemetry integration
 
-### OpenTelemetry Extensions
+### OpenTelemetry extensions
 
 ```csharp
 public static class OpenTelemetryExtensions
@@ -382,7 +382,7 @@ public static class OpenTelemetryExtensions
 }
 ```
 
-## Common Status Codes
+## Common status codes
 
 | Code | Enum | Description |
 |------|------|-------------|
@@ -396,25 +396,25 @@ public static class OpenTelemetryExtensions
 | 500 | `HttpStatusCode.InternalServerError` | Server error |
 | 503 | `HttpStatusCode.ServiceUnavailable` | Service unavailable |
 
-## Framework Targets
+## Framework targets
 
-- .NET 8.0 (LTS)
-- .NET 9.0
-- .NET 10.0
+- .NET 10
+- .NET 9
+- .NET 8 (still targeted; Microsoft support ended November 2026)
 
-## NuGet Package
+## NuGet package
 
-- **Package Name**: `WebSpark.HttpClientUtility`
-- **Current Version**: {{ nuget.version }}
+- **Package name**: `WebSpark.HttpClientUtility`
+- **Current version**: {{ nuget.version }}
 - **Downloads**: {{ nuget.displayDownloads }}
 
-## Source Code
+## Source code
 
 View the complete source code and contribute on [GitHub](https://github.com/markhazleton/WebSpark.HttpClientUtility).
 
-## Next Steps
+## Next steps
 
 <div class="cta-buttons">
-  <a href="{{ '/examples/' | url }}" class="button primary">View Examples</a>
-  <a href="{{ '/getting-started/' | url }}" class="button secondary">Get Started</a>
+  <a href="{{ '/examples/' | url }}" class="button primary">See examples</a>
+  <a href="{{ '/getting-started/' | url }}" class="button secondary">Get started</a>
 </div>

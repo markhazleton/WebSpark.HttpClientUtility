@@ -1,7 +1,7 @@
 {
   "name": "WebSpark.HttpClientUtility",
-  "title": "WebSpark.HttpClientUtility - Production-Ready HttpClient Wrapper",
-  "description": "A comprehensive HttpClient wrapper for .NET 8+ with resilience, caching, telemetry, and web crawling capabilities.",
+  "title": "WebSpark.HttpClientUtility: HttpClient for .NET with resilience, caching and telemetry",
+  "description": "A .NET library that wraps HttpClient with retries, circuit breakers, response caching, OpenTelemetry and batch execution, set up in one line.",
   "url": "https://httpclientutility.makeboldspark.com",
   "demoUrl": "https://httpclientdecorator.makeboldspark.com/",
   "repositoryUrl": "https://github.com/markhazleton/WebSpark.HttpClientUtility",

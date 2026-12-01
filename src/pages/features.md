@@ -1,17 +1,17 @@
 ---
 layout: layouts/base.njk
 title: Features
-description: Comprehensive features of WebSpark.HttpClientUtility including resilience, caching, telemetry, and web crawling.
+description: What WebSpark.HttpClientUtility does, from one-line setup to resilience, caching, telemetry, batch runs and crawling.
 permalink: /features/
 ---
 
 # Features
 
-WebSpark.HttpClientUtility provides a comprehensive set of features designed to simplify HTTP client usage in .NET applications.
+Everything the library does, with the code to turn each feature on.
 
-## Core Features
+## Core features
 
-### 🚀 Simple Service Registration
+### Simple service registration
 
 One-line setup with fluent configuration:
 
@@ -35,7 +35,7 @@ services.AddHttpClientUtility(options => {
 });
 ```
 
-### 🔄 Resilience with Polly Integration
+### Resilience with Polly integration
 
 Built-in retry policies and circuit breakers:
 
@@ -50,9 +50,9 @@ Configuration options:
 - `CircuitBreakerThreshold` (default: 5 failures)
 - `CircuitBreakerDuration` (default: 30 seconds)
 
-### 💾 Response Caching
+### Response caching
 
-Intelligent caching with configurable duration:
+Caching with a duration you set per request:
 
 ```csharp
 var request = new HttpRequestResult<WeatherData>
@@ -70,9 +70,9 @@ Features:
 - **Memory Efficient**: Uses `IMemoryCache` from Microsoft.Extensions.Caching
 - **Cache Keys**: Based on request path for efficient lookup
 
-### 📊 Telemetry & Observability
+### Telemetry and observability
 
-OpenTelemetry integration with comprehensive metrics:
+OpenTelemetry integration with metrics and tracing:
 
 ```csharp
 services.AddWebSparkOpenTelemetry(tracerBuilder => {
@@ -88,7 +88,7 @@ Features:
 - **Metrics**: Success rate, response time, error counts
 - **OTLP Support**: Modern OpenTelemetry Protocol integration
 
-### 🧩 Batch Execution Orchestration
+### Batch execution orchestration
 
 Execute environment x user x request combinations with progress and aggregate statistics:
 
@@ -110,9 +110,9 @@ Features:
 - **Streaming Results**: Optional `IBatchExecutionResultSink` receives per-item outcomes as they complete
 - **Statistics & Percentiles**: Total/success/failure plus P50, P95, and P99 timings
 
-### 🕷️ Web Crawling
+### Web crawling
 
-Full-featured web crawler with robots.txt support:
+A web crawler that respects robots.txt:
 
 ```csharp
 var options = new CrawlerOptions
@@ -135,7 +135,7 @@ Features:
 - **SignalR Integration**: Real-time progress updates
 - **Concurrent Crawling**: Parallel page processing
 
-### 🔐 Authentication
+### Authentication
 
 Multiple authentication providers built-in:
 
@@ -156,7 +156,7 @@ var request = new HttpRequestResult<Data>
 };
 ```
 
-### 🧪 Testing Support
+### Testing support
 
 Mock service for unit testing:
 
@@ -172,24 +172,24 @@ var result = await mockService.HttpSendRequestResultAsync(request);
 Assert.IsTrue(result.IsSuccessStatusCode);
 ```
 
-### 🔧 Advanced Features
+### Advanced features
 
-#### Object Pooling
+#### Object pooling
 Efficient memory management with object pool pattern for high-throughput scenarios.
 
-#### Fire-and-Forget Requests
+#### Fire-and-forget requests
 Background HTTP requests without waiting for responses.
 
-#### Concurrent Requests
+#### Concurrent requests
 Execute multiple HTTP requests in parallel with automatic result aggregation.
 
-#### Request/Response Streaming
+#### Request and response streaming
 Support for streaming large files and real-time data.
 
-#### CURL Command Generation
-Save requests as CURL commands for debugging and sharing.
+#### cURL command generation
+Save requests as cURL commands for debugging and sharing.
 
-## Decorator Pattern Architecture
+## Decorator pattern architecture
 
 The library uses a decorator pattern for composable features:
 
@@ -201,26 +201,26 @@ The library uses a decorator pattern for composable features:
 This design allows you to:
 - Enable only the features you need
 - Maintain clean separation of concerns
-- Easy to test each layer independently
+- Test each layer on its own
 - Extend with custom decorators
 
-## Framework Support
+## Framework support
 
-- ✅ .NET 8.0 (LTS - Long-Term Support)
-- ✅ .NET 9.0 (Latest)
-- ✅ .NET 10.0 (Latest)
+- .NET 10
+- .NET 9
+- .NET 8 (still targeted; Microsoft support ended November 2026)
 
-## Production Ready
+## Production ready
 
-- **Comprehensive test coverage**: Verified across .NET 8, .NET 9, and .NET 10
-- **Strong Naming**: Assembly is signed for enterprise scenarios
-- **Nullable Reference Types**: Full nullability annotations
-- **Code Analysis**: Warning level 5 with .NET analyzers enabled
-- **Multi-Targeting**: Supports .NET 8 LTS, .NET 9, and .NET 10
+- **Automated tests**: the full suite runs on .NET 8, .NET 9 and .NET 10
+- **Strong naming**: the assembly is signed
+- **Nullable reference types**: full nullability annotations
+- **Code analysis**: warning level 5 with .NET analyzers enabled
+- **Multi-targeting**: .NET 8, .NET 9 and .NET 10
 
-## Next Steps
+## Next steps
 
 <div class="cta-buttons">
-  <a href="{{ '/getting-started/' | url }}" class="button primary">Get Started</a>
-  <a href="{{ '/examples/' | url }}" class="button secondary">View Examples</a>
+  <a href="{{ '/getting-started/' | url }}" class="button primary">Get started</a>
+  <a href="{{ '/examples/' | url }}" class="button secondary">See examples</a>
 </div>

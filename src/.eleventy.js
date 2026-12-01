@@ -10,6 +10,7 @@ export default function(eleventyConfig) {
   // Copy assets to output
   eleventyConfig.addPassthroughCopy("assets");
   eleventyConfig.addPassthroughCopy({ "assets/images/favicon.ico": "favicon.ico" });
+  eleventyConfig.addPassthroughCopy({ "assets/images/icon.png": "icon.png" });
   eleventyConfig.addPassthroughCopy({ ".nojekyll": ".nojekyll" });
   eleventyConfig.addPassthroughCopy({ "robots.txt": "robots.txt" });
   eleventyConfig.addPassthroughCopy({ "CNAME": "CNAME" });

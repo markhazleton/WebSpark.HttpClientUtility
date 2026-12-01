@@ -18,7 +18,8 @@ icons, stale version badge and copyright fixed.
 
 ## Material exclusions
 
-Eleventy docs site (`/src`), library packages, Lucide icon swap, demo behavior changes.
+Library packages, Lucide icon swap, demo behavior changes, and committing the generated `/docs`
+output (the publish-docs workflow rebuilds it from `/src` on main).
 
 ## Material decisions
 
@@ -28,6 +29,10 @@ Eleventy docs site (`/src`), library packages, Lucide icon swap, demo behavior c
 - Keep Bootstrap; theme it through tokens. Keep Bootstrap Icons, using outline variants.
 - Commit only the derived web assets (fonts, logo SVG). Leave the source zip, PDF and `.ai` files
   in `.devspark.work/branding/` uncommitted.
+
+- **Docs site added to scope** (developer request, 2026-12-01): `/src` gets the same tokens, self-hosted
+  fonts, peak-mark logo, header/footer and voice pass (no emoji, sentence case). Plain CSS, no
+  framework. Verified with `npm run build` and `npm run validate` in `/src`.
 
 ## Invariants
 

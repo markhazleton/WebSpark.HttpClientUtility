@@ -1,22 +1,22 @@
 ---
 layout: layouts/base.njk
 title: Examples
-description: Real-world examples of using WebSpark.HttpClientUtility in various scenarios.
+description: Working examples of WebSpark.HttpClientUtility for common jobs.
 permalink: /examples/
 ---
 
 # Examples
 
-Practical examples for common scenarios.
+Copy-ready code for the jobs you are most likely to have.
 
-## Harvested Scenarios
+## More scenarios
 
-- [HttpClient Decorator Pattern Scenarios](/examples/httpclient-decorator-pattern-scenarios/)
-- [Crawler Harvested Scenarios](/examples/crawler-harvested-scenarios/)
+- [HttpClient decorator pattern scenarios](/examples/httpclient-decorator-pattern-scenarios/)
+- [Crawler scenarios](/examples/crawler-harvested-scenarios/)
 
-## Basic HTTP Requests
+## Basic HTTP requests
 
-### Simple GET Request
+### Simple GET request
 
 ```csharp
 var request = new HttpRequestResult<UserProfile>
@@ -34,7 +34,7 @@ if (result.IsSuccessStatusCode)
 }
 ```
 
-### POST Request with JSON Body
+### POST request with JSON body
 
 ```csharp
 var newUser = new CreateUserRequest
@@ -55,7 +55,7 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
 Console.WriteLine($"Created user with ID: {result.ResponseResults.Id}");
 ```
 
-### PUT Request (Update)
+### PUT request (update)
 
 ```csharp
 var updateData = new UpdateUserRequest
@@ -74,7 +74,7 @@ var request = new HttpRequestResult<UserResponse>
 var result = await _httpService.HttpSendRequestResultAsync(request);
 ```
 
-### DELETE Request
+### DELETE request
 
 ```csharp
 var request = new HttpRequestResult<object>
@@ -91,9 +91,9 @@ if (result.IsSuccessStatusCode)
 }
 ```
 
-## Authentication Examples
+## Authentication examples
 
-### Bearer Token Authentication
+### Bearer token authentication
 
 ```csharp
 var request = new HttpRequestResult<SecureData>
@@ -106,7 +106,7 @@ var request = new HttpRequestResult<SecureData>
 var result = await _httpService.HttpSendRequestResultAsync(request);
 ```
 
-### Basic Authentication
+### Basic authentication
 
 ```csharp
 var request = new HttpRequestResult<Data>
@@ -117,7 +117,7 @@ var request = new HttpRequestResult<Data>
 };
 ```
 
-### API Key Authentication
+### API key authentication
 
 ```csharp
 var request = new HttpRequestResult<Data>
@@ -128,9 +128,9 @@ var request = new HttpRequestResult<Data>
 };
 ```
 
-## Caching Examples
+## Caching examples
 
-### Cache API Response
+### Cache API response
 
 ```csharp
 var request = new HttpRequestResult<WeatherData>
@@ -147,7 +147,7 @@ var result1 = await _httpService.HttpSendRequestResultAsync(request);
 var result2 = await _httpService.HttpSendRequestResultAsync(request);
 ```
 
-### Different Cache Durations
+### Different cache durations
 
 ```csharp
 // Frequently changing data - short cache
@@ -165,9 +165,9 @@ var configRequest = new HttpRequestResult<AppConfig>
 };
 ```
 
-## Error Handling
+## Error handling
 
-### Handle Different Status Codes
+### Handle different status codes
 
 ```csharp
 var result = await _httpService.HttpSendRequestResultAsync(request);
@@ -197,7 +197,7 @@ switch (result.StatusCode)
 }
 ```
 
-### Resilience with Automatic Retry
+### Resilience with automatic retry
 
 ```csharp
 // With resilience enabled, this will automatically retry on transient failures
@@ -211,9 +211,9 @@ builder.Services.AddHttpClientUtility(options => {
 var result = await _httpService.HttpSendRequestResultAsync(request);
 ```
 
-## Advanced Examples
+## Advanced examples
 
-### Custom Headers
+### Custom headers
 
 ```csharp
 var request = new HttpRequestResult<Data>
@@ -230,7 +230,7 @@ var request = new HttpRequestResult<Data>
 };
 ```
 
-### Query String Parameters
+### Query string parameters
 
 ```csharp
 var queryParams = new QueryStringParametersList
@@ -248,7 +248,7 @@ var request = new HttpRequestResult<PagedResult<User>>
 };
 ```
 
-### Correlation ID for Distributed Tracing
+### Correlation ID for distributed tracing
 
 ```csharp
 var request = new HttpRequestResult<Data>
@@ -262,7 +262,7 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
 Console.WriteLine($"Request tracked with ID: {result.CorrelationId}");
 ```
 
-### Concurrent Requests
+### Concurrent requests
 
 ```csharp
 using WebSpark.HttpClientUtility.Concurrent;
@@ -282,9 +282,9 @@ foreach (var result in results)
 }
 ```
 
-## Batch Execution Orchestration
+## Batch execution orchestration
 
-### Execute Environment x User x Request Matrix
+### Execute environment x user x request matrix
 
 ```csharp
 using WebSpark.HttpClientUtility.BatchExecution;
@@ -349,7 +349,7 @@ var result = await service.ExecuteAsync(config, resultSink: null, progress: prog
 Console.WriteLine($"Success={result.Statistics.SuccessCount}, Failure={result.Statistics.FailureCount}");
 ```
 
-### Stream Per-Request Results to a Sink
+### Stream per-request results to a sink
 
 ```csharp
 public sealed class ConsoleBatchSink : IBatchExecutionResultSink
@@ -365,9 +365,9 @@ var sink = new ConsoleBatchSink();
 var batchResult = await service.ExecuteAsync(config, sink, progress, cancellationToken);
 ```
 
-## Web Crawling Example
+## Web crawling example
 
-### Basic Crawler Setup
+### Basic crawler setup
 
 ```csharp
 using WebSpark.HttpClientUtility.Crawler;
@@ -392,7 +392,7 @@ crawler.PageCrawled += (sender, e) =>
 await crawler.CrawlAsync(cancellationToken);
 ```
 
-### Crawler with Progress Updates
+### Crawler with progress updates
 
 ```csharp
 var crawler = new SiteCrawler(options, _httpService, _logger);
@@ -406,9 +406,9 @@ crawler.CrawlProgress += (sender, progress) =>
 await crawler.CrawlAsync(cancellationToken);
 ```
 
-## Testing Examples
+## Testing examples
 
-### Mock Successful Response
+### Mock successful response
 
 ```csharp
 [TestMethod]
@@ -437,7 +437,7 @@ public async Task TestSuccessfulApiCall()
 }
 ```
 
-### Mock Error Response
+### Mock error response
 
 ```csharp
 [TestMethod]
@@ -460,9 +460,9 @@ public async Task TestApiError()
 }
 ```
 
-## Integration Examples
+## Integration examples
 
-### ASP.NET Core Controller
+### ASP.NET Core controller
 
 ```csharp
 [ApiController]
@@ -498,7 +498,7 @@ public class WeatherController : ControllerBase
 }
 ```
 
-### Background Service
+### Background service
 
 ```csharp
 public class DataSyncService : BackgroundService
@@ -548,9 +548,9 @@ public class DataSyncService : BackgroundService
 }
 ```
 
-## Next Steps
+## Next steps
 
 <div class="cta-buttons">
-  <a href="{{ '/api-reference/' | url }}" class="button primary">API Reference</a>
-  <a href="{{ '/features/' | url }}" class="button secondary">View All Features</a>
+  <a href="{{ '/api-reference/' | url }}" class="button primary">API reference</a>
+  <a href="{{ '/features/' | url }}" class="button secondary">See every feature</a>
 </div>
