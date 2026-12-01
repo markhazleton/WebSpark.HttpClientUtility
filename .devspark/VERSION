@@ -1,4 +1,6 @@
-version: 2.3.0
-installed: 2026-05-16
-method: copilot-quickstart
-migrated-from: fresh
+product: DevSpark
+edition: Make-Bold
+version: 9.7.0
+installed: 2026-11-30
+method: claude-code-quickstart
+migrated-from: documentation-defaults

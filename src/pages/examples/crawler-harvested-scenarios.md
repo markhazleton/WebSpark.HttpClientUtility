@@ -1,15 +1,15 @@
 ---
 layout: layouts/base.njk
-title: Crawler Harvested Scenarios
-description: Harvested crawler progress and site-analysis examples from the legacy HttpClientDecoratorPattern demo.
+title: Crawler scenarios
+description: Crawler examples for site analysis and live progress reporting.
 permalink: /examples/crawler-harvested-scenarios/
 ---
 
-# Crawler Harvested Scenarios
+# Crawler scenarios
 
-This page captures crawler scenarios moved from the legacy demo into the current documentation set.
+Crawler examples for site analysis and live progress reporting, carried over from the original demo.
 
-## Register Crawler Services
+## Register crawler services
 
 ```csharp
 builder.Services.AddHttpClientUtility();
@@ -17,7 +17,7 @@ builder.Services.AddHttpClientCrawler();
 builder.Services.AddSignalR();
 ```
 
-## Run a Site Analysis Crawl
+## Run a site analysis crawl
 
 ```csharp
 var crawler = serviceProvider.GetRequiredService<ISiteCrawler>();
@@ -34,7 +34,7 @@ var options = new CrawlerOptions
 var result = await crawler.CrawlAsync(options.BaseUrl, options);
 ```
 
-## Stream Progress to SignalR
+## Stream progress to SignalR
 
 ```csharp
 public class CrawlHub : Hub
@@ -45,7 +45,7 @@ public class CrawlHub : Hub
 await hubContext.Clients.All.SendAsync("UrlFound", pagesDiscovered, cancellationToken);
 ```
 
-## Operational Guidance
+## Operational guidance
 
 - Keep crawl depth/page limits conservative in shared or production environments.
 - Respect robots.txt and identify your crawler user agent.

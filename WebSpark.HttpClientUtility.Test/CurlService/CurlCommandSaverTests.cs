@@ -35,7 +35,7 @@ namespace WebSpark.HttpClientUtility.Test.CurlService
             }
         }
 
-        private CurlCommandSaver CreateCurlCommandSaver(bool configureValidFolder = true)
+        private CurlCommandSaver CreateCurlCommandSaver(bool configureValidFolder = true, bool useBatchProcessing = false)
         {
    if (configureValidFolder)
             {
@@ -45,7 +45,7 @@ namespace WebSpark.HttpClientUtility.Test.CurlService
 
     // Setup the configuration section approach for other settings
        var mockSection = new Mock<IConfigurationSection>(MockBehavior.Loose);
-        mockSection.Setup(x => x.Value).Returns("false"); // UseBatchProcessing = false
+        mockSection.Setup(x => x.Value).Returns(useBatchProcessing ? "true" : "false");
            _mockConfiguration.Setup(x => x.GetSection("CurlCommandSaver:UseBatchProcessing")).Returns(mockSection.Object);
        }
        else
@@ -238,6 +238,78 @@ await curlCommandSaver.SaveCurlCommandAsync(request);
        // Additional validation for null request handling
        string fileContent = File.ReadAllText(jsonlFilePath);
   Assert.IsTrue(fileContent.Contains("curl"), "JSONL should contain the basic curl command");
+        }
+
+        [TestMethod]
+        public async Task DisposeAsync_WithPendingBatchedRecords_WritesRecordsToFile()
+        {
+            // Arrange: batching on, one record stays queued (below the default batch size of 100)
+            var curlCommandSaver = CreateCurlCommandSaver(useBatchProcessing: true);
+            await curlCommandSaver.SaveCurlCommandAsync(
+                new HttpRequestMessage(HttpMethod.Get, "https://example.com/api/dispose-async"));
+            string jsonlFilePath = Path.Combine(_tempDirectory, "curl_commands.jsonl");
+            Assert.IsFalse(File.Exists(jsonlFilePath), "Record should still be pending before dispose");
+
+            // Act
+            await curlCommandSaver.DisposeAsync();
+
+            // Assert
+            Assert.IsTrue(File.Exists(jsonlFilePath), "DisposeAsync should flush pending records");
+            StringAssert.Contains(File.ReadAllText(jsonlFilePath), "/api/dispose-async");
+        }
+
+        [TestMethod]
+        public async Task Dispose_WithPendingBatchedRecords_WritesRecordsToFile()
+        {
+            // Arrange
+            var curlCommandSaver = CreateCurlCommandSaver(useBatchProcessing: true);
+            await curlCommandSaver.SaveCurlCommandAsync(
+                new HttpRequestMessage(HttpMethod.Get, "https://example.com/api/dispose-sync"));
+            string jsonlFilePath = Path.Combine(_tempDirectory, "curl_commands.jsonl");
+            Assert.IsFalse(File.Exists(jsonlFilePath), "Record should still be pending before dispose");
+
+            // Act
+            curlCommandSaver.Dispose();
+
+            // Assert
+            Assert.IsTrue(File.Exists(jsonlFilePath), "Dispose should flush pending records");
+            StringAssert.Contains(File.ReadAllText(jsonlFilePath), "/api/dispose-sync");
+        }
+
+        [TestMethod]
+        public async Task DisposeAsync_CalledTwice_DoesNotThrowOrDuplicateRecords()
+        {
+            // Arrange
+            var curlCommandSaver = CreateCurlCommandSaver(useBatchProcessing: true);
+            await curlCommandSaver.SaveCurlCommandAsync(
+                new HttpRequestMessage(HttpMethod.Get, "https://example.com/api/twice"));
+
+            // Act
+            await curlCommandSaver.DisposeAsync();
+            await curlCommandSaver.DisposeAsync();
+            curlCommandSaver.Dispose();
+
+            // Assert
+            string[] lines = File.ReadAllLines(Path.Combine(_tempDirectory, "curl_commands.jsonl"));
+            Assert.AreEqual(1, lines.Length, "Record should be written exactly once");
+        }
+
+        [TestMethod]
+        public async Task Dispose_OneInstance_OtherInstancesCanStillSave()
+        {
+            // Arrange: the file lock is shared across instances, so disposing one must not break another
+            var disposedSaver = CreateCurlCommandSaver();
+            var activeSaver = CreateCurlCommandSaver();
+
+            // Act
+            disposedSaver.Dispose();
+            await activeSaver.SaveCurlCommandAsync(
+                new HttpRequestMessage(HttpMethod.Get, "https://example.com/api/after-other-dispose"));
+
+            // Assert
+            string jsonlFilePath = Path.Combine(_tempDirectory, "curl_commands.jsonl");
+            Assert.IsTrue(File.Exists(jsonlFilePath), "Second instance should still write after the first is disposed");
+            StringAssert.Contains(File.ReadAllText(jsonlFilePath), "/api/after-other-dispose");
         }
     }
 }

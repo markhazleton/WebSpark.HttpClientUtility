@@ -1,36 +1,47 @@
 <footer class="site-footer">
   <div class="container">
     <div class="footer-content">
-      <div class="footer-section">
-        <h3>{{ site.name }}</h3>
-        <p>Version {{ nuget.version }}</p>
+      <div class="footer-section footer-brand">
+        <img src="{{ '/assets/images/makebold-mark.svg' | relativePath }}" alt="" width="44" height="22">
+        <p>{{ site.name }} is a .NET library for HTTP calls with resilience, caching and telemetry built in. Version {{ nuget.version }}.</p>
         {% if nuget.cached %}
-        <p class="cache-notice">⚠️ Data cached: {{ nuget.cacheTimestamp }}</p>
+        <p class="cache-notice">Package data cached {{ nuget.cacheTimestamp }}.</p>
         {% endif %}
       </div>
-      
+
       <div class="footer-section">
-        <h3>Links</h3>
+        <h3>Docs</h3>
+        <ul class="footer-links">
+          {% for item in navigation.main %}{% if not item.external %}
+          <li><a href="{{ item.url | relativePath }}">{{ item.label }}</a></li>
+          {% endif %}{% endfor %}
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Project</h3>
         <ul class="footer-links">
           {% for item in navigation.footer %}
           <li>
-            <a href="{% if item.external %}{{ item.url }}{% else %}{{ item.url | relativePath }}{% endif %}"{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>
-              {{ item.label }}
-            </a>
+            <a href="{% if item.external %}{{ item.url }}{% else %}{{ item.url | relativePath }}{% endif %}"{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
           </li>
           {% endfor %}
         </ul>
       </div>
-      
+
       <div class="footer-section">
-        <p>&copy; 2025 <a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">{{ site.author.name }}</a></p>
-        <p>
-          <a href="https://httpclientutility.makeboldspark.com/">WebSpark.HttpClientUtility</a> —
-          built by <a href="https://markhazleton.com">Mark Hazleton</a> ·
-          <a href="https://makeboldsolutions.com">Make Bold Solutions</a>
-        </p>
-        <p>Licensed under MIT</p>
+        <h3>Make Bold</h3>
+        <ul class="footer-links">
+          <li><a href="https://makeboldspark.com" target="_blank" rel="noopener noreferrer">Make Bold Spark</a></li>
+          <li><a href="https://makeboldsolutions.com" target="_blank" rel="noopener noreferrer">Make Bold Solutions</a></li>
+          <li><a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">Mark Hazleton</a></li>
+        </ul>
       </div>
+    </div>
+
+    <div class="footer-base">
+      <span>&copy; {{ build.year }} Make Bold Spark. Released under the MIT license.</span>
+      <span>Built and maintained by {{ site.author.name }}.</span>
     </div>
   </div>
 </footer>

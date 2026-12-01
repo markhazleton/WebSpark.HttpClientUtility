@@ -11,12 +11,12 @@
       "order": 2
     },
     {
-      "label": "Getting Started",
+      "label": "Getting started",
       "url": "/getting-started/",
       "order": 3
     },
     {
-      "label": "API Reference",
+      "label": "API reference",
       "url": "/api-reference/",
       "order": 4
     },
@@ -29,9 +29,21 @@
       "label": "About",
       "url": "/about/",
       "order": 6
+    },
+    {
+      "label": "Live demo",
+      "url": "https://httpclientdecorator.makeboldspark.com/",
+      "order": 7,
+      "external": true,
+      "cta": true
     }
   ],
   "footer": [
+    {
+      "label": "Live demo",
+      "url": "https://httpclientdecorator.makeboldspark.com/",
+      "external": true
+    },
     {
       "label": "GitHub",
       "url": "https://github.com/markhazleton/WebSpark.HttpClientUtility",

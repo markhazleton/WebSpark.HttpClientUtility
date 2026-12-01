@@ -1,120 +1,117 @@
 @model WebSpark.HttpClientUtility.Web.Models.DemoResultViewModel
+@{
+    ViewData["Title"] ??= Model.Title;
+}
 
-<div class="container mt-4">
- <div class="row">
-  <div class="col-lg-12">
-      <div class="card">
-    <div class="card-header @(Model.Success ? "bg-success" : "bg-danger") text-white">
-      <h4 class="mb-0">
-    @if (Model.Success)
-     {
-  <i class="bi bi-check-circle"></i>
-      }
-  else
-   {
-         <i class="bi bi-x-circle"></i>
-         }
-  @Model.Title
-</h4>
-     </div>
-        <div class="card-body">
-      <p class="text-muted">@Model.Description</p>
-
-         @if (Model.Success && Model.Data != null)
+<header class="page-header">
+    <p class="eyebrow">Demo result</p>
+    <h1 class="d-flex align-items-center gap-3">
+        @if (Model.Success)
         {
-  <div class="alert alert-success">
-      <h5>✅ Response Data</h5>
-      <pre><code>@System.Text.Json.JsonSerializer.Serialize(Model.Data, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })</code></pre>
-     </div>
-      }
-
-@if (!string.IsNullOrEmpty(Model.ErrorMessage))
-     {
-       <div class="alert alert-danger">
-     <h5>❌ Error</h5>
-       <p>@Model.ErrorMessage</p>
-      </div>
-  }
-
-    <!-- Metrics -->
-       <div class="row mt-3">
-    <div class="col-md-3">
-  <div class="card bg-light">
-       <div class="card-body text-center">
-        <h6 class="text-muted">Duration</h6>
-     <h4>@Model.DurationMs ms</h4>
-    </div>
-     </div>
-     </div>
-    <div class="col-md-3">
-     <div class="card bg-light">
-   <div class="card-body text-center">
-    <h6 class="text-muted">Status Code</h6>
-       <h4>@((int)Model.StatusCode)</h4>
-         </div>
-       </div>
-      </div>
- @if (!string.IsNullOrEmpty(Model.CorrelationId))
-    {
-      <div class="col-md-3">
-      <div class="card bg-light">
-          <div class="card-body text-center">
-     <h6 class="text-muted">Correlation ID</h6>
-      <small>@Model.CorrelationId</small>
-     </div>
-       </div>
-     </div>
-   }
-     @if (Model.IsCached)
-  {
-   <div class="col-md-3">
-      <div class="card bg-info text-white">
-    <div class="card-body text-center">
-       <h6>Cache Status</h6>
-       <h4>✓ Cached</h4>
-  </div>
-       </div>
-       </div>
-     }
- </div>
-
-  @if (Model.Metrics.Any())
+            <i class="bi bi-check-circle text-success" aria-hidden="true"></i>
+        }
+        else
         {
-      <div class="mt-3">
-       <h5>Additional Metrics</h5>
-    <table class="table table-sm">
-    @foreach (var metric in Model.Metrics)
-      {
-       <tr>
-     <td><strong>@metric.Key</strong></td>
-      <td>@metric.Value</td>
-      </tr>
+            <i class="bi bi-x-circle text-danger" aria-hidden="true"></i>
         }
-      </table>
-  </div>
-      }
-
-      @if (!string.IsNullOrEmpty(Model.CodeSample))
-       {
-      <div class="mt-4">
-    <h5>Code Sample</h5>
-        <pre class="bg-dark text-light p-3 rounded"><code>@Model.CodeSample</code></pre>
-      </div>
-        }
-
-   @if (!string.IsNullOrEmpty(Model.CurlCommand))
+        <span>@Model.Title</span>
+    </h1>
+    @if (!string.IsNullOrEmpty(Model.Description))
     {
-       <div class="mt-4">
-     <h5>cURL Command</h5>
-       <pre class="bg-dark text-light p-3 rounded"><code>@Model.CurlCommand</code></pre>
-     </div>
-     }
-   </div>
-   <div class="card-footer">
-     <a href="javascript:history.back()" class="btn btn-secondary">← Back</a>
-     <button class="btn btn-primary" onclick="window.location.reload()">🔄 Run Again</button>
-   </div>
- </div>
+        <p class="lead">@Model.Description</p>
+    }
+</header>
+
+<div class="card shadow-sm overflow-hidden">
+    <div class="status-bar @(Model.Success ? "is-success" : "is-failure")"></div>
+    <div class="card-body">
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="metric h-100">
+                    <p class="metric-label">Outcome</p>
+                    <p class="metric-value @(Model.Success ? "text-success" : "text-danger")">@(Model.Success ? "Success" : "Failed")</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="metric h-100">
+                    <p class="metric-label">Duration</p>
+                    <p class="metric-value">@Model.DurationMs ms</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="metric h-100">
+                    <p class="metric-label">Status code</p>
+                    <p class="metric-value">@((int)Model.StatusCode)</p>
+                </div>
+            </div>
+            @if (Model.IsCached)
+            {
+                <div class="col-6 col-md-3">
+                    <div class="metric h-100">
+                        <p class="metric-label">Cache</p>
+                        <p class="metric-value text-info"><i class="bi bi-lightning" aria-hidden="true"></i> Cached</p>
+                    </div>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.CorrelationId))
+            {
+                <div class="col-12 col-md-@(Model.IsCached ? "12" : "3")">
+                    <div class="metric h-100">
+                        <p class="metric-label">Correlation ID</p>
+                        <p class="mb-0"><code>@Model.CorrelationId</code></p>
+                    </div>
+                </div>
+            }
         </div>
+
+        @if (Model.Success && Model.Data != null)
+        {
+            <h2 class="h5">Response data</h2>
+            <pre class="code-block"><code>@System.Text.Json.JsonSerializer.Serialize(Model.Data, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })</code></pre>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger" role="alert">
+                <h2 class="h5"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Error</h2>
+                <p class="mb-0">@Model.ErrorMessage</p>
+            </div>
+        }
+
+        @if (Model.Metrics.Any())
+        {
+            <h2 class="h5 mt-4">Additional metrics</h2>
+            <table class="table table-sm">
+                <tbody>
+                    @foreach (var metric in Model.Metrics)
+                    {
+                        <tr>
+                            <th scope="row">@metric.Key</th>
+                            <td>@metric.Value</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.CodeSample))
+        {
+            <h2 class="h5 mt-4">Code sample</h2>
+            <pre class="code-block"><code>@Model.CodeSample</code></pre>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.CurlCommand))
+        {
+            <h2 class="h5 mt-4">cURL command</h2>
+            <pre class="code-block"><code>@Model.CurlCommand</code></pre>
+        }
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <a href="javascript:history.back()" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
+        </a>
+        <button type="button" class="btn btn-primary" onclick="window.location.reload()">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Run again
+        </button>
     </div>
 </div>

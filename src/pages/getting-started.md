@@ -1,13 +1,13 @@
 ---
 layout: layouts/base.njk
-title: Getting Started
-description: Quick start guide for WebSpark.HttpClientUtility - from installation to your first request.
+title: Getting started
+description: From install to your first request with WebSpark.HttpClientUtility.
 permalink: /getting-started/
 ---
 
-# Getting Started
+# Getting started
 
-Get up and running with WebSpark.HttpClientUtility in minutes.
+Install the package, register it in one line, and send your first request.
 
 ## Installation
 
@@ -23,9 +23,9 @@ Or via Package Manager Console:
 Install-Package WebSpark.HttpClientUtility
 ```
 
-## Basic Setup
+## Basic setup
 
-### Step 1: Register Services
+### Step 1: Register services
 
 In your `Program.cs` or `Startup.cs`:
 
@@ -40,7 +40,7 @@ builder.Services.AddHttpClientUtility();
 var app = builder.Build();
 ```
 
-### Step 2: Inject and Use
+### Step 2: Inject and use
 
 ```csharp
 using WebSpark.HttpClientUtility.RequestResult;
@@ -74,7 +74,7 @@ public class WeatherService
 }
 ```
 
-## Enable Optional Features
+## Enable optional features
 
 ### Caching
 
@@ -95,7 +95,7 @@ var request = new HttpRequestResult<WeatherData>
 };
 ```
 
-### Resilience (Retry & Circuit Breaker)
+### Resilience (retry and circuit breaker)
 
 ```csharp
 builder.Services.AddHttpClientUtility(options => {
@@ -119,7 +119,7 @@ builder.Services.AddWebSparkOpenTelemetry(tracerBuilder => {
 });
 ```
 
-### Batch Execution Orchestration
+### Batch execution orchestration
 
 ```csharp
 using WebSpark.HttpClientUtility.BatchExecution;
@@ -162,7 +162,7 @@ var result = await batchService.ExecuteAsync(config);
 Console.WriteLine($"Completed: {result.CompletedCount}/{result.TotalPlannedCount}");
 ```
 
-### All Features Enabled
+### All features enabled
 
 Quick setup with everything enabled:
 
@@ -170,9 +170,9 @@ Quick setup with everything enabled:
 builder.Services.AddHttpClientUtilityWithAllFeatures();
 ```
 
-## Working with Requests
+## Working with requests
 
-### POST Request with JSON
+### POST request with JSON
 
 ```csharp
 var request = new HttpRequestResult<UserResponse>
@@ -185,7 +185,7 @@ var request = new HttpRequestResult<UserResponse>
 var result = await _httpService.HttpSendRequestResultAsync(request);
 ```
 
-### Adding Headers
+### Adding headers
 
 ```csharp
 var request = new HttpRequestResult<Data>
@@ -213,9 +213,9 @@ var request = new HttpRequestResult<Data>
 };
 ```
 
-## Handling Responses
+## Handling responses
 
-### Check Status
+### Check status
 
 ```csharp
 var result = await _httpService.HttpSendRequestResultAsync(request);
@@ -231,7 +231,7 @@ else
 }
 ```
 
-### Access Response Details
+### Access response details
 
 ```csharp
 var result = await _httpService.HttpSendRequestResultAsync(request);
@@ -242,9 +242,9 @@ Console.WriteLine($"Correlation ID: {result.CorrelationId}");
 Console.WriteLine($"Response Headers: {result.ResponseHeaders}");
 ```
 
-## Configuration Options
+## Configuration options
 
-### Complete Configuration Example
+### Complete configuration example
 
 ```csharp
 builder.Services.AddHttpClientUtility(options =>
@@ -264,7 +264,7 @@ builder.Services.AddHttpClientUtility(options =>
 });
 ```
 
-## Testing Your Code
+## Testing your code
 
 Use the mock service for unit tests:
 
@@ -296,9 +296,9 @@ public async Task TestWeatherService()
 }
 ```
 
-## Common Patterns
+## Common patterns
 
-### Retry Failed Requests Automatically
+### Retry failed requests automatically
 
 Resilience is enabled - just make the request:
 
@@ -307,7 +307,7 @@ Resilience is enabled - just make the request:
 var result = await _httpService.HttpSendRequestResultAsync(request);
 ```
 
-### Cache API Responses
+### Cache API responses
 
 ```csharp
 // First call hits the API
@@ -317,14 +317,14 @@ var result1 = await _httpService.HttpSendRequestResultAsync(request);
 var result2 = await _httpService.HttpSendRequestResultAsync(request);
 ```
 
-### Track Request Performance
+### Track request performance
 
 ```csharp
 var result = await _httpService.HttpSendRequestResultAsync(request);
 Console.WriteLine($"Request took {result.RequestDuration}ms");
 ```
 
-### Track Batch Progress
+### Track batch progress
 
 ```csharp
 var progress = new Progress<BatchProgress>(update =>
@@ -336,16 +336,16 @@ var result = await batchService.ExecuteAsync(config, resultSink: null, progress:
 Console.WriteLine($"P95: {result.Statistics.P95Milliseconds}ms");
 ```
 
-## Next Steps
+## Next steps
 
 <div class="cta-buttons">
-  <a href="{{ '/features/' | url }}" class="button primary">View All Features</a>
-  <a href="{{ '/examples/' | url }}" class="button secondary">See More Examples</a>
-  <a href="{{ '/api-reference/' | url }}" class="button secondary">API Reference</a>
+  <a href="{{ '/features/' | url }}" class="button primary">See every feature</a>
+  <a href="{{ '/examples/' | url }}" class="button secondary">See more examples</a>
+  <a href="{{ '/api-reference/' | url }}" class="button secondary">API reference</a>
 </div>
 
-## Need Help?
+## Need help?
 
-- 📖 [View the README](https://github.com/markhazleton/WebSpark.HttpClientUtility)
-- 🐛 [Report Issues](https://github.com/markhazleton/WebSpark.HttpClientUtility/issues)
-- 💬 [Ask Questions](https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions)
+- [Read the README](https://github.com/markhazleton/WebSpark.HttpClientUtility)
+- [Report an issue](https://github.com/markhazleton/WebSpark.HttpClientUtility/issues)
+- [Ask a question](https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions)

@@ -43,8 +43,8 @@ try
      return new DemoResultViewModel
      {
    Success = result.IsSuccess,
-       Title = "Basic GET Request",
-                Description = "Simple GET request using IHttpClientService.GetAsync<T>",
+       Title = "Basic GET request",
+                Description = "A typed GET call with IHttpClientService.GetAsync<T>.",
       Data = result.Content,
         DurationMs = stopwatch.ElapsedMilliseconds,
       StatusCode = result.StatusCode,
@@ -59,7 +59,7 @@ try
             return new DemoResultViewModel
             {
                 Success = false,
-  Title = "Basic GET Request",
+  Title = "Basic GET request",
       ErrorMessage = ex.Message,
                 DurationMs = stopwatch.ElapsedMilliseconds
             };
@@ -89,8 +89,8 @@ try
         return new DemoResultViewModel
  {
     Success = result.IsSuccess,
-         Title = "POST Request Demo",
-        Description = "Demonstrates POST with payload using IHttpClientService.PostAsync<T, TResult>",
+         Title = "POST request",
+        Description = "A POST with a payload, using IHttpClientService.PostAsync<T, TResult>.",
        Data = result.Content,
              DurationMs = stopwatch.ElapsedMilliseconds,
    StatusCode = result.StatusCode,
@@ -104,7 +104,7 @@ catch (Exception ex)
             return new DemoResultViewModel
             {
                 Success = false,
-      Title = "POST Request Demo",
+      Title = "POST request",
         ErrorMessage = ex.Message,
      DurationMs = stopwatch.ElapsedMilliseconds,
      CodeSample = GetCodeSample("BasicPost")
@@ -133,8 +133,8 @@ catch (Exception ex)
     return new DemoResultViewModel
         {
             Success = result.IsSuccessStatusCode,
-            Title = "Request with Full Context",
-            Description = "HttpRequestResult provides correlation ID, timing, and detailed error information",
+            Title = "Request with full context",
+            Description = "HttpRequestResult returns the correlation ID, timing and full error detail with the response.",
        Data = result.ResponseResults,
         DurationMs = result.RequestDurationMilliseconds,
             StatusCode = result.StatusCode,
@@ -172,8 +172,8 @@ Metrics = new Dictionary<string, object>
      return new DemoResultViewModel
  {
             Success = result.IsSuccessStatusCode,
-            Title = "Request with Custom Headers",
-            Description = "Demonstrates adding custom headers to requests",
+            Title = "Request with custom headers",
+            Description = "Custom headers added to the request and carried through.",
  Data = result.ResponseResults,
             DurationMs = result.RequestDurationMilliseconds,
           StatusCode = result.StatusCode,
@@ -207,7 +207,7 @@ Metrics = new Dictionary<string, object>
  return new DemoResultViewModel
         {
     Success = result.IsSuccessStatusCode,
-            Title = "Cached Request",
+            Title = "Cached request",
             Description = $"Response {(isCacheHit ? "retrieved from cache" : "fetched from API and cached")}",
        Data = result.ResponseResults,
   DurationMs = result.RequestDurationMilliseconds,
@@ -249,8 +249,8 @@ CorrelationId = result.CorrelationId,
         return new DemoResultViewModel
     {
             Success = result.IsSuccessStatusCode,
- Title = "Request with Retry Logic",
-   Description = "Demonstrates automatic retry with Polly (if enabled)",
+ Title = "Request with retry logic",
+   Description = "Automatic retries through Polly, when it is enabled.",
             Data = result.ResponseResults,
             ErrorMessage = result.ErrorList.Any() ? string.Join(", ", result.ErrorList) : null,
      DurationMs = result.RequestDurationMilliseconds,
@@ -300,8 +300,8 @@ var results = await Task.WhenAll(tasks);
  return new DemoResultViewModel
         {
      Success = jokes.Any(),
-            Title = "Concurrent Requests",
-            Description = $"Fetched {jokes.Count} jokes concurrently using Task.WhenAll",
+            Title = "Concurrent requests",
+            Description = $"Fetched {jokes.Count} jokes concurrently with Task.WhenAll.",
             Data = jokes,
             DurationMs = stopwatch.ElapsedMilliseconds,
             StatusCode = System.Net.HttpStatusCode.OK,

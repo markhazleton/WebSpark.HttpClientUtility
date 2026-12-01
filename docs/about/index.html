@@ -3,30 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About | WebSpark.HttpClientUtility</title>
-  <meta name="description" content="About WebSpark.HttpClientUtility - purpose, architecture, and contributors.">
+  <title>About | WebSpark.HttpClientUtility by Make Bold Spark</title>
+  <meta name="description" content="Why WebSpark.HttpClientUtility exists, how it is built, and how to contribute.">
+  <meta name="theme-color" content="#982407">
 
   <!-- Open Graph -->
   <meta property="og:title" content="About">
-  <meta property="og:description" content="About WebSpark.HttpClientUtility - purpose, architecture, and contributors.">
+  <meta property="og:description" content="Why WebSpark.HttpClientUtility exists, how it is built, and how to contribute.">
   <meta property="og:url" content="https://httpclientutility.makeboldspark.com/about/">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WebSpark.HttpClientUtility by Make Bold Spark">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="About">
-  <meta name="twitter:description" content="About WebSpark.HttpClientUtility - purpose, architecture, and contributors.">
+  <meta name="twitter:description" content="Why WebSpark.HttpClientUtility exists, how it is built, and how to contribute.">
 
   <!-- Canonical -->
   <link rel="canonical" href="https://httpclientutility.makeboldspark.com/about/">
 
+  <!-- Fonts: preload the two faces every page uses first -->
+  <link rel="preload" href="../assets/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/BeVietnamPro-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="../assets/css/main.css">
   <link rel="stylesheet" href="../assets/css/prism-tomorrow.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
 
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="../favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="../icon.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/makebold-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="../icon.png">
 
   <!-- Google tag (gtag.js) -->
@@ -40,21 +46,27 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-header">
   <div class="container">
     <div class="header-content">
-      <div class="site-logo">
-        <a href="../">WebSpark.HttpClientUtility</a>
-      </div>
-      
-      <nav class="main-nav">
+      <a class="brand-lockup" href="../" aria-label="WebSpark.HttpClientUtility documentation home">
+        <img src="../assets/images/makebold-mark.svg" alt="" width="40" height="20">
+        <span class="brand-lockup-text">
+          <span class="brand-lockup-name">HttpClientUtility</span>
+          <span class="brand-lockup-sub">Make Bold Spark</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
         <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
-        <label for="nav-toggle" class="nav-toggle-label">
+        <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true">
           <span></span>
           <span></span>
           <span></span>
         </label>
-        
+
         <ul class="nav-menu">
           
           <li class="nav-item">
@@ -66,11 +78,11 @@
           </li>
           
           <li class="nav-item">
-            <a href="../getting-started/">Getting Started</a>
+            <a href="../getting-started/">Getting started</a>
           </li>
           
           <li class="nav-item">
-            <a href="../api-reference/">API Reference</a>
+            <a href="../api-reference/">API reference</a>
           </li>
           
           <li class="nav-item">
@@ -78,7 +90,11 @@
           </li>
           
           <li class="nav-item active">
-            <a href="../about/">About</a>
+            <a href="../about/" aria-current="page">About</a>
+          </li>
+          
+          <li class="nav-item nav-cta">
+            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live demo</a>
           </li>
           
         </ul>
@@ -88,18 +104,20 @@
 </header>
 
 
-  <main class="main-content">
+  
+  <main id="main" class="main-content">
     <div class="container">
-      <h1>About WebSpark.HttpClientUtility</h1>
-<p>A production-ready NuGet library that eliminates boilerplate HTTP code while providing enterprise-grade features.</p>
+      <article class="page">
+        <h1>About WebSpark.HttpClientUtility</h1>
+<p>A NuGet library that removes the boilerplate around HttpClient and adds the resilience, caching and telemetry most production code ends up needing.</p>
 <h2>Purpose</h2>
-<p>WebSpark.HttpClientUtility was created to solve common challenges when working with <code>HttpClient</code> in .NET applications:</p>
+<p>We built WebSpark.HttpClientUtility to handle the same <code>HttpClient</code> problems that show up in every .NET codebase:</p>
 <ul>
-<li><strong>Reduce Boilerplate</strong>: Eliminate repetitive HTTP client setup code</li>
-<li><strong>Add Resilience</strong>: Built-in retry logic and circuit breakers</li>
-<li><strong>Enable Caching</strong>: Automatic response caching with minimal configuration</li>
-<li><strong>Improve Observability</strong>: Comprehensive telemetry and distributed tracing</li>
-<li><strong>Simplify Testing</strong>: Mock service for easy unit testing</li>
+<li><strong>Less boilerplate:</strong> no repeated client setup code</li>
+<li><strong>Resilience:</strong> retries and circuit breakers built in</li>
+<li><strong>Caching:</strong> response caching with minimal configuration</li>
+<li><strong>Observability:</strong> telemetry and distributed tracing</li>
+<li><strong>Testing:</strong> a mock service for unit tests</li>
 </ul>
 <h2>Architecture</h2>
 <p>The library uses a <strong>decorator pattern</strong> to compose features. This design allows you to:</p>
@@ -109,7 +127,7 @@
 <li>Extend with custom decorators</li>
 <li>Test each layer independently</li>
 </ul>
-<h3>Decorator Chain</h3>
+<h3>Decorator chain</h3>
 <pre><code>User Code
     ↓
 IHttpRequestResultService (Interface)
@@ -123,16 +141,16 @@ HttpRequestResultServiceCache (Optional - Caching)
 HttpRequestResultService (Base - Core HTTP)
 </code></pre>
 <p>Each decorator wraps the layer below it, adding functionality while maintaining the same interface.</p>
-<h2>Technology Stack</h2>
+<h2>Technology stack</h2>
 <ul>
-<li><strong>Frameworks</strong>: .NET 8.0 (LTS), .NET 9.0, .NET 10.0</li>
+<li><strong>Frameworks</strong>: .NET 8, .NET 9, .NET 10</li>
 <li><strong>Resilience</strong>: Polly for retry and circuit breaker patterns</li>
 <li><strong>Caching</strong>: Microsoft.Extensions.Caching.Memory</li>
 <li><strong>Telemetry</strong>: OpenTelemetry with OTLP support</li>
 <li><strong>Testing</strong>: MSTest with Moq for mocking</li>
 </ul>
-<h2>Version History</h2>
-<h3>v2.5.1 (Current)</h3>
+<h2>Version history</h2>
+<h3>v2.5.1</h3>
 <ul>
 <li>Dependency maintenance: bumped Microsoft.Extensions.* and ILLink.Tasks to 10.0.8, SourceLink to 10.0.300</li>
 <li>Removed unused CsvHelper and Markdig from Crawler package; removed unused xunit.abstractions from Testing package</li>
@@ -171,28 +189,28 @@ HttpRequestResultService (Base - Core HTTP)
 </ul>
 <h3>v2.0.0</h3>
 <ul>
-<li>Major: Package split into base + crawler packages</li>
+<li>Major: package split into base and crawler packages</li>
 <li>Base package reduced to 163 KB with 10 dependencies</li>
-<li>Zero breaking changes for core HTTP users</li>
+<li>No breaking changes for core HTTP users</li>
 </ul>
-<h2>Quality Assurance</h2>
+<h2>Quality assurance</h2>
 <ul>
-<li><strong>Comprehensive automated test coverage</strong>: Validated across .NET 8, 9, and 10 with MSTest</li>
-<li><strong>Strong Naming</strong>: Assembly signed for enterprise scenarios</li>
-<li><strong>Nullable Reference Types</strong>: Full nullability annotations</li>
-<li><strong>Code Analysis</strong>: Warning level 5 with .NET analyzers enabled</li>
-<li><strong>Multi-Targeting</strong>: .NET 8 LTS, .NET 9, and .NET 10 supported</li>
-<li><strong>Source Link</strong>: Step-through debugging with symbol packages</li>
-<li><strong>Zero-Warning Builds</strong>: Strict code quality enforcement</li>
+<li><strong>Automated tests</strong>: the full MSTest suite runs on .NET 8, 9 and 10</li>
+<li><strong>Strong naming</strong>: the assembly is signed</li>
+<li><strong>Nullable reference types</strong>: full nullability annotations</li>
+<li><strong>Code analysis</strong>: warning level 5 with .NET analyzers enabled</li>
+<li><strong>Multi-targeting</strong>: .NET 8, .NET 9 and .NET 10</li>
+<li><strong>Source Link</strong>: step-through debugging with symbol packages</li>
+<li><strong>Zero-warning builds</strong>: any warning fails the build</li>
 </ul>
 <h2>Contributing</h2>
-<p>We welcome contributions! Here's how you can help:</p>
+<p>Contributions are welcome. Here is how to help:</p>
 <ol>
-<li><strong>Report Issues</strong>: Found a bug? <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues">Open an issue</a></li>
-<li><strong>Suggest Features</strong>: Have an idea? <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions">Start a discussion</a></li>
-<li><strong>Submit PRs</strong>: Want to contribute code? <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/blob/main/documentation/CONTRIBUTING.md">Read the contributing guide</a></li>
+<li><strong>Report issues</strong>: found a bug? <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues">Open an issue</a></li>
+<li><strong>Suggest features</strong>: have an idea? <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions">Start a discussion</a></li>
+<li><strong>Submit pull requests</strong>: <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/blob/main/.github/CONTRIBUTING.md">read the contributing guide</a></li>
 </ol>
-<h3>Development Setup</h3>
+<h3>Development setup</h3>
 <pre><code class="language-bash"># Clone the repository
 git clone https://github.com/markhazleton/WebSpark.HttpClientUtility.git
 
@@ -205,10 +223,10 @@ dotnet build --configuration Release
 # Run tests
 dotnet test --configuration Release
 </code></pre>
-<h2>Code of Conduct</h2>
+<h2>Code of conduct</h2>
 <p>This project follows the <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/blob/main/CODE_OF_CONDUCT.md">Contributor Covenant Code of Conduct</a>.</p>
 <h2>License</h2>
-<p>MIT License - free for commercial and open-source use.</p>
+<p>MIT license. Free for commercial and open source use.</p>
 <pre><code>Copyright (c) 2024 Mark Hazleton
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -228,7 +246,7 @@ copies or substantial portions of the Software.
 <li>GitHub: <a href="https://github.com/markhazleton">@markhazleton</a></li>
 <li>Website: <a href="https://markhazleton.com">markhazleton.com</a></li>
 </ul>
-<h3>Built With</h3>
+<h3>Built with</h3>
 <ul>
 <li><a href="https://github.com/App-vNext/Polly">Polly</a> - Resilience and transient-fault-handling library</li>
 <li><a href="https://opentelemetry.io/">OpenTelemetry</a> - Observability framework</li>
@@ -236,83 +254,106 @@ copies or substantial portions of the Software.
 <li><a href="https://github.com/microsoft/testfx">MSTest</a> - Testing framework</li>
 </ul>
 <h2>Acknowledgments</h2>
-<p>Thank you to all contributors and users who have helped make this library better through feedback, bug reports, and pull requests.</p>
-<h2>Project Status</h2>
-<p><strong>Active</strong>: This project is actively maintained and accepting contributions.</p>
+<p>Thank you to everyone who has improved this library through feedback, bug reports and pull requests.</p>
+<h2>Project status</h2>
+<p><strong>Active.</strong> We maintain this project and accept contributions.</p>
 <ul>
-<li>✅ Regular updates and bug fixes</li>
-<li>✅ Support for latest .NET versions</li>
-<li>✅ Responsive to issues and questions</li>
-<li>✅ Open to feature requests</li>
+<li>Regular updates and bug fixes</li>
+<li>Support for new .NET releases</li>
+<li>Issues and questions get answers</li>
+<li>Feature requests are welcome</li>
 </ul>
 <h2>Community</h2>
 <ul>
-<li>📦 <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility">NuGet Package</a></li>
-<li>💻 <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility">GitHub Repository</a></li>
-<li>📖 <a href="https://httpclientutility.makeboldspark.com/">Documentation</a></li>
-<li>🐛 <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues">Issue Tracker</a></li>
-<li>💬 <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions">Discussions</a></li>
+<li><a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility">NuGet Package</a></li>
+<li><a href="https://github.com/markhazleton/WebSpark.HttpClientUtility">GitHub Repository</a></li>
+<li><a href="https://httpclientutility.makeboldspark.com/">Documentation</a></li>
+<li><a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues">Issue Tracker</a></li>
+<li><a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions">Discussions</a></li>
 </ul>
 <h2>Statistics</h2>
 <ul>
 <li><strong>Version</strong>: 2.5.1</li>
-<li><strong>Total Downloads</strong>: 4.9K</li>
-<li><strong>Target Frameworks</strong>: .NET 8.0, .NET 9.0, .NET 10.0</li>
-<li><strong>Test Coverage</strong>: Comprehensive automated coverage across .NET 8, .NET 9, and .NET 10</li>
+<li><strong>Total downloads</strong>: 6.8K</li>
+<li><strong>Target frameworks</strong>: .NET 8, .NET 9, .NET 10</li>
+<li><strong>Tests</strong>: automated suite on .NET 8, .NET 9 and .NET 10</li>
 <li><strong>License</strong>: MIT</li>
 </ul>
-<h2>Next Steps</h2>
+<h2>Next steps</h2>
 <div class="cta-buttons">
-  <a href="/getting-started/" class="button primary">Get Started</a>
+  <a href="/getting-started/" class="button primary">Get started</a>
   <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" class="button secondary">View on GitHub</a>
 </div>
 
+      </article>
     </div>
   </main>
+  
 
   <footer class="site-footer">
   <div class="container">
     <div class="footer-content">
-      <div class="footer-section">
-        <h3>WebSpark.HttpClientUtility</h3>
-        <p>Version 2.5.1</p>
+      <div class="footer-section footer-brand">
+        <img src="../assets/images/makebold-mark.svg" alt="" width="44" height="22">
+        <p>WebSpark.HttpClientUtility is a .NET library for HTTP calls with resilience, caching and telemetry built in. Version 2.5.1.</p>
         
       </div>
-      
+
       <div class="footer-section">
-        <h3>Links</h3>
+        <h3>Docs</h3>
+        <ul class="footer-links">
+          
+          <li><a href="../">Home</a></li>
+          
+          <li><a href="../features/">Features</a></li>
+          
+          <li><a href="../getting-started/">Getting started</a></li>
+          
+          <li><a href="../api-reference/">API reference</a></li>
+          
+          <li><a href="../examples/">Examples</a></li>
+          
+          <li><a href="../about/">About</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Project</h3>
         <ul class="footer-links">
           
           <li>
-            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
+            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live demo</a>
           </li>
           
           <li>
-            <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">
-              NuGet
-            </a>
+            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">GitHub</a>
           </li>
           
           <li>
-            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues" target="_blank" rel="noopener noreferrer">
-              Issues
-            </a>
+            <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">NuGet</a>
+          </li>
+          
+          <li>
+            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues" target="_blank" rel="noopener noreferrer">Issues</a>
           </li>
           
         </ul>
       </div>
-      
+
       <div class="footer-section">
-        <p>&copy; 2025 <a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">Mark Hazleton</a></p>
-        <p>
-          <a href="https://httpclientutility.makeboldspark.com/">WebSpark.HttpClientUtility</a> —
-          built by <a href="https://markhazleton.com">Mark Hazleton</a> ·
-          <a href="https://makeboldsolutions.com">Make Bold Solutions</a>
-        </p>
-        <p>Licensed under MIT</p>
+        <h3>Make Bold</h3>
+        <ul class="footer-links">
+          <li><a href="https://makeboldspark.com" target="_blank" rel="noopener noreferrer">Make Bold Spark</a></li>
+          <li><a href="https://makeboldsolutions.com" target="_blank" rel="noopener noreferrer">Make Bold Solutions</a></li>
+          <li><a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">Mark Hazleton</a></li>
+        </ul>
       </div>
+    </div>
+
+    <div class="footer-base">
+      <span>&copy; 2026 Make Bold Spark. Released under the MIT license.</span>
+      <span>Built and maintained by Mark Hazleton.</span>
     </div>
   </div>
 </footer>

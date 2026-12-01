@@ -18,7 +18,7 @@ namespace WebSpark.HttpClientUtility.OpenTelemetry;
 /// - Error tracking and correlation
 /// - Integration with observability platforms (Jaeger, Zipkin, etc.)
 /// </remarks>
-public class OpenTelemetryHttpRequestResultService : IHttpRequestResultService
+public class OpenTelemetryHttpRequestResultService : IHttpRequestResultService, IDisposable, IAsyncDisposable
 {
     private readonly IHttpRequestResultService _innerService;
     private readonly ILogger<OpenTelemetryHttpRequestResultService> _logger;
@@ -153,8 +153,13 @@ public class OpenTelemetryHttpRequestResultService : IHttpRequestResultService
     }
 
     /// <summary>
-    /// Disposes of the ActivitySource when the service is disposed.
+    /// Disposes the ActivitySource and the wrapped inner service.
     /// </summary>
+    /// <remarks>
+    /// Each instance creates its own <see cref="ActivitySource"/>, which the runtime tracks in a
+    /// process-wide list until disposed, so this must run for every instance (the DI container
+    /// does this automatically for scoped registrations).
+    /// </remarks>
     public void Dispose()
     {
         _activitySource?.Dispose();
@@ -163,5 +168,28 @@ public class OpenTelemetryHttpRequestResultService : IHttpRequestResultService
         {
             disposableService.Dispose();
         }
+
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Asynchronously disposes the ActivitySource and the wrapped inner service, preferring the
+    /// inner service's <see cref="IAsyncDisposable"/> implementation so its cleanup does not block.
+    /// </summary>
+    /// <returns>A task that completes when cleanup is finished.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        _activitySource?.Dispose();
+
+        if (_innerService is IAsyncDisposable asyncDisposableService)
+        {
+            await asyncDisposableService.DisposeAsync().ConfigureAwait(false);
+        }
+        else if (_innerService is IDisposable disposableService)
+        {
+            disposableService.Dispose();
+        }
+
+        GC.SuppressFinalize(this);
     }
 }

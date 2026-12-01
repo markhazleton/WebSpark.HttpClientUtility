@@ -1,203 +1,161 @@
 @model List<WebSpark.HttpClientUtility.Web.Models.FeatureCardViewModel>
 @{
-    ViewData["Title"] = "WebSpark.HttpClientUtility - Demo & Showcase";
+    ViewData["Title"] = "Reliable HttpClient code for .NET";
 }
 
-<div class="hero-section text-center py-5 mb-5"
-     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
-    <div class="container">
-        <h1 class="display-3 fw-bold mb-3">
-            <img src="~/icon.png" alt="WebSpark.HttpClientUtility" style="height: 80px; vertical-align: middle;" />
-            WebSpark.HttpClientUtility
-        </h1>
-        <p class="lead mb-4">Robust &amp; Simplified .NET HttpClient Wrapper for .NET 10</p>
-        <div class="d-flex justify-content-center gap-3 flex-wrap">
-            <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" class="btn btn-light btn-lg"
-               target="_blank">
-                <i class="bi bi-download"></i> Install from NuGet
-            </a>
-            <a href="https://httpclientutility.makeboldspark.com" class="btn btn-outline-light btn-lg" target="_blank">
-                <i class="bi bi-info-circle"></i> Package Info Site
-            </a>
-            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" class="btn btn-outline-light btn-lg"
-               target="_blank">
-                <i class="bi bi-github"></i> GitHub
-            </a>
+@section Hero {
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="container">
+            <p class="eyebrow eyebrow-on-dark">Open source from Make Bold Spark</p>
+            <h1 id="hero-title">Reliable HTTP. <span class="hero-accent">Less code.</span></h1>
+            <p class="lead">
+                WebSpark.HttpClientUtility wraps HttpClient with resilience, caching, telemetry and authentication,
+                so you can focus on the API you are calling. Every demo here runs the real library.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="#demos" class="btn btn-light btn-lg">
+                    <i class="bi bi-play-circle" aria-hidden="true"></i> Explore the demos
+                </a>
+                <a href="https://httpclientutility.makeboldspark.com" class="btn btn-outline-light btn-lg" target="_blank" rel="noopener">
+                    <i class="bi bi-book" aria-hidden="true"></i> Read the docs
+                </a>
+            </div>
+            <div class="hero-meta">
+                <span>.NET 8, 9 and 10</span>
+                <span>MIT licensed</span>
+                <span>Available on NuGet</span>
+            </div>
         </div>
-        <div class="mt-4">
-            <span class="badge bg-light text-dark me-2">v2.5.1</span>
-            <span class="badge bg-light text-dark me-2">.NET 10</span>
-            <span class="badge bg-light text-dark">MIT License</span>
-        </div>
+    </section>
+}
+
+<div class="install-strip mb-5">
+    <div>
+        <p class="eyebrow mb-1">Install</p>
+        <code>dotnet add package WebSpark.HttpClientUtility</code>
     </div>
+    <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" class="btn btn-primary" target="_blank" rel="noopener">
+        <i class="bi bi-box-seam" aria-hidden="true"></i> View on NuGet
+    </a>
 </div>
 
-<div class="container">
-    <!-- Value Proposition -->
-    <div class="row mb-5">
-        <div class="col-lg-12">
-            <div class="alert alert-info" role="alert">
-                <h4 class="alert-heading"><i class="bi bi-lightbulb"></i> Why Choose WebSpark.HttpClientUtility?</h4>
-                <p class="mb-0">
-                    <strong>Stop writing boilerplate code!</strong> This library provides a comprehensive solution for
-                    HTTP operations with built-in
-                    <strong>resilience</strong> (Polly), <strong>caching</strong>, <strong>telemetry</strong>,
-                    <strong>concurrent processing</strong>, and more. Build reliable API clients <em>faster</em> with
-                    less code.
-                </p>
-            </div>
+<section class="section-gap" aria-labelledby="why-title">
+    <div class="row g-5 align-items-start">
+        <div class="col-lg-5">
+            <p class="eyebrow">Why it exists</p>
+            <h2 id="why-title">Stop rewriting the same HTTP plumbing.</h2>
+        </div>
+        <div class="col-lg-7">
+            <p class="lead mb-3">
+                Every service ends up needing retries, caching, logging and auth headers. We built them once, tested
+                them well and put them behind one line of registration.
+            </p>
+            <p class="mb-0">
+                You keep using the HttpClient patterns you know. The library adds the pieces production code needs:
+                Polly resilience, response caching, OpenTelemetry and correlation IDs.
+            </p>
         </div>
     </div>
+</section>
 
-    <!-- Installation -->
-    <div class="row mb-5">
-        <div class="col-lg-12">
-            <div class="card border-primary">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-terminal"></i> Quick Installation</h5>
-                </div>
-                <div class="card-body">
-                    <pre class="mb-0"><code>dotnet add package WebSpark.HttpClientUtility</code></pre>
-                </div>
-            </div>
-        </div>
-    </div>
+<section id="demos" class="section-gap" aria-labelledby="demos-title">
+    <p class="eyebrow">Live demos</p>
+    <h2 id="demos-title" class="section-title">See each feature run.</h2>
 
-    <!-- Feature Categories -->
-    <h2 class="text-center mb-4">Explore Features</h2>
-
-    @{
-        var categories = Model.GroupBy(f => f.Category).OrderBy(g => g.Key);
-        foreach (var category in categories)
-        {
-            <div class="mb-5">
-                <h3 class="border-bottom pb-2 mb-3">@category.Key</h3>
-                <div class="row g-4">
-                    @foreach (var feature in category)
-                    {
-                        <div class="col-lg-6">
-                            <div class="card h-100 shadow-sm hover-shadow">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-start mb-3">
-                                        <h4 class="card-title">
-                                            <span style="font-size: 2rem;">@feature.Icon</span>
-                                            @feature.Title
-                                        </h4>
-                                        <span class="badge bg-@feature.BadgeColor">@feature.BadgeText</span>
-                                    </div>
-                                    <p class="card-text text-muted">@feature.Description</p>
-                                    <ul class="list-unstyled">
-                                        @foreach (var keyFeature in feature.KeyFeatures)
-                                        {
-                                            <li><i class="bi bi-check-circle text-success"></i> @keyFeature</li>
-                                        }
-                                    </ul>
-                                </div>
-                                <div class="card-footer bg-transparent">
-                                    <a href="@feature.DemoUrl" class="btn btn-outline-primary w-100">
-                                        <i class="bi bi-play-circle"></i> Try Live Demo
-                                    </a>
-                                </div>
-                            </div>
+    @foreach (var category in Model.GroupBy(f => f.Category))
+    {
+        <h3 class="h6 eyebrow mt-5 mb-3">@category.Key</h3>
+        <div class="row g-4">
+            @foreach (var feature in category)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <article class="feature-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <span class="feature-card-icon"><i class="bi @feature.Icon" aria-hidden="true"></i></span>
+                            <span class="tag">@feature.BadgeText</span>
                         </div>
-                    }
+                        <h3>@feature.Title</h3>
+                        <p>@feature.Description</p>
+                        <ul>
+                            @foreach (var keyFeature in feature.KeyFeatures)
+                            {
+                                <li>@keyFeature</li>
+                            }
+                        </ul>
+                        <a href="@feature.DemoUrl" class="feature-link">
+                            Try the demo <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </article>
                 </div>
-            </div>
-        }
+            }
+        </div>
     }
+</section>
 
-    <!-- Benefits Section -->
-    <div class="row mb-5 mt-5">
-        <div class="col-lg-12">
-            <h2 class="text-center mb-4">Key Benefits</h2>
-            <div class="row">
-                <div class="col-md-4 text-center mb-4">
-                    <div class="display-4 text-primary mb-3">📉</div>
-                    <h5>Reduce Boilerplate</h5>
-                    <p class="text-muted">Write 70% less code for HTTP operations with type-safe abstractions</p>
-                </div>
-                <div class="col-md-4 text-center mb-4">
-                    <div class="display-4 text-success mb-3">🛡️</div>
-                    <h5>Built-in Resilience</h5>
-                    <p class="text-muted">Automatic retries and circuit breakers with Polly integration</p>
-                </div>
-                <div class="col-md-4 text-center mb-4">
-                    <div class="display-4 text-info mb-3">⚡</div>
-                    <h5>Better Performance</h5>
-                    <p class="text-muted">Response caching and concurrent processing out of the box</p>
-                </div>
-                <div class="col-md-4 text-center mb-4">
-                    <div class="display-4 text-warning mb-3">📊</div>
-                    <h5>Enhanced Observability</h5>
-                    <p class="text-muted">OpenTelemetry integration and correlation ID tracking</p>
-                </div>
-                <div class="col-md-4 text-center mb-4">
-                    <div class="display-4 text-danger mb-3">🔐</div>
-                    <h5>Flexible Authentication</h5>
-                    <p class="text-muted">Multiple auth providers: API Key, Bearer, Basic, and custom</p>
-                </div>
-                <div class="col-md-4 text-center mb-4">
-                    <div class="display-4 text-secondary mb-3">🧪</div>
-                    <h5>Easy Testing</h5>
-                    <p class="text-muted">Interface-based design makes mocking and testing simple</p>
-                </div>
+<section class="section-gap" aria-labelledby="benefits-title">
+    <p class="eyebrow">What you get</p>
+    <h2 id="benefits-title" class="section-title">Outcomes you can see in your code.</h2>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="benefit">
+                <i class="bi bi-file-earmark-minus" aria-hidden="true"></i>
+                <h3>Less boilerplate</h3>
+                <p>Typed methods replace hand-written serialization, header and error handling.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="benefit">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <h3>Resilience built in</h3>
+                <p>Retries and circuit breakers through Polly, configured rather than coded.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="benefit">
+                <i class="bi bi-lightning" aria-hidden="true"></i>
+                <h3>Faster responses</h3>
+                <p>Response caching and controlled concurrency, ready when you need them.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="benefit">
+                <i class="bi bi-activity" aria-hidden="true"></i>
+                <h3>Clear observability</h3>
+                <p>OpenTelemetry traces and correlation IDs follow each request end to end.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="benefit">
+                <i class="bi bi-key" aria-hidden="true"></i>
+                <h3>Flexible authentication</h3>
+                <p>API key, bearer, basic or your own provider, applied consistently.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="benefit">
+                <i class="bi bi-check2-square" aria-hidden="true"></i>
+                <h3>Easy to test</h3>
+                <p>Interface-first design makes mocking straightforward in unit tests.</p>
             </div>
         </div>
     </div>
+</section>
 
-    <!-- Call to Action -->
-    <div class="row mb-5">
-        <div class="col-lg-12">
-            <div class="card bg-dark text-white">
-                <div class="card-body text-center p-5">
-                    <h3 class="mb-4">Ready to Simplify Your HTTP Code?</h3>
-                    <p class="lead mb-4">Join developers already using WebSpark.HttpClientUtility in production</p>
-                    <div class="d-flex justify-content-center gap-3 flex-wrap">
-                        <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility"
-                           class="btn btn-primary btn-lg" target="_blank">
-                            <i class="bi bi-download"></i> Get Started Now
-                        </a>
-                        <a href="https://httpclientutility.makeboldspark.com" class="btn btn-outline-light btn-lg"
-                           target="_blank">
-                            <i class="bi bi-info-circle"></i> Package Info Site
-                        </a>
-                    </div>
-                </div>
+<section class="section-gap" aria-labelledby="cta-title">
+    <div class="brand-panel">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <h2 id="cta-title" class="mb-2">Ready to simplify your HTTP code?</h2>
+                <p class="mb-0">Add the package, register it in one line, and keep the code you already understand.</p>
+            </div>
+            <div class="col-lg-5 d-flex flex-wrap gap-3 justify-content-lg-end">
+                <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" class="btn btn-light btn-lg" target="_blank" rel="noopener">
+                    <i class="bi bi-box-seam" aria-hidden="true"></i> Get started
+                </a>
+                <a href="https://httpclientutility.makeboldspark.com" class="btn btn-outline-light btn-lg" target="_blank" rel="noopener">
+                    Read the docs
+                </a>
             </div>
         </div>
     </div>
-</div>
-
-@section Scripts {
-    <script>
-        // Add hover effects
-        document.querySelectorAll('.hover-shadow').forEach(card =>
-        {
-            card.addEventListener('mouseenter', () =>
-            {
-                card.style.transform = 'translateY(-5px)';
-                card.style.transition = 'all 0.3s ease';
-            });
-            card.addEventListener('mouseleave', () =>
-            {
-                card.style.transform = 'translateY(0)';
-            });
-        });
-    </script>
-}
-
-<style>
-    .hover-shadow {
-        transition: all 0.3s ease;
-    }
-
-    .hover-shadow:hover {
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
-    }
-
-    pre {
-        background-color: #f8f9fa;
-        padding: 1rem;
-        border-radius: 0.25rem;
-    }
-</style>
+</section>

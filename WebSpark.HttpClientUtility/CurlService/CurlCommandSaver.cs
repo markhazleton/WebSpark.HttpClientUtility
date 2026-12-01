@@ -74,9 +74,10 @@ public bool SanitizeSensitiveInfo { get; set; } = true;
 /// <summary>
 /// Provides functionality to generate and save cURL commands from HTTP requests for debugging and logging purposes.
 /// </summary>
-public class CurlCommandSaver : IDisposable
+public class CurlCommandSaver : IDisposable, IAsyncDisposable
 {
-    // SemaphoreSlim is used to enforce exclusive access during file writes.
+    // Static so writes from all instances to the same file are serialized. Because it is shared,
+    // it must never be disposed by an individual instance.
     private static readonly SemaphoreSlim _fileLock = new SemaphoreSlim(1, 1);
     private readonly string _filePath;
   private readonly ILogger _logger;
@@ -215,12 +216,12 @@ public class CurlCommandSaver : IDisposable
        // Process immediately if we've reached batch size
      if (_pendingRecords.Count >= _options.BatchSize)
              {
-             await ProcessBatchAsync();
+             await ProcessBatchAsync().ConfigureAwait(false);
             }
       }
        else
             {
-     await SaveRecordToCsvWithRetryAsync(record);
+     await SaveRecordToCsvWithRetryAsync(record).ConfigureAwait(false);
            }
 }
                 return;
@@ -300,12 +301,12 @@ CallingFile = filePath,
       // Process immediately if we've reached batch size
                 if (_pendingRecords.Count >= _options.BatchSize)
            {
-          await ProcessBatchAsync();
+          await ProcessBatchAsync().ConfigureAwait(false);
       }
            }
     else
    {
-        await SaveRecordToCsvWithRetryAsync(commandRecord);
+        await SaveRecordToCsvWithRetryAsync(commandRecord).ConfigureAwait(false);
     }
   }
         }
@@ -362,27 +363,83 @@ CallingFile = filePath,
             return;
         }
 
-     var recordsToProcess = new List<CurlCommandRecord>();
+        var recordsToProcess = DequeuePendingRecords();
 
-        // Dequeue all pending records
-        while (_pendingRecords.TryDequeue(out var record))
-        {
-          recordsToProcess.Add(record);
-        }
-
-     if (recordsToProcess.Count == 0)
+        if (recordsToProcess.Count == 0)
   {
             return;
         }
 
 try
         {
-            await SaveRecordsBatchToCsvWithRetryAsync(recordsToProcess);
+            await SaveRecordsBatchToCsvWithRetryAsync(recordsToProcess).ConfigureAwait(false);
         }
      catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing batch of curl commands");
  }
+    }
+
+    private List<CurlCommandRecord> DequeuePendingRecords()
+    {
+        var records = new List<CurlCommandRecord>();
+        while (_pendingRecords.TryDequeue(out var record))
+        {
+            records.Add(record);
+        }
+
+        return records;
+    }
+
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "CurlCommandRecord is a simple DTO with known properties, trim-safe")]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "CurlCommandRecord is a simple DTO with known properties, AOT-compatible")]
+    private static string SerializeRecord(CurlCommandRecord record) =>
+        JsonSerializer.Serialize(record, RecordJsonOptions);
+
+    private static readonly JsonSerializerOptions RecordJsonOptions = new()
+    {
+        WriteIndented = false,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+
+    /// <summary>
+    /// Writes any pending batched records synchronously. Used only by <see cref="Dispose(bool)"/>,
+    /// where awaiting is not possible; it takes the file lock synchronously instead of blocking
+    /// on an async write, so it cannot deadlock on a captured synchronization context.
+    /// Errors are logged rather than thrown, because Dispose must not throw.
+    /// </summary>
+    private void FlushPendingRecordsSynchronously()
+    {
+        if (!_isFileLoggingEnabled)
+        {
+            return;
+        }
+
+        var records = DequeuePendingRecords();
+        if (records.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            _fileLock.Wait();
+            try
+            {
+                File.AppendAllLines(_filePath, records.Select(SerializeRecord));
+            }
+            finally
+            {
+                _fileLock.Release();
+            }
+
+            _logger.LogInformation("Saved {Count} pending curl command records to log file at {Path} during Dispose",
+                records.Count, _filePath);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to save {Count} pending curl command records during Dispose", records.Count);
+        }
     }
 
     private async Task SaveRecordToCsvWithRetryAsync(CurlCommandRecord record)
@@ -394,7 +451,7 @@ try
             return;
         }
 
-        await SaveRecordsBatchToCsvWithRetryAsync(new List<CurlCommandRecord> { record });
+        await SaveRecordsBatchToCsvWithRetryAsync(new List<CurlCommandRecord> { record }).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -402,8 +459,6 @@ try
     /// </summary>
     /// <param name="records">Collection of curl command records to save</param>
     /// <returns>A task representing the asynchronous operation</returns>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "CurlCommandRecord is a simple DTO with known properties, trim-safe")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "CurlCommandRecord is a simple DTO with known properties, AOT-compatible")]
     private async Task SaveRecordsBatchToCsvWithRetryAsync(List<CurlCommandRecord> records)
     {
         ArgumentNullException.ThrowIfNull(records);
@@ -433,11 +488,7 @@ using (var writer = new StreamWriter(stream))
     // Write each record as a JSON line
         foreach (var record in records)
     {
-        var jsonLine = JsonSerializer.Serialize(record, new JsonSerializerOptions 
-        { 
-            WriteIndented = false,
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        });
+        var jsonLine = SerializeRecord(record);
            await writer.WriteLineAsync(jsonLine).ConfigureAwait(false);
   }
        }
@@ -466,7 +517,7 @@ using (var writer = new StreamWriter(stream))
   retryCount, _options.MaxRetries);
 
             // Add exponential backoff
-    await Task.Delay(_options.RetryDelayMs * (int)Math.Pow(2, retryCount - 1));
+    await Task.Delay(_options.RetryDelayMs * (int)Math.Pow(2, retryCount - 1)).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
@@ -520,7 +571,7 @@ using (var writer = new StreamWriter(stream))
     {
     if (_isFileLoggingEnabled && _options.UseBatchProcessing && !_pendingRecords.IsEmpty)
         {
-       await ProcessBatchAsync();
+       await ProcessBatchAsync().ConfigureAwait(false);
         }
     }
 
@@ -534,6 +585,43 @@ using (var writer = new StreamWriter(stream))
     }
 
     /// <summary>
+    /// Asynchronously disposes resources used by the CurlCommandSaver, flushing any pending
+    /// batched records to the log file without blocking. Prefer this over <see cref="Dispose()"/>
+    /// (for example via <c>await using</c>); the DI container uses it automatically when the
+    /// service provider is disposed asynchronously.
+    /// </summary>
+    /// <returns>A task that completes when pending records have been written and resources released.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        await DisposeAsyncCore().ConfigureAwait(false);
+        Dispose(disposing: false);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Performs the asynchronous cleanup for <see cref="DisposeAsync"/>: stops the batch timer
+    /// and flushes pending records. Derived classes overriding this should call the base implementation.
+    /// </summary>
+    /// <returns>A task that completes when cleanup is finished.</returns>
+    protected virtual async ValueTask DisposeAsyncCore()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (_batchProcessingTimer is not null)
+        {
+            await _batchProcessingTimer.DisposeAsync().ConfigureAwait(false);
+        }
+
+        // ProcessBatchAsync logs and swallows write failures, so disposal does not throw.
+        await ProcessBatchAsync().ConfigureAwait(false);
+
+        _disposed = true;
+    }
+
+    /// <summary>
     /// Disposes resources used by the CurlCommandSaver.
     /// </summary>
     /// <param name="disposing">True if disposing managed resources</param>
@@ -541,23 +629,18 @@ using (var writer = new StreamWriter(stream))
     {
         if (_disposed)
         {
-       return;
+            return;
         }
 
-  if (disposing)
+        if (disposing)
         {
-     _batchProcessingTimer?.Dispose();
+            _batchProcessingTimer?.Dispose();
 
-     // Process any pending records
-   if (_isFileLoggingEnabled && _options.UseBatchProcessing && !_pendingRecords.IsEmpty)
-            {
-       // Use Wait() here as this is Dispose
-           ProcessBatchAsync().Wait();
-            }
-
-  _fileLock.Dispose();
+            // Write pending records synchronously rather than blocking on the async path.
+            FlushPendingRecordsSynchronously();
         }
 
+        // _fileLock is static and shared by every instance, so it is intentionally not disposed here.
         _disposed = true;
     }
 

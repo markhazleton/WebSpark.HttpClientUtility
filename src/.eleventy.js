@@ -10,6 +10,7 @@ export default function(eleventyConfig) {
   // Copy assets to output
   eleventyConfig.addPassthroughCopy("assets");
   eleventyConfig.addPassthroughCopy({ "assets/images/favicon.ico": "favicon.ico" });
+  eleventyConfig.addPassthroughCopy({ "assets/images/icon.png": "icon.png" });
   eleventyConfig.addPassthroughCopy({ ".nojekyll": ".nojekyll" });
   eleventyConfig.addPassthroughCopy({ "robots.txt": "robots.txt" });
   eleventyConfig.addPassthroughCopy({ "CNAME": "CNAME" });
@@ -19,13 +20,13 @@ export default function(eleventyConfig) {
     // Get the current page URL (e.g., "/features/" or "/")
     const pageUrl = this.page?.url || "/";
     
-    // If at root level, no ../ needed
-    if (pageUrl === "/" || pageUrl === "/index.html") {
-      return path.startsWith("/") ? path.slice(1) : path;
-    }
-    
-    // For pages in subdirectories, add ../ prefix
-    return path.startsWith("/") ? ".." + path : "../" + path;
+    // One "../" per directory level: "/" -> 0, "/features/" -> 1, "/examples/crawler/" -> 2.
+    // A file URL such as "/index.html" sits in its parent directory, so drop the last segment.
+    const segments = pageUrl.split("/").filter(Boolean);
+    const depth = pageUrl.endsWith("/") ? segments.length : Math.max(segments.length - 1, 0);
+    const target = path.startsWith("/") ? path.slice(1) : path;
+
+    return "../".repeat(depth) + target;
   });
   
   // Add filters

@@ -3,30 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>API Reference | WebSpark.HttpClientUtility</title>
-  <meta name="description" content="Complete API reference for WebSpark.HttpClientUtility classes and interfaces.">
+  <title>API reference | WebSpark.HttpClientUtility by Make Bold Spark</title>
+  <meta name="description" content="The public classes and interfaces in WebSpark.HttpClientUtility.">
+  <meta name="theme-color" content="#982407">
 
   <!-- Open Graph -->
-  <meta property="og:title" content="API Reference">
-  <meta property="og:description" content="Complete API reference for WebSpark.HttpClientUtility classes and interfaces.">
+  <meta property="og:title" content="API reference">
+  <meta property="og:description" content="The public classes and interfaces in WebSpark.HttpClientUtility.">
   <meta property="og:url" content="https://httpclientutility.makeboldspark.com/api-reference/">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WebSpark.HttpClientUtility by Make Bold Spark">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="API Reference">
-  <meta name="twitter:description" content="Complete API reference for WebSpark.HttpClientUtility classes and interfaces.">
+  <meta name="twitter:title" content="API reference">
+  <meta name="twitter:description" content="The public classes and interfaces in WebSpark.HttpClientUtility.">
 
   <!-- Canonical -->
   <link rel="canonical" href="https://httpclientutility.makeboldspark.com/api-reference/">
 
+  <!-- Fonts: preload the two faces every page uses first -->
+  <link rel="preload" href="../assets/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/BeVietnamPro-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="../assets/css/main.css">
   <link rel="stylesheet" href="../assets/css/prism-tomorrow.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
 
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="../favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="../icon.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/makebold-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="../icon.png">
 
   <!-- Google tag (gtag.js) -->
@@ -40,21 +46,27 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-header">
   <div class="container">
     <div class="header-content">
-      <div class="site-logo">
-        <a href="../">WebSpark.HttpClientUtility</a>
-      </div>
-      
-      <nav class="main-nav">
+      <a class="brand-lockup" href="../" aria-label="WebSpark.HttpClientUtility documentation home">
+        <img src="../assets/images/makebold-mark.svg" alt="" width="40" height="20">
+        <span class="brand-lockup-text">
+          <span class="brand-lockup-name">HttpClientUtility</span>
+          <span class="brand-lockup-sub">Make Bold Spark</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
         <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
-        <label for="nav-toggle" class="nav-toggle-label">
+        <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true">
           <span></span>
           <span></span>
           <span></span>
         </label>
-        
+
         <ul class="nav-menu">
           
           <li class="nav-item">
@@ -66,11 +78,11 @@
           </li>
           
           <li class="nav-item">
-            <a href="../getting-started/">Getting Started</a>
+            <a href="../getting-started/">Getting started</a>
           </li>
           
           <li class="nav-item active">
-            <a href="../api-reference/">API Reference</a>
+            <a href="../api-reference/" aria-current="page">API reference</a>
           </li>
           
           <li class="nav-item">
@@ -81,6 +93,10 @@
             <a href="../about/">About</a>
           </li>
           
+          <li class="nav-item nav-cta">
+            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live demo</a>
+          </li>
+          
         </ul>
       </nav>
     </div>
@@ -88,11 +104,13 @@
 </header>
 
 
-  <main class="main-content">
+  
+  <main id="main" class="main-content">
     <div class="container">
-      <h1>API Reference</h1>
-<p>Complete reference documentation for WebSpark.HttpClientUtility.</p>
-<h2>Core Interfaces</h2>
+      <article class="page">
+        <h1>API reference</h1>
+<p>The public types you work with, grouped by feature.</p>
+<h2>Core interfaces</h2>
 <h3>IHttpRequestResultService</h3>
 <p>Main interface for making HTTP requests.</p>
 <pre><code class="language-csharp">public interface IHttpRequestResultService
@@ -106,7 +124,7 @@
 <ul>
 <li><code>HttpSendRequestResultAsync&lt;T&gt;</code> - Sends an HTTP request and returns a typed result</li>
 </ul>
-<h2>Core Classes</h2>
+<h2>Core classes</h2>
 <h3>HttpRequestResult&lt;T&gt;</h3>
 <p>Represents an HTTP request and its response.</p>
 <pre><code class="language-csharp">public class HttpRequestResult&lt;T&gt;
@@ -205,7 +223,7 @@
 </tr>
 </tbody>
 </table>
-<h2>Service Registration Extensions</h2>
+<h2>Service registration extensions</h2>
 <h3>ServiceCollectionExtensions</h3>
 <p>Extension methods for configuring services.</p>
 <pre><code class="language-csharp">public static class ServiceCollectionExtensions
@@ -248,7 +266,7 @@
     public TimeSpan CircuitBreakerDuration { get; set; } = TimeSpan.FromSeconds(30);
 }
 </code></pre>
-<h2>Batch Execution</h2>
+<h2>Batch execution</h2>
 <h3>IBatchExecutionService</h3>
 <p>Main orchestrator interface for batch execution.</p>
 <pre><code class="language-csharp">public interface IBatchExecutionService
@@ -335,7 +353,7 @@
     public Task ApplyAuthenticationAsync(HttpRequestMessage request);
 }
 </code></pre>
-<h2>Web Crawling</h2>
+<h2>Web crawling</h2>
 <h3>CrawlerOptions</h3>
 <p>Configuration for web crawler.</p>
 <pre><code class="language-csharp">public class CrawlerOptions
@@ -409,7 +427,7 @@ var queryString = queryParams.ToQueryString(); // &quot;?page=1&amp;pageSize=50&
         CancellationToken cancellationToken = default);
 }
 </code></pre>
-<h2>Concurrent Requests</h2>
+<h2>Concurrent requests</h2>
 <h3>IConcurrentHttpService</h3>
 <p>Interface for concurrent request execution.</p>
 <pre><code class="language-csharp">public interface IConcurrentHttpService
@@ -419,8 +437,8 @@ var queryString = queryParams.ToQueryString(); // &quot;?page=1&amp;pageSize=50&
         CancellationToken cancellationToken = default);
 }
 </code></pre>
-<h2>OpenTelemetry Integration</h2>
-<h3>OpenTelemetry Extensions</h3>
+<h2>OpenTelemetry integration</h2>
+<h3>OpenTelemetry extensions</h3>
 <pre><code class="language-csharp">public static class OpenTelemetryExtensions
 {
     public static IServiceCollection AddWebSparkOpenTelemetry(
@@ -428,7 +446,7 @@ var queryString = queryParams.ToQueryString(); // &quot;?page=1&amp;pageSize=50&
         Action&lt;TracerProviderBuilder&gt;? configure = null);
 }
 </code></pre>
-<h2>Common Status Codes</h2>
+<h2>Common status codes</h2>
 <table>
 <thead>
 <tr>
@@ -485,72 +503,95 @@ var queryString = queryParams.ToQueryString(); // &quot;?page=1&amp;pageSize=50&
 </tr>
 </tbody>
 </table>
-<h2>Framework Targets</h2>
+<h2>Framework targets</h2>
 <ul>
-<li>.NET 8.0 (LTS)</li>
-<li>.NET 9.0</li>
-<li>.NET 10.0</li>
+<li>.NET 10</li>
+<li>.NET 9</li>
+<li>.NET 8 (still targeted; Microsoft support ended November 2026)</li>
 </ul>
-<h2>NuGet Package</h2>
+<h2>NuGet package</h2>
 <ul>
-<li><strong>Package Name</strong>: <code>WebSpark.HttpClientUtility</code></li>
-<li><strong>Current Version</strong>: 2.5.1</li>
-<li><strong>Downloads</strong>: 4.9K</li>
+<li><strong>Package name</strong>: <code>WebSpark.HttpClientUtility</code></li>
+<li><strong>Current version</strong>: 2.5.1</li>
+<li><strong>Downloads</strong>: 6.8K</li>
 </ul>
-<h2>Source Code</h2>
+<h2>Source code</h2>
 <p>View the complete source code and contribute on <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility">GitHub</a>.</p>
-<h2>Next Steps</h2>
+<h2>Next steps</h2>
 <div class="cta-buttons">
-  <a href="/examples/" class="button primary">View Examples</a>
-  <a href="/getting-started/" class="button secondary">Get Started</a>
+  <a href="/examples/" class="button primary">See examples</a>
+  <a href="/getting-started/" class="button secondary">Get started</a>
 </div>
 
+      </article>
     </div>
   </main>
+  
 
   <footer class="site-footer">
   <div class="container">
     <div class="footer-content">
-      <div class="footer-section">
-        <h3>WebSpark.HttpClientUtility</h3>
-        <p>Version 2.5.1</p>
+      <div class="footer-section footer-brand">
+        <img src="../assets/images/makebold-mark.svg" alt="" width="44" height="22">
+        <p>WebSpark.HttpClientUtility is a .NET library for HTTP calls with resilience, caching and telemetry built in. Version 2.5.1.</p>
         
       </div>
-      
+
       <div class="footer-section">
-        <h3>Links</h3>
+        <h3>Docs</h3>
+        <ul class="footer-links">
+          
+          <li><a href="../">Home</a></li>
+          
+          <li><a href="../features/">Features</a></li>
+          
+          <li><a href="../getting-started/">Getting started</a></li>
+          
+          <li><a href="../api-reference/">API reference</a></li>
+          
+          <li><a href="../examples/">Examples</a></li>
+          
+          <li><a href="../about/">About</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Project</h3>
         <ul class="footer-links">
           
           <li>
-            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
+            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live demo</a>
           </li>
           
           <li>
-            <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">
-              NuGet
-            </a>
+            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">GitHub</a>
           </li>
           
           <li>
-            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues" target="_blank" rel="noopener noreferrer">
-              Issues
-            </a>
+            <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">NuGet</a>
+          </li>
+          
+          <li>
+            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues" target="_blank" rel="noopener noreferrer">Issues</a>
           </li>
           
         </ul>
       </div>
-      
+
       <div class="footer-section">
-        <p>&copy; 2025 <a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">Mark Hazleton</a></p>
-        <p>
-          <a href="https://httpclientutility.makeboldspark.com/">WebSpark.HttpClientUtility</a> —
-          built by <a href="https://markhazleton.com">Mark Hazleton</a> ·
-          <a href="https://makeboldsolutions.com">Make Bold Solutions</a>
-        </p>
-        <p>Licensed under MIT</p>
+        <h3>Make Bold</h3>
+        <ul class="footer-links">
+          <li><a href="https://makeboldspark.com" target="_blank" rel="noopener noreferrer">Make Bold Spark</a></li>
+          <li><a href="https://makeboldsolutions.com" target="_blank" rel="noopener noreferrer">Make Bold Solutions</a></li>
+          <li><a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">Mark Hazleton</a></li>
+        </ul>
       </div>
+    </div>
+
+    <div class="footer-base">
+      <span>&copy; 2026 Make Bold Spark. Released under the MIT license.</span>
+      <span>Built and maintained by Mark Hazleton.</span>
     </div>
   </div>
 </footer>

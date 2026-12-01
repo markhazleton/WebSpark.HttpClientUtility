@@ -3,30 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Examples | WebSpark.HttpClientUtility</title>
-  <meta name="description" content="Real-world examples of using WebSpark.HttpClientUtility in various scenarios.">
+  <title>Examples | WebSpark.HttpClientUtility by Make Bold Spark</title>
+  <meta name="description" content="Working examples of WebSpark.HttpClientUtility for common jobs.">
+  <meta name="theme-color" content="#982407">
 
   <!-- Open Graph -->
   <meta property="og:title" content="Examples">
-  <meta property="og:description" content="Real-world examples of using WebSpark.HttpClientUtility in various scenarios.">
+  <meta property="og:description" content="Working examples of WebSpark.HttpClientUtility for common jobs.">
   <meta property="og:url" content="https://httpclientutility.makeboldspark.com/examples/">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WebSpark.HttpClientUtility by Make Bold Spark">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Examples">
-  <meta name="twitter:description" content="Real-world examples of using WebSpark.HttpClientUtility in various scenarios.">
+  <meta name="twitter:description" content="Working examples of WebSpark.HttpClientUtility for common jobs.">
 
   <!-- Canonical -->
   <link rel="canonical" href="https://httpclientutility.makeboldspark.com/examples/">
 
+  <!-- Fonts: preload the two faces every page uses first -->
+  <link rel="preload" href="../assets/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/BeVietnamPro-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="../assets/css/main.css">
   <link rel="stylesheet" href="../assets/css/prism-tomorrow.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
 
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="../favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="../icon.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/makebold-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="../icon.png">
 
   <!-- Google tag (gtag.js) -->
@@ -40,21 +46,27 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-header">
   <div class="container">
     <div class="header-content">
-      <div class="site-logo">
-        <a href="../">WebSpark.HttpClientUtility</a>
-      </div>
-      
-      <nav class="main-nav">
+      <a class="brand-lockup" href="../" aria-label="WebSpark.HttpClientUtility documentation home">
+        <img src="../assets/images/makebold-mark.svg" alt="" width="40" height="20">
+        <span class="brand-lockup-text">
+          <span class="brand-lockup-name">HttpClientUtility</span>
+          <span class="brand-lockup-sub">Make Bold Spark</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
         <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
-        <label for="nav-toggle" class="nav-toggle-label">
+        <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true">
           <span></span>
           <span></span>
           <span></span>
         </label>
-        
+
         <ul class="nav-menu">
           
           <li class="nav-item">
@@ -66,19 +78,23 @@
           </li>
           
           <li class="nav-item">
-            <a href="../getting-started/">Getting Started</a>
+            <a href="../getting-started/">Getting started</a>
           </li>
           
           <li class="nav-item">
-            <a href="../api-reference/">API Reference</a>
+            <a href="../api-reference/">API reference</a>
           </li>
           
           <li class="nav-item active">
-            <a href="../examples/">Examples</a>
+            <a href="../examples/" aria-current="page">Examples</a>
           </li>
           
           <li class="nav-item">
             <a href="../about/">About</a>
+          </li>
+          
+          <li class="nav-item nav-cta">
+            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live demo</a>
           </li>
           
         </ul>
@@ -88,17 +104,19 @@
 </header>
 
 
-  <main class="main-content">
+  
+  <main id="main" class="main-content">
     <div class="container">
-      <h1>Examples</h1>
-<p>Practical examples for common scenarios.</p>
-<h2>Harvested Scenarios</h2>
+      <article class="page">
+        <h1>Examples</h1>
+<p>Copy-ready code for the jobs you are most likely to have.</p>
+<h2>More scenarios</h2>
 <ul>
-<li><a href="/examples/httpclient-decorator-pattern-scenarios/">HttpClient Decorator Pattern Scenarios</a></li>
-<li><a href="/examples/crawler-harvested-scenarios/">Crawler Harvested Scenarios</a></li>
+<li><a href="/examples/httpclient-decorator-pattern-scenarios/">HttpClient decorator pattern scenarios</a></li>
+<li><a href="/examples/crawler-harvested-scenarios/">Crawler scenarios</a></li>
 </ul>
-<h2>Basic HTTP Requests</h2>
-<h3>Simple GET Request</h3>
+<h2>Basic HTTP requests</h2>
+<h3>Simple GET request</h3>
 <pre><code class="language-csharp">var request = new HttpRequestResult&lt;UserProfile&gt;
 {
     RequestPath = &quot;https://api.example.com/users/123&quot;,
@@ -113,7 +131,7 @@ if (result.IsSuccessStatusCode)
     Console.WriteLine($&quot;User: {user.Name}, Email: {user.Email}&quot;);
 }
 </code></pre>
-<h3>POST Request with JSON Body</h3>
+<h3>POST request with JSON body</h3>
 <pre><code class="language-csharp">var newUser = new CreateUserRequest
 {
     Name = &quot;Jane Doe&quot;,
@@ -131,7 +149,7 @@ var request = new HttpRequestResult&lt;UserResponse&gt;
 var result = await _httpService.HttpSendRequestResultAsync(request);
 Console.WriteLine($&quot;Created user with ID: {result.ResponseResults.Id}&quot;);
 </code></pre>
-<h3>PUT Request (Update)</h3>
+<h3>PUT request (update)</h3>
 <pre><code class="language-csharp">var updateData = new UpdateUserRequest
 {
     Name = &quot;Jane Smith&quot;,
@@ -147,7 +165,7 @@ var request = new HttpRequestResult&lt;UserResponse&gt;
 
 var result = await _httpService.HttpSendRequestResultAsync(request);
 </code></pre>
-<h3>DELETE Request</h3>
+<h3>DELETE request</h3>
 <pre><code class="language-csharp">var request = new HttpRequestResult&lt;object&gt;
 {
     RequestPath = &quot;https://api.example.com/users/123&quot;,
@@ -161,8 +179,8 @@ if (result.IsSuccessStatusCode)
     Console.WriteLine(&quot;User deleted successfully&quot;);
 }
 </code></pre>
-<h2>Authentication Examples</h2>
-<h3>Bearer Token Authentication</h3>
+<h2>Authentication examples</h2>
+<h3>Bearer token authentication</h3>
 <pre><code class="language-csharp">var request = new HttpRequestResult&lt;SecureData&gt;
 {
     RequestPath = &quot;https://api.example.com/secure/data&quot;,
@@ -172,7 +190,7 @@ if (result.IsSuccessStatusCode)
 
 var result = await _httpService.HttpSendRequestResultAsync(request);
 </code></pre>
-<h3>Basic Authentication</h3>
+<h3>Basic authentication</h3>
 <pre><code class="language-csharp">var request = new HttpRequestResult&lt;Data&gt;
 {
     RequestPath = &quot;https://api.example.com/data&quot;,
@@ -180,7 +198,7 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
     AuthenticationProvider = new BasicAuthenticationProvider(&quot;username&quot;, &quot;password&quot;)
 };
 </code></pre>
-<h3>API Key Authentication</h3>
+<h3>API key authentication</h3>
 <pre><code class="language-csharp">var request = new HttpRequestResult&lt;Data&gt;
 {
     RequestPath = &quot;https://api.example.com/data&quot;,
@@ -188,8 +206,8 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
     AuthenticationProvider = new ApiKeyAuthenticationProvider(&quot;X-API-Key&quot;, &quot;your-api-key-here&quot;)
 };
 </code></pre>
-<h2>Caching Examples</h2>
-<h3>Cache API Response</h3>
+<h2>Caching examples</h2>
+<h3>Cache API response</h3>
 <pre><code class="language-csharp">var request = new HttpRequestResult&lt;WeatherData&gt;
 {
     RequestPath = &quot;https://api.weather.com/current/seattle&quot;,
@@ -203,7 +221,7 @@ var result1 = await _httpService.HttpSendRequestResultAsync(request);
 // Second call within 30 minutes - returns cached data
 var result2 = await _httpService.HttpSendRequestResultAsync(request);
 </code></pre>
-<h3>Different Cache Durations</h3>
+<h3>Different cache durations</h3>
 <pre><code class="language-csharp">// Frequently changing data - short cache
 var realtimeRequest = new HttpRequestResult&lt;StockPrice&gt;
 {
@@ -218,8 +236,8 @@ var configRequest = new HttpRequestResult&lt;AppConfig&gt;
     CacheDurationMinutes = 1440 // 24 hours
 };
 </code></pre>
-<h2>Error Handling</h2>
-<h3>Handle Different Status Codes</h3>
+<h2>Error handling</h2>
+<h3>Handle different status codes</h3>
 <pre><code class="language-csharp">var result = await _httpService.HttpSendRequestResultAsync(request);
 
 switch (result.StatusCode)
@@ -246,7 +264,7 @@ switch (result.StatusCode)
         break;
 }
 </code></pre>
-<h3>Resilience with Automatic Retry</h3>
+<h3>Resilience with automatic retry</h3>
 <pre><code class="language-csharp">// With resilience enabled, this will automatically retry on transient failures
 builder.Services.AddHttpClientUtility(options =&gt; {
     options.EnableResilience = true;
@@ -257,8 +275,8 @@ builder.Services.AddHttpClientUtility(options =&gt; {
 // Request will retry up to 3 times with 2 second delay
 var result = await _httpService.HttpSendRequestResultAsync(request);
 </code></pre>
-<h2>Advanced Examples</h2>
-<h3>Custom Headers</h3>
+<h2>Advanced examples</h2>
+<h3>Custom headers</h3>
 <pre><code class="language-csharp">var request = new HttpRequestResult&lt;Data&gt;
 {
     RequestPath = &quot;https://api.example.com/data&quot;,
@@ -272,7 +290,7 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
     }
 };
 </code></pre>
-<h3>Query String Parameters</h3>
+<h3>Query string parameters</h3>
 <pre><code class="language-csharp">var queryParams = new QueryStringParametersList
 {
     { &quot;page&quot;, &quot;1&quot; },
@@ -287,7 +305,7 @@ var request = new HttpRequestResult&lt;PagedResult&lt;User&gt;&gt;
     RequestMethod = HttpMethod.Get
 };
 </code></pre>
-<h3>Correlation ID for Distributed Tracing</h3>
+<h3>Correlation ID for distributed tracing</h3>
 <pre><code class="language-csharp">var request = new HttpRequestResult&lt;Data&gt;
 {
     RequestPath = &quot;https://api.example.com/data&quot;,
@@ -298,7 +316,7 @@ var request = new HttpRequestResult&lt;PagedResult&lt;User&gt;&gt;
 var result = await _httpService.HttpSendRequestResultAsync(request);
 Console.WriteLine($&quot;Request tracked with ID: {result.CorrelationId}&quot;);
 </code></pre>
-<h3>Concurrent Requests</h3>
+<h3>Concurrent requests</h3>
 <pre><code class="language-csharp">using WebSpark.HttpClientUtility.Concurrent;
 
 var requests = new List&lt;HttpRequestResult&lt;Data&gt;&gt;
@@ -315,8 +333,8 @@ foreach (var result in results)
     Console.WriteLine($&quot;Path: {result.RequestPath}, Success: {result.IsSuccessStatusCode}&quot;);
 }
 </code></pre>
-<h2>Batch Execution Orchestration</h2>
-<h3>Execute Environment x User x Request Matrix</h3>
+<h2>Batch execution orchestration</h2>
+<h3>Execute environment x user x request matrix</h3>
 <pre><code class="language-csharp">using WebSpark.HttpClientUtility.BatchExecution;
 
 services.AddHttpClientUtility(options =&gt;
@@ -378,7 +396,7 @@ var result = await service.ExecuteAsync(config, resultSink: null, progress: prog
 
 Console.WriteLine($&quot;Success={result.Statistics.SuccessCount}, Failure={result.Statistics.FailureCount}&quot;);
 </code></pre>
-<h3>Stream Per-Request Results to a Sink</h3>
+<h3>Stream per-request results to a sink</h3>
 <pre><code class="language-csharp">public sealed class ConsoleBatchSink : IBatchExecutionResultSink
 {
     public Task OnResultAsync(BatchExecutionItemResult result, CancellationToken ct = default)
@@ -391,8 +409,8 @@ Console.WriteLine($&quot;Success={result.Statistics.SuccessCount}, Failure={resu
 var sink = new ConsoleBatchSink();
 var batchResult = await service.ExecuteAsync(config, sink, progress, cancellationToken);
 </code></pre>
-<h2>Web Crawling Example</h2>
-<h3>Basic Crawler Setup</h3>
+<h2>Web crawling example</h2>
+<h3>Basic crawler setup</h3>
 <pre><code class="language-csharp">using WebSpark.HttpClientUtility.Crawler;
 
 var options = new CrawlerOptions
@@ -414,7 +432,7 @@ crawler.PageCrawled += (sender, e) =&gt;
 
 await crawler.CrawlAsync(cancellationToken);
 </code></pre>
-<h3>Crawler with Progress Updates</h3>
+<h3>Crawler with progress updates</h3>
 <pre><code class="language-csharp">var crawler = new SiteCrawler(options, _httpService, _logger);
 
 crawler.CrawlProgress += (sender, progress) =&gt;
@@ -425,8 +443,8 @@ crawler.CrawlProgress += (sender, progress) =&gt;
 
 await crawler.CrawlAsync(cancellationToken);
 </code></pre>
-<h2>Testing Examples</h2>
-<h3>Mock Successful Response</h3>
+<h2>Testing examples</h2>
+<h3>Mock successful response</h3>
 <pre><code class="language-csharp">[TestMethod]
 public async Task TestSuccessfulApiCall()
 {
@@ -452,7 +470,7 @@ public async Task TestSuccessfulApiCall()
     Assert.AreEqual(expectedData.Name, result.Name);
 }
 </code></pre>
-<h3>Mock Error Response</h3>
+<h3>Mock error response</h3>
 <pre><code class="language-csharp">[TestMethod]
 public async Task TestApiError()
 {
@@ -472,8 +490,8 @@ public async Task TestApiError()
     Assert.IsNull(result);
 }
 </code></pre>
-<h2>Integration Examples</h2>
-<h3>ASP.NET Core Controller</h3>
+<h2>Integration examples</h2>
+<h3>ASP.NET Core controller</h3>
 <pre><code class="language-csharp">[ApiController]
 [Route(&quot;api/[controller]&quot;)]
 public class WeatherController : ControllerBase
@@ -506,7 +524,7 @@ public class WeatherController : ControllerBase
     }
 }
 </code></pre>
-<h3>Background Service</h3>
+<h3>Background service</h3>
 <pre><code class="language-csharp">public class DataSyncService : BackgroundService
 {
     private readonly IHttpRequestResultService _httpService;
@@ -553,58 +571,81 @@ public class WeatherController : ControllerBase
     }
 }
 </code></pre>
-<h2>Next Steps</h2>
+<h2>Next steps</h2>
 <div class="cta-buttons">
-  <a href="/api-reference/" class="button primary">API Reference</a>
-  <a href="/features/" class="button secondary">View All Features</a>
+  <a href="/api-reference/" class="button primary">API reference</a>
+  <a href="/features/" class="button secondary">See every feature</a>
 </div>
 
+      </article>
     </div>
   </main>
+  
 
   <footer class="site-footer">
   <div class="container">
     <div class="footer-content">
-      <div class="footer-section">
-        <h3>WebSpark.HttpClientUtility</h3>
-        <p>Version 2.5.1</p>
+      <div class="footer-section footer-brand">
+        <img src="../assets/images/makebold-mark.svg" alt="" width="44" height="22">
+        <p>WebSpark.HttpClientUtility is a .NET library for HTTP calls with resilience, caching and telemetry built in. Version 2.5.1.</p>
         
       </div>
-      
+
       <div class="footer-section">
-        <h3>Links</h3>
+        <h3>Docs</h3>
+        <ul class="footer-links">
+          
+          <li><a href="../">Home</a></li>
+          
+          <li><a href="../features/">Features</a></li>
+          
+          <li><a href="../getting-started/">Getting started</a></li>
+          
+          <li><a href="../api-reference/">API reference</a></li>
+          
+          <li><a href="../examples/">Examples</a></li>
+          
+          <li><a href="../about/">About</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Project</h3>
         <ul class="footer-links">
           
           <li>
-            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
+            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live demo</a>
           </li>
           
           <li>
-            <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">
-              NuGet
-            </a>
+            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">GitHub</a>
           </li>
           
           <li>
-            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues" target="_blank" rel="noopener noreferrer">
-              Issues
-            </a>
+            <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">NuGet</a>
+          </li>
+          
+          <li>
+            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues" target="_blank" rel="noopener noreferrer">Issues</a>
           </li>
           
         </ul>
       </div>
-      
+
       <div class="footer-section">
-        <p>&copy; 2025 <a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">Mark Hazleton</a></p>
-        <p>
-          <a href="https://httpclientutility.makeboldspark.com/">WebSpark.HttpClientUtility</a> —
-          built by <a href="https://markhazleton.com">Mark Hazleton</a> ·
-          <a href="https://makeboldsolutions.com">Make Bold Solutions</a>
-        </p>
-        <p>Licensed under MIT</p>
+        <h3>Make Bold</h3>
+        <ul class="footer-links">
+          <li><a href="https://makeboldspark.com" target="_blank" rel="noopener noreferrer">Make Bold Spark</a></li>
+          <li><a href="https://makeboldsolutions.com" target="_blank" rel="noopener noreferrer">Make Bold Solutions</a></li>
+          <li><a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">Mark Hazleton</a></li>
+        </ul>
       </div>
+    </div>
+
+    <div class="footer-base">
+      <span>&copy; 2026 Make Bold Spark. Released under the MIT license.</span>
+      <span>Built and maintained by Mark Hazleton.</span>
     </div>
   </div>
 </footer>
