@@ -1,236 +1,210 @@
 @{
-    ViewData["Title"] = "Web Crawler";
+    ViewData["Title"] = "Web crawler";
 }
 
-<div class="container mt-4">
+<header class="page-header">
+    <p class="eyebrow">Tools</p>
+    <h1>Web crawler</h1>
+    <p class="lead">
+        <code>WebSpark.HttpClientUtility.Crawler</code> is the companion package that adds polite, depth-limited
+        site crawling to the base HTTP library. Point it at a site and see what it finds.
+    </p>
+</header>
 
-    <div class="row mb-4">
-        <div class="col-12">
-            <h1>Web Crawler</h1>
-            <p class="lead">
-                A focused demo of <code>WebSpark.HttpClientUtility.Crawler</code> — the companion NuGet package
-                that adds site crawling to the base HTTP utility.
-            </p>
+<div class="row g-4">
+
+    <!-- Left: form and results -->
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Run a crawl</h2>
+            </div>
+            <div class="card-body">
+                <form id="crawlForm" onsubmit="return false;">
+                    <div class="mb-3">
+                        <label for="crawlUrl" class="form-label">Start URL</label>
+                        <input type="url" id="crawlUrl" class="form-control"
+                               value="https://markhazleton.com" required
+                               placeholder="https://example.com" />
+                        <div class="form-text">Follows same-domain links only. Use a server-rendered site; single-page apps built with React, Vue or Angular are not supported.</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="maxPages" class="form-label">Max pages</label>
+                            <select id="maxPages" class="form-select">
+                                <option value="10">10 pages</option>
+                                <option value="20" selected>20 pages</option>
+                                <option value="25">25 pages (max)</option>
+                            </select>
+                            <div class="form-text">The demo is capped at 25 pages.</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="maxDepth" class="form-label">Max depth</label>
+                            <select id="maxDepth" class="form-select">
+                                <option value="1">1: home page only</option>
+                                <option value="2" selected>2: home and linked pages</option>
+                                <option value="3">3: one level deeper</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <div class="form-check form-switch mt-1">
+                                <input class="form-check-input" type="checkbox" id="robotsTxt" checked>
+                                <label class="form-check-label" for="robotsTxt">Respect robots.txt</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-check form-switch mt-1">
+                                <input class="form-check-input" type="checkbox" id="sitemapDiscover" checked>
+                                <label class="form-check-label" for="sitemapDiscover">Discover pages from sitemap and RSS</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" id="crawlBtn" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-play-circle" aria-hidden="true"></i> Start crawl
+                    </button>
+                </form>
+            </div>
         </div>
+
+        <!-- Progress (hidden until a crawl starts) -->
+        <div id="crawlingState" class="card shadow-sm mb-4" style="display:none;" aria-live="polite">
+            <div class="card-body text-center py-4">
+                <div class="spinner-border text-primary mb-3 crawl-spinner" role="status">
+                    <span class="visually-hidden">Crawling...</span>
+                </div>
+                <h2 id="crawlingMessage" class="h5 mb-1">Crawling...</h2>
+                <p class="text-muted mb-0 small">This usually takes 10 to 30 seconds, depending on page count and delay settings.</p>
+            </div>
+        </div>
+
+        <!-- Error (hidden until an error occurs) -->
+        <div id="errorState" class="alert alert-danger" style="display:none;" role="alert">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <strong>Crawl failed:</strong> <span id="errorMessage"></span>
+        </div>
+
+        <!-- Results (hidden until complete) -->
+        <div id="resultsState" style="display:none;">
+
+            <div class="row g-3 mb-4" id="statCards">
+                <div class="col-6 col-md-3">
+                    <div class="metric h-100">
+                        <p class="metric-label">Pages crawled</p>
+                        <p class="metric-value text-primary" id="statTotal">0</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="metric h-100">
+                        <p class="metric-label">Successful</p>
+                        <p class="metric-value text-success" id="statSuccess">0</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="metric h-100">
+                        <p class="metric-label">Failed</p>
+                        <p class="metric-value text-danger" id="statFailed">0</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="metric h-100">
+                        <p class="metric-label">Duration</p>
+                        <p class="metric-value" id="statDuration">0s</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3" id="metaBadges"></div>
+
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Crawled pages</h2>
+                    <button class="btn btn-sm btn-outline-secondary" id="crawlAgainBtn">
+                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Crawl again
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0 align-middle crawl-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" class="col-num">#</th>
+                                <th scope="col">URL and title</th>
+                                <th scope="col" class="col-status text-center">Status</th>
+                                <th scope="col" class="col-depth text-center">Depth</th>
+                                <th scope="col" class="col-links text-center">Links</th>
+                                <th scope="col" class="col-time text-end">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <div class="row g-4">
+    <!-- Right: package notes -->
+    <div class="col-lg-4">
 
-        <!-- Left: Form + Results -->
-        <div class="col-lg-8">
-
-            <!-- Config card -->
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-play-circle"></i> Run a Crawl</h5>
-                </div>
-                <div class="card-body">
-                    <form id="crawlForm" onsubmit="return false;">
-                        <div class="mb-3">
-                            <label for="crawlUrl" class="form-label fw-semibold">Start URL</label>
-                            <input type="url" id="crawlUrl" class="form-control"
-                                   value="https://markhazleton.com" required
-                                   placeholder="https://example.com" />
-                            <div class="form-text">Crawls only same-domain links. SPAs (React/Vue/Angular) are not supported — use server-rendered sites.</div>
-                        </div>
-
-                        <div class="row g-3 mb-3">
-                            <div class="col-sm-6">
-                                <label for="maxPages" class="form-label fw-semibold">Max Pages</label>
-                                <select id="maxPages" class="form-select">
-                                    <option value="10">10 pages</option>
-                                    <option value="20" selected>20 pages</option>
-                                    <option value="25">25 pages (max)</option>
-                                </select>
-                                <div class="form-text">Demo cap: 25 pages</div>
-                            </div>
-                            <div class="col-sm-6">
-                                <label for="maxDepth" class="form-label fw-semibold">Max Depth</label>
-                                <select id="maxDepth" class="form-select">
-                                    <option value="1">1 — home page only</option>
-                                    <option value="2" selected>2 — home + linked pages</option>
-                                    <option value="3">3 — one level deeper</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="row g-3 mb-4">
-                            <div class="col-sm-6">
-                                <div class="form-check form-switch mt-1">
-                                    <input class="form-check-input" type="checkbox" id="robotsTxt" checked>
-                                    <label class="form-check-label" for="robotsTxt">
-                                        <i class="bi bi-shield-check text-success"></i> Respect robots.txt
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form-check form-switch mt-1">
-                                    <input class="form-check-input" type="checkbox" id="sitemapDiscover" checked>
-                                    <label class="form-check-label" for="sitemapDiscover">
-                                        <i class="bi bi-diagram-3 text-info"></i> Discover from sitemap/RSS
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button type="button" id="crawlBtn" class="btn btn-primary btn-lg w-100">
-                            <i class="bi bi-play-fill"></i> Start Crawl
-                        </button>
-                    </form>
-                </div>
+        <div class="card shadow-sm mb-3">
+            <div class="card-header">
+                <h2 class="h6 mb-0">Package setup</h2>
             </div>
-
-            <!-- Spinner (hidden until crawl starts) -->
-            <div id="crawlingState" class="card border-info mb-4" style="display:none;">
-                <div class="card-body text-center py-4">
-                    <div class="spinner-border text-primary mb-3" role="status" style="width:3rem;height:3rem;">
-                        <span class="visually-hidden">Crawling...</span>
-                    </div>
-                    <h5 id="crawlingMessage" class="mb-1">Crawling...</h5>
-                    <p class="text-muted mb-0 small">This may take 10–30 seconds depending on page count and delay settings.</p>
-                </div>
+            <div class="card-body">
+                <p class="small mb-2 text-muted">Install both packages:</p>
+                <pre class="snippet small"><code>dotnet add package WebSpark.HttpClientUtility
+dotnet add package WebSpark.HttpClientUtility.Crawler</code></pre>
+                <p class="small mt-3 mb-2 text-muted">Register them in Program.cs:</p>
+                <pre class="snippet small"><code>services.AddHttpClientUtility();
+services.AddHttpClientCrawler();</code></pre>
             </div>
-
-            <!-- Error state (hidden until error) -->
-            <div id="errorState" class="alert alert-danger" style="display:none;">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-                <strong>Crawl failed:</strong> <span id="errorMessage"></span>
-            </div>
-
-            <!-- Results (hidden until complete) -->
-            <div id="resultsState" style="display:none;">
-
-                <!-- Summary stats -->
-                <div class="row g-3 mb-4" id="statCards">
-                    <div class="col-6 col-md-3">
-                        <div class="card text-center border-primary h-100">
-                            <div class="card-body py-3">
-                                <div class="h2 mb-0 fw-bold text-primary" id="statTotal">0</div>
-                                <div class="small text-muted">Pages Crawled</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="card text-center border-success h-100">
-                            <div class="card-body py-3">
-                                <div class="h2 mb-0 fw-bold text-success" id="statSuccess">0</div>
-                                <div class="small text-muted">Successful</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="card text-center border-danger h-100">
-                            <div class="card-body py-3">
-                                <div class="h2 mb-0 fw-bold text-danger" id="statFailed">0</div>
-                                <div class="small text-muted">Failed</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="card text-center border-secondary h-100">
-                            <div class="card-body py-3">
-                                <div class="h2 mb-0 fw-bold" id="statDuration">0s</div>
-                                <div class="small text-muted">Duration</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Crawl metadata badges -->
-                <div class="mb-3" id="metaBadges"></div>
-
-                <!-- Results table -->
-                <div class="card shadow-sm">
-                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="bi bi-table"></i> Crawled Pages</h5>
-                        <button class="btn btn-sm btn-outline-light" id="crawlAgainBtn">
-                            <i class="bi bi-arrow-clockwise"></i> Crawl Again
-                        </button>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-sm table-hover mb-0 align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th style="width:2.5rem">#</th>
-                                    <th>URL &amp; Title</th>
-                                    <th style="width:5rem" class="text-center">Status</th>
-                                    <th style="width:4rem" class="text-center">Depth</th>
-                                    <th style="width:4.5rem" class="text-center">Links</th>
-                                    <th style="width:5rem" class="text-end">Time</th>
-                                </tr>
-                            </thead>
-                            <tbody id="resultsTableBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
         </div>
 
-        <!-- Right: Feature callouts -->
-        <div class="col-lg-4">
-
-            <div class="card mb-3">
-                <div class="card-header bg-dark text-white">
-                    <h6 class="mb-0"><i class="bi bi-box-seam"></i> Package Setup</h6>
-                </div>
-                <div class="card-body">
-                    <p class="small mb-2 text-muted">Install both packages:</p>
-                    <pre class="bg-light p-2 rounded small mb-0"><code>dotnet add package WebSpark.HttpClientUtility
-dotnet add package WebSpark.HttpClientUtility.Crawler</code></pre>
-                    <hr class="my-2">
-                    <p class="small mb-2 text-muted">Register in Program.cs:</p>
-                    <pre class="bg-light p-2 rounded small mb-0"><code>services.AddHttpClientUtility();
-services.AddHttpClientCrawler();</code></pre>
-                </div>
+        <div class="card shadow-sm mb-3">
+            <div class="card-header">
+                <h2 class="h6 mb-0">What the crawler does</h2>
             </div>
-
-            <div class="card mb-3">
-                <div class="card-header bg-secondary text-white">
-                    <h6 class="mb-0"><i class="bi bi-stars"></i> Crawler Features</h6>
-                </div>
-                <div class="card-body p-0">
-                    <ul class="list-group list-group-flush small">
-                        <li class="list-group-item">
-                            <i class="bi bi-shield-check text-success"></i>
-                            <strong>robots.txt compliance</strong>
-                            <div class="text-muted">Reads and respects <code>Disallow</code> rules before crawling any path</div>
-                        </li>
-                        <li class="list-group-item">
-                            <i class="bi bi-diagram-3 text-info"></i>
-                            <strong>Sitemap &amp; RSS discovery</strong>
-                            <div class="text-muted">Auto-seeds the queue from <code>sitemap.xml</code>, <code>rss.xml</code>, <code>atom.xml</code></div>
-                        </li>
-                        <li class="list-group-item">
-                            <i class="bi bi-link-45deg text-primary"></i>
-                            <strong>HTML link extraction</strong>
-                            <div class="text-muted">Parses <code>&lt;a href&gt;</code> tags via HtmlAgilityPack, same-domain only</div>
-                        </li>
-                        <li class="list-group-item">
-                            <i class="bi bi-layers text-warning"></i>
-                            <strong>Depth-limited crawling</strong>
-                            <div class="text-muted">BFS with configurable <code>MaxDepth</code> and <code>MaxPages</code> guards</div>
-                        </li>
-                        <li class="list-group-item">
-                            <i class="bi bi-speedometer text-danger"></i>
-                            <strong>Adaptive rate limiting</strong>
-                            <div class="text-muted">Adjusts delays based on server response times to avoid overloading hosts</div>
-                        </li>
-                        <li class="list-group-item">
-                            <i class="bi bi-cpu text-secondary"></i>
-                            <strong>Concurrent requests</strong>
-                            <div class="text-muted">Configurable <code>MaxConcurrentRequests</code> for throughput control</div>
-                        </li>
-                    </ul>
-                </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item">
+                        <strong><i class="bi bi-shield-check text-primary me-1" aria-hidden="true"></i>Follows robots.txt</strong>
+                        <div class="text-muted">Reads and respects <code>Disallow</code> rules before crawling any path.</div>
+                    </li>
+                    <li class="list-group-item">
+                        <strong><i class="bi bi-diagram-3 text-primary me-1" aria-hidden="true"></i>Sitemap and RSS discovery</strong>
+                        <div class="text-muted">Seeds the queue from <code>sitemap.xml</code>, <code>rss.xml</code> and <code>atom.xml</code>.</div>
+                    </li>
+                    <li class="list-group-item">
+                        <strong><i class="bi bi-link-45deg text-primary me-1" aria-hidden="true"></i>HTML link extraction</strong>
+                        <div class="text-muted">Parses <code>&lt;a href&gt;</code> tags with HtmlAgilityPack, same domain only.</div>
+                    </li>
+                    <li class="list-group-item">
+                        <strong><i class="bi bi-layers text-primary me-1" aria-hidden="true"></i>Depth-limited crawling</strong>
+                        <div class="text-muted">Breadth-first, with <code>MaxDepth</code> and <code>MaxPages</code> guards.</div>
+                    </li>
+                    <li class="list-group-item">
+                        <strong><i class="bi bi-speedometer2 text-primary me-1" aria-hidden="true"></i>Adaptive rate limiting</strong>
+                        <div class="text-muted">Adjusts delays to server response times so hosts are not overloaded.</div>
+                    </li>
+                    <li class="list-group-item">
+                        <strong><i class="bi bi-cpu text-primary me-1" aria-hidden="true"></i>Concurrent requests</strong>
+                        <div class="text-muted">Set <code>MaxConcurrentRequests</code> to control throughput.</div>
+                    </li>
+                </ul>
             </div>
+        </div>
 
-            <div class="card">
-                <div class="card-header bg-warning">
-                    <h6 class="mb-0"><i class="bi bi-code-slash"></i> Usage Example</h6>
-                </div>
-                <div class="card-body">
-                    <pre class="small bg-light p-2 rounded mb-0"><code>var result = await crawler.CrawlAsync(
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h2 class="h6 mb-0">In your code</h2>
+            </div>
+            <div class="card-body">
+                <pre class="code-block small mb-0"><code>var result = await crawler.CrawlAsync(
     "https://markhazleton.com",
     new CrawlerOptions {
         MaxPages = 20,
@@ -239,10 +213,9 @@ services.AddHttpClientCrawler();</code></pre>
         DiscoverFromSitemapAndRss = true,
         RequestDelayMs = 300
     });</code></pre>
-                </div>
             </div>
-
         </div>
+
     </div>
 </div>
 
@@ -277,7 +250,7 @@ document.getElementById('crawlBtn').addEventListener('click', function() {
 
     function resetButton() {
         crawlBtn.disabled = false;
-        crawlBtn.innerHTML = '<i class="bi bi-play-fill"></i> Start Crawl';
+        crawlBtn.innerHTML = '<i class="bi bi-play-circle" aria-hidden="true"></i> Start crawl';
     }
 
     function formatMs(ms) {
@@ -286,7 +259,7 @@ document.getElementById('crawlBtn').addEventListener('click', function() {
     }
 
     function statusBadge(code, ok) {
-        return '<span class="badge ' + (ok ? 'bg-success' : 'bg-danger') + '">' + code + '</span>';
+        return '<span class="badge ' + (ok ? 'text-bg-success' : 'text-bg-danger') + '">' + code + '</span>';
     }
 
     function escHtml(str) {
@@ -301,10 +274,10 @@ document.getElementById('crawlBtn').addEventListener('click', function() {
         document.getElementById('statDuration').textContent = formatMs(data.durationMs);
 
         var badges = [];
-        if (data.robotsTxtRespected) { badges.push('<span class="badge bg-success me-1"><i class="bi bi-shield-check"></i> robots.txt</span>'); }
-        if (data.sitemapDiscovery)   { badges.push('<span class="badge bg-info text-dark me-1"><i class="bi bi-diagram-3"></i> sitemap/RSS</span>'); }
-        badges.push('<span class="badge bg-secondary me-1">depth \u2264 ' + data.maxDepth + '</span>');
-        badges.push('<span class="badge bg-secondary me-1">limit ' + data.maxPagesLimit + ' pages</span>');
+        if (data.robotsTxtRespected) { badges.push('<span class="tag me-1"><i class="bi bi-shield-check" aria-hidden="true"></i> robots.txt</span>'); }
+        if (data.sitemapDiscovery)   { badges.push('<span class="tag me-1"><i class="bi bi-diagram-3" aria-hidden="true"></i> sitemap/RSS</span>'); }
+        badges.push('<span class="tag me-1">depth \u2264 ' + data.maxDepth + '</span>');
+        badges.push('<span class="tag me-1">limit ' + data.maxPagesLimit + ' pages</span>');
         document.getElementById('metaBadges').innerHTML = badges.join('');
 
         var tbody = document.getElementById('resultsTableBody');

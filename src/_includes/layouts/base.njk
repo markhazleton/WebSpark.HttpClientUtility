@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% if title %}{{ title }} | {% endif %}{{ site.name }}</title>
+  <title>{% if title and page.url != "/" %}{{ title }} | {% endif %}{{ site.name }} by Make Bold Spark</title>
   <meta name="description" content="{{ description or site.description }}">
+  <meta name="theme-color" content="#982407">
 
   <!-- Open Graph -->
   <meta property="og:title" content="{{ title or site.title }}">
   <meta property="og:description" content="{{ description or site.description }}">
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.name }} by Make Bold Spark">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
@@ -20,13 +22,17 @@
   <!-- Canonical -->
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
 
+  <!-- Fonts: preload the two faces every page uses first -->
+  <link rel="preload" href="{{ '/assets/fonts/InterTight-Variable.woff2' | relativePath }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ '/assets/fonts/BeVietnamPro-ExtraBold.woff2' | relativePath }}" as="font" type="font/woff2" crossorigin>
+
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="{{ '/assets/css/main.css' | relativePath }}">
   <link rel="stylesheet" href="{{ '/assets/css/prism-tomorrow.css' | relativePath }}">
+  <link rel="stylesheet" href="{{ '/assets/css/main.css' | relativePath }}">
 
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="{{ '/favicon.ico' | relativePath }}">
-  <link rel="icon" type="image/png" sizes="32x32" href="{{ '/icon.png' | relativePath }}">
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/makebold-mark.svg' | relativePath }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ '/icon.png' | relativePath }}">
 
   <!-- Google tag (gtag.js) -->
@@ -40,13 +46,23 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   {% include "components/header.njk" %}
 
-  <main class="main-content">
+  {% if page.url == "/" %}
+  <main id="main" class="main-content is-home">
+    {{ content | safe }}
+  </main>
+  {% else %}
+  <main id="main" class="main-content">
     <div class="container">
-      {{ content | safe }}
+      <article class="page">
+        {{ content | safe }}
+      </article>
     </div>
   </main>
+  {% endif %}
 
   {% include "components/footer.njk" %}
 

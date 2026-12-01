@@ -1,62 +1,73 @@
 ---
 layout: layouts/base.njk
 title: Home
-description: A production-ready HttpClient wrapper for .NET 8+ with resilience, caching, telemetry, and web crawling capabilities.
+description: A .NET library that wraps HttpClient with retries, circuit breakers, response caching, OpenTelemetry and batch execution, set up in one line.
 permalink: /
 ---
 
-<div class="hero">
-  <h1>{{ site.name }}</h1>
-  <p class="hero-tagline">{{ nuget.description }}</p>
-  
-  <div class="hero-stats">
-    <span class="stat">v{{ nuget.version }}</span>
-    <span class="stat">{{ nuget.displayDownloads }} downloads</span>
+<section class="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <p class="eyebrow">Open source .NET library</p>
+      <h1>HttpClient, <span class="hero-accent">without the boilerplate.</span></h1>
+      <p class="hero-tagline">WebSpark.HttpClientUtility gives you typed requests, retries, circuit breakers, caching and telemetry behind one interface. You register it in one line and turn on only what you need.</p>
+      <div class="hero-stats">
+        <span class="stat">Version <strong>{{ nuget.version }}</strong></span>
+        <span class="stat"><strong>{{ nuget.displayDownloads }}</strong> downloads</span>
+        <span class="stat">.NET <strong>8, 9 and 10</strong></span>
+        <span class="stat"><strong>MIT</strong> license</span>
+      </div>
+      <div class="hero-cta">
+        <code>dotnet add package WebSpark.HttpClientUtility</code>
+      </div>
+      <div class="cta-buttons">
+        <a href="{{ '/getting-started/' | url }}" class="button primary">Get started</a>
+        <a href="{{ site.demoUrl }}" class="button secondary" target="_blank" rel="noopener noreferrer">Try the live demo</a>
+      </div>
+    </div>
   </div>
-  
-  <div class="hero-cta">
-    <code>dotnet add package WebSpark.HttpClientUtility</code>
-  </div>
-</div>
+</section>
 
-## Why Choose This Library?
+<div class="container home-content">
 
-- **One-Line Setup**: Simple service registration with `AddHttpClientUtility()`
-- **Battle-Tested**: Comprehensive automated test coverage across .NET 8 LTS, .NET 9, and .NET 10
-- **Zero Boilerplate**: Eliminate repetitive HTTP client code
-- **Enterprise-Grade**: Used in production applications with proven reliability
+## Why use it
 
-## Features
+- **One line to set up.** Call `AddHttpClientUtility()` and inject `IHttpRequestResultService`.
+- **Less code to own.** Serialization, headers, correlation IDs and error handling are done for you.
+- **Features you opt in to.** Caching, resilience and telemetry are decorators. Leave off what you don't need.
+- **Tested on every target.** The full suite runs on .NET 8, 9 and 10, and builds fail on any warning.
 
-✅ **Simple one-line service registration**  
-No complex configuration required. Just call `services.AddHttpClientUtility()` and you're ready to go.
+## What you get
 
-✅ **Built-in resilience with Polly integration**  
-Automatic retry policies, circuit breakers, and timeout handling out of the box.
+**One-line registration.**
+No configuration classes to write. Call `services.AddHttpClientUtility()` and start sending requests.
 
-✅ **Automatic response caching**  
-Intelligent caching with configurable duration and cache invalidation strategies.
+**Retries and circuit breakers.**
+Polly policies for retry, backoff, circuit breaking and timeouts, with sensible defaults.
 
-✅ **Comprehensive telemetry and logging**  
-OpenTelemetry integration with correlation IDs for distributed tracing.
+**Response caching.**
+Set a cache duration per request. Repeat calls are served from memory.
 
-✅ **Web crawling capabilities**  
-Robots.txt parsing, SignalR progress updates, and concurrent crawling support.
+**Telemetry and logging.**
+OpenTelemetry tracing and structured logs, with a correlation ID on every request.
 
-✅ **Flexible authentication**  
-Built-in providers for Bearer tokens, Basic auth, and API keys.
+**Web crawling.**
+A companion package that respects robots.txt, reports progress over SignalR and crawls concurrently.
 
-## Quick Example
+**Authentication.**
+Bearer token, Basic and API key providers out of the box.
+
+## A quick example
 
 ```csharp
-// Register services with optional features
+// Register the services and the features you want
 builder.Services.AddHttpClientUtility(options => {
     options.EnableCaching = true;
     options.EnableResilience = true;
     options.EnableTelemetry = true;
 });
 
-// Make HTTP requests with automatic retries and caching
+// Send a request with retries and caching
 var request = new HttpRequestResult<WeatherData>
 {
     RequestPath = "https://api.example.com/weather",
@@ -74,43 +85,41 @@ if (result.IsSuccessStatusCode)
 }
 ```
 
-## Get Started
+## What's in the package
 
-<div class="cta-buttons">
-  <a href="{{ '/getting-started/' | url }}" class="button primary">Get Started</a>
-  <a href="{{ '/features/' | url }}" class="button secondary">View Features</a>
-</div>
+- **Core service:** `IHttpRequestResultService` for typed HTTP requests
+- **Caching:** response caching with an expiry you set
+- **Resilience:** Polly retry and circuit breaker policies
+- **Telemetry:** OpenTelemetry metrics and tracing
+- **Batch execution:** environment x user x request runs with progress and percentiles
+- **Authentication:** Bearer, Basic and API key providers
+- **Testing:** a mock service for unit tests
+- **Web crawler:** in the separate `WebSpark.HttpClientUtility.Crawler` package
 
-## What's Included
+## How it fits together
 
-The library provides a complete HTTP client wrapper with:
+Features are composed with the **decorator pattern**. Each layer wraps the one inside it:
 
-- **Core Services**: `IHttpRequestResultService` for making HTTP requests
-- **Caching Layer**: Automatic response caching with configurable expiration
-- **Resilience Layer**: Polly-based retry and circuit breaker policies
-- **Telemetry Layer**: OpenTelemetry integration with metrics and tracing
-- **Web Crawler**: Full-featured web crawling with robots.txt support
-- **Batch Execution**: Environment x user x request orchestration with progress and percentiles
-- **Authentication**: Multiple authentication providers (Bearer, Basic, API Key)
-- **Testing Utilities**: Mock service for unit testing
+1. **Base service:** core HTTP requests
+2. **Cache decorator:** adds caching (optional)
+3. **Resilience decorator:** adds Polly policies (optional)
+4. **Telemetry decorator:** adds metrics and tracing (optional)
 
-## Architecture
+You get only the layers you turn on, and each one can be tested on its own.
 
-The library uses a **decorator pattern** for composing features:
+## Supported frameworks
 
-1. **Base Service**: Core HTTP request functionality
-2. **Cache Decorator**: Adds caching capabilities (optional)
-3. **Resilience Decorator**: Adds Polly policies (optional)
-4. **Telemetry Decorator**: Adds metrics and tracing (optional)
-
-This design allows you to enable only the features you need while maintaining clean, testable code.
-
-## Targets
-
-- .NET 8.0 LTS (Long-Term Support)
-- .NET 9.0 (Latest)
-- .NET 10.0 (Latest)
+- .NET 10
+- .NET 9
+- .NET 8 (still targeted; Microsoft support ended November 2026)
 
 ## License
 
-Licensed under MIT. Free for commercial and open-source use.
+MIT. Free for commercial and open source use.
+
+<div class="cta-buttons">
+  <a href="{{ '/getting-started/' | url }}" class="button primary">Get started</a>
+  <a href="{{ '/features/' | url }}" class="button secondary">See every feature</a>
+</div>
+
+</div>

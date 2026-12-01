@@ -1,77 +1,62 @@
 @{
-    ViewData["Title"] = "Authentication Providers";
+    ViewData["Title"] = "Authentication";
 }
 
-<div class="container mt-4">
-    <div class="row">
-   <div class="col-lg-12">
-     <h1>🔐 Authentication Providers</h1>
-            <p class="lead">Multiple authentication strategies for secure HTTP requests with built-in provider support</p>
-  </div>
-    </div>
+<header class="page-header">
+    <p class="eyebrow">Security and insight</p>
+    <h1>Authentication</h1>
+    <p class="lead">
+        Plug in an authentication provider and every request carries the right credentials. No hand-built
+        headers, and one place to change them.
+    </p>
+</header>
 
-  <!-- Authentication Methods Grid -->
-    <div class="row mt-4">
-   <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm mb-4 text-center h-100">
-        <div class="card-body">
-   <div class="display-4 text-primary mb-3">🔑</div>
-          <h5>API Key</h5>
- <p class="text-muted">Header or query parameter based authentication</p>
+<div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="benefit h-100">
+            <i class="bi bi-key" aria-hidden="true"></i>
+            <h2 class="h5 mt-3">API key</h2>
+            <p>Sent as a header or a query parameter.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="benefit h-100">
+            <i class="bi bi-ticket-perforated" aria-hidden="true"></i>
+            <h2 class="h5 mt-3">Bearer token</h2>
+            <p>OAuth 2.0 and JWT access tokens.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="benefit h-100">
+            <i class="bi bi-person" aria-hidden="true"></i>
+            <h2 class="h5 mt-3">Basic auth</h2>
+            <p>Username and password credentials.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="benefit h-100">
+            <i class="bi bi-puzzle" aria-hidden="true"></i>
+            <h2 class="h5 mt-3">Custom</h2>
+            <p>Your own provider for any scheme.</p>
+        </div>
+    </div>
 </div>
-            </div>
-        </div>
-  
-<div class="col-md-6 col-lg-3">
-       <div class="card shadow-sm mb-4 text-center h-100">
-     <div class="card-body">
-          <div class="display-4 text-success mb-3">🎫</div>
-           <h5>Bearer Token</h5>
-       <p class="text-muted">OAuth 2.0 and JWT token support</p>
-           </div>
-            </div>
- </div>
-  
-        <div class="col-md-6 col-lg-3">
-<div class="card shadow-sm mb-4 text-center h-100">
-       <div class="card-body">
-       <div class="display-4 text-info mb-3">👤</div>
- <h5>Basic Auth</h5>
-<p class="text-muted">Username/password authentication</p>
-  </div>
-   </div>
- </div>
-        
- <div class="col-md-6 col-lg-3">
-   <div class="card shadow-sm mb-4 text-center h-100">
-  <div class="card-body">
-     <div class="display-4 text-warning mb-3">🔧</div>
-         <h5>Custom</h5>
-  <p class="text-muted">Implement your own authentication provider</p>
-    </div>
-  </div>
-        </div>
-    </div>
 
-    <!-- Implementation Examples -->
-    <div class="row mt-4">
-        <div class="col-lg-12">
-            <div class="card">
-      <div class="card-header">
-   <h5 class="mb-0">📝 Implementation Examples</h5>
-        </div>
-           <div class="card-body">
-        <h6>1. API Key Authentication</h6>
-  <pre class="bg-dark text-light p-3 rounded"><code>using WebSpark.HttpClientUtility.Authentication;
+<section class="section-gap" aria-labelledby="examples-title">
+    <p class="eyebrow">In your code</p>
+    <h2 id="examples-title" class="section-title">One provider per scheme</h2>
+
+    <h3 class="h6">1. API key</h3>
+    <pre class="code-block"><code>using WebSpark.HttpClientUtility.Authentication;
 using WebSpark.HttpClientUtility.RequestResult;
 
-// Create API key provider
+// Create an API key provider
 var apiKeyProvider = new ApiKeyAuthenticationProvider("your-api-key-here");
 
-// Option 1: Set globally in DI (recommended)
+// Option 1: register globally in DI (recommended)
 builder.Services.AddSingleton&lt;IAuthenticationProvider&gt;(apiKeyProvider);
 
-// Option 2: Use per-request
+// Option 2: use it per request
 var request = new HttpRequestResult&lt;MyData&gt;
 {
     RequestPath = "https://api.example.com/data",
@@ -81,11 +66,11 @@ var request = new HttpRequestResult&lt;MyData&gt;
 
 var result = await _requestService.HttpSendRequestResultAsync(request);
 
-// The provider automatically adds the header:
+// The provider adds the header for you:
 // X-API-Key: your-api-key-here</code></pre>
 
-       <h6 class="mt-4">2. Bearer Token Authentication</h6>
-           <pre class="bg-dark text-light p-3 rounded"><code>// For OAuth 2.0 / JWT tokens
+    <h3 class="h6 mt-4">2. Bearer token</h3>
+    <pre class="code-block"><code>// For OAuth 2.0 and JWT tokens
 var bearerProvider = new BearerTokenAuthenticationProvider("eyJhbGciOiJIUzI1NiIs...");
 
 var request = new HttpRequestResult&lt;MyData&gt;
@@ -95,7 +80,7 @@ var request = new HttpRequestResult&lt;MyData&gt;
     AuthenticationProvider = bearerProvider
 };
 
-// Automatically adds:
+// Adds:
 // Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 
 // Refresh token support
@@ -105,8 +90,8 @@ var tokenProvider = new RefreshableBearerTokenProvider(
     tokenLifetime: TimeSpan.FromHours(1)
 );</code></pre>
 
-       <h6 class="mt-4">3. Basic Authentication</h6>
-       <pre class="bg-dark text-light p-3 rounded"><code>// Username and password
+    <h3 class="h6 mt-4">3. Basic authentication</h3>
+    <pre class="code-block"><code>// Username and password
 var basicAuthProvider = new BasicAuthenticationProvider("username", "password");
 
 var request = new HttpRequestResult&lt;MyData&gt;
@@ -116,31 +101,31 @@ var request = new HttpRequestResult&lt;MyData&gt;
     AuthenticationProvider = basicAuthProvider
 };
 
-// Automatically adds:
+// Adds:
 // Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=</code></pre>
 
-            <h6 class="mt-4">4. Custom Authentication Provider</h6>
-  <pre class="bg-dark text-light p-3 rounded"><code>// Implement IAuthenticationProvider interface
+    <h3 class="h6 mt-4">4. Custom provider</h3>
+    <pre class="code-block"><code>// Implement the IAuthenticationProvider interface
 public class CustomAuthProvider : IAuthenticationProvider
 {
     private readonly string _customToken;
-    
+
     public CustomAuthProvider(string customToken)
     {
         _customToken = customToken;
     }
-    
+
     public Task&lt;Dictionary&lt;string, string&gt;&gt; GetAuthenticationHeadersAsync(
         CancellationToken cancellationToken = default)
     {
-     var headers = new Dictionary&lt;string, string&gt;
- {
-   { "X-Custom-Auth", _customToken },
+        var headers = new Dictionary&lt;string, string&gt;
+        {
+            { "X-Custom-Auth", _customToken },
             { "X-Request-Time", DateTime.UtcNow.ToString("O") },
- { "X-Client-Id", "my-app-v1.0" }
+            { "X-Client-Id", "my-app-v1.0" }
         };
-        
-    return Task.FromResult(headers);
+
+        return Task.FromResult(headers);
     }
 }
 
@@ -152,62 +137,55 @@ var request = new HttpRequestResult&lt;MyData&gt;
     RequestMethod = HttpMethod.Get,
     AuthenticationProvider = customProvider
 };</code></pre>
-        </div>
-</div>
-  </div>
-    </div>
+</section>
 
-    <!-- Configuration Patterns -->
-    <div class="row mt-4">
-  <div class="col-lg-12">
-            <div class="card">
-   <div class="card-header">
-        <h5 class="mb-0">⚙️ Configuration Patterns</h5>
-</div>
-           <div class="card-body">
-         <h6>Global Configuration (Recommended for Single Auth)</h6>
-     <pre class="bg-light p-3"><code>// In Program.cs
+<section class="section-gap" aria-labelledby="patterns-title">
+    <p class="eyebrow">Configuration patterns</p>
+    <h2 id="patterns-title" class="section-title">Global, per service, or refreshed on demand</h2>
+
+    <h3 class="h6">Global configuration (one API, one credential)</h3>
+    <pre class="code-block"><code>// In Program.cs
 // Read from configuration
 var apiKey = builder.Configuration["ApiSettings:ApiKey"];
 var apiKeyProvider = new ApiKeyAuthenticationProvider(apiKey);
 
-// Register as singleton
+// Register as a singleton
 builder.Services.AddSingleton&lt;IAuthenticationProvider&gt;(apiKeyProvider);
 
-// All requests automatically use this auth
+// Every request uses this provider
 builder.Services.AddScoped&lt;IHttpRequestResultService&gt;(provider =>
 {
     var service = provider.GetRequiredService&lt;HttpRequestResultService&gt;();
     return new HttpRequestResultServiceTelemetry(
         provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceTelemetry&gt;&gt;(),
-   service
+        service
     );
 });</code></pre>
 
- <h6 class="mt-3">Per-Service Configuration (Multiple APIs)</h6>
- <pre class="bg-light p-3"><code>// Different auth for different services
+    <h3 class="h6 mt-4">Per-service configuration (several APIs)</h3>
+    <pre class="code-block"><code>// Different credentials for different services
 public class PaymentService
 {
     private readonly IHttpRequestResultService _requestService;
     private readonly IAuthenticationProvider _paymentAuth;
-    
+
     public PaymentService(IHttpRequestResultService requestService)
     {
         _requestService = requestService;
-        // Specific auth for payment API
-   _paymentAuth = new ApiKeyAuthenticationProvider("payment-api-key");
+        // Credentials for the payment API
+        _paymentAuth = new ApiKeyAuthenticationProvider("payment-api-key");
     }
-    
+
     public async Task&lt;Payment&gt; ProcessPaymentAsync(decimal amount)
     {
         var request = new HttpRequestResult&lt;Payment&gt;
         {
- RequestPath = "https://payment-api.com/process",
-   AuthenticationProvider = _paymentAuth  // Override default
+            RequestPath = "https://payment-api.com/process",
+            AuthenticationProvider = _paymentAuth  // Override the default
         };
-    
+
         var result = await _requestService.HttpSendRequestResultAsync(request);
-  return result.ResponseResults;
+        return result.ResponseResults;
     }
 }
 
@@ -215,170 +193,162 @@ public class UserService
 {
     private readonly IHttpRequestResultService _requestService;
     private readonly IAuthenticationProvider _userAuth;
-    
+
     public UserService(IHttpRequestResultService requestService)
     {
         _requestService = requestService;
-        // Different auth for user API
+        // Different credentials for the user API
         _userAuth = new BearerTokenAuthenticationProvider("user-api-token");
     }
-    
+
     public async Task&lt;User&gt; GetUserAsync(int userId)
     {
         var request = new HttpRequestResult&lt;User&gt;
- {
+        {
             RequestPath = $"https://user-api.com/users/{userId}",
-       AuthenticationProvider = _userAuth  // Different auth
+            AuthenticationProvider = _userAuth  // Different credentials
         };
-      
+
         var result = await _requestService.HttpSendRequestResultAsync(request);
         return result.ResponseResults;
     }
 }</code></pre>
 
-    <h6 class="mt-3">Dynamic Token Management</h6>
-              <pre class="bg-light p-3"><code>// Token refresh and caching
+    <h3 class="h6 mt-4">Dynamic token management</h3>
+    <pre class="code-block"><code>// Refresh and cache tokens
 public class TokenManager
 {
     private string _cachedToken;
-  private DateTime _tokenExpiry;
+    private DateTime _tokenExpiry;
     private readonly SemaphoreSlim _lock = new(1);
-    
+
     public async Task&lt;string&gt; GetValidTokenAsync()
     {
-     await _lock.WaitAsync();
-   try
+        await _lock.WaitAsync();
+        try
         {
-  if (string.IsNullOrEmpty(_cachedToken) || DateTime.UtcNow >= _tokenExpiry)
-  {
-             // Fetch new token
-             _cachedToken = await FetchNewTokenAsync();
-       _tokenExpiry = DateTime.UtcNow.AddHours(1);
-        }
- 
-     return _cachedToken;
+            if (string.IsNullOrEmpty(_cachedToken) || DateTime.UtcNow >= _tokenExpiry)
+            {
+                // Fetch a new token
+                _cachedToken = await FetchNewTokenAsync();
+                _tokenExpiry = DateTime.UtcNow.AddHours(1);
+            }
+
+            return _cachedToken;
         }
         finally
-     {
-   _lock.Release();
+        {
+            _lock.Release();
         }
- }
-    
-  private async Task&lt;string&gt; FetchNewTokenAsync()
+    }
+
+    private async Task&lt;string&gt; FetchNewTokenAsync()
     {
-      // Your token acquisition logic
- var tokenRequest = new HttpRequestResult&lt;TokenResponse&gt;
-  {
+        // Your token acquisition logic
+        var tokenRequest = new HttpRequestResult&lt;TokenResponse&gt;
+        {
             RequestPath = "https://auth.example.com/token",
-     RequestMethod = HttpMethod.Post,
-  // ... token request details
+            RequestMethod = HttpMethod.Post,
+            // ... token request details
         };
-        
+
         var result = await _requestService.HttpSendRequestResultAsync(tokenRequest);
         return result.ResponseResults.AccessToken;
     }
 }</code></pre>
-   </div>
-       </div>
+</section>
+
+<section class="section-gap" aria-labelledby="security-title">
+    <p class="eyebrow">Good practice</p>
+    <h2 id="security-title" class="section-title">Keep credentials out of code and logs</h2>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="benefit">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                <h3>Do</h3>
+                <ul class="mb-0">
+                    <li>Store credentials in Azure Key Vault or a similar secret store</li>
+                    <li>Use environment variables for development and test</li>
+                    <li>Rotate tokens on a schedule</li>
+                    <li>Use HTTPS for every authenticated request</li>
+                    <li>Set sensible token lifetimes</li>
+                    <li>Log authentication failures, never the credentials</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="benefit">
+                <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                <h3>Avoid</h3>
+                <ul class="mb-0">
+                    <li>Hard-coding credentials in source</li>
+                    <li>Committing credentials to version control</li>
+                    <li>Logging sensitive authentication data</li>
+                    <li>Sharing API keys across environments</li>
+                    <li>Reusing development credentials in production</li>
+                    <li>Ignoring token expiry</li>
+                </ul>
+            </div>
         </div>
     </div>
+</section>
 
-<!-- Security Best Practices -->
-    <div class="row mt-4">
-<div class="col-lg-12">
-            <div class="alert alert-warning">
-   <h5><i class="bi bi-shield-exclamation"></i> Security Best Practices</h5>
-<div class="row">
-     <div class="col-md-6">
-   <h6>✅ Do</h6>
-       <ul>
-      <li>Store credentials in Azure Key Vault or similar</li>
-       <li>Use environment variables for dev/test</li>
-           <li>Implement token rotation</li>
-   <li>Use HTTPS for all authenticated requests</li>
-        <li>Set appropriate token expiration times</li>
-      <li>Log authentication failures (without credentials)</li>
-  </ul>
-   </div>
-     <div class="col-md-6">
-     <h6>❌ Don't</h6>
-           <ul>
- <li>Hard-code credentials in source code</li>
- <li>Commit credentials to version control</li>
-    <li>Log sensitive authentication data</li>
-      <li>Share API keys across environments</li>
-         <li>Use the same credentials for dev and prod</li>
-         <li>Ignore token expiration</li>
-  </ul>
-   </div>
-  </div>
- </div>
-  </div>
-    </div>
-
-    <!-- Feature Comparison -->
-    <div class="row mt-4">
- <div class="col-lg-12">
-     <div class="card">
-         <div class="card-header">
-      <h5 class="mb-0">📊 Authentication Method Comparison</h5>
-     </div>
-        <div class="card-body">
-      <table class="table table-striped">
-           <thead>
- <tr>
-        <th>Method</th>
-          <th>Security</th>
-      <th>Complexity</th>
-       <th>Best For</th>
-        </tr>
-       </thead>
-  <tbody>
-  <tr>
-         <td><strong>API Key</strong></td>
-              <td>⭐⭐⭐</td>
-   <td>Simple</td>
-       <td>Internal APIs, basic auth</td>
-            </tr>
-    <tr>
-      <td><strong>Bearer Token</strong></td>
-       <td>⭐⭐⭐⭐⭐</td>
-         <td>Moderate</td>
-<td>OAuth 2.0, JWT, modern APIs</td>
-       </tr>
-    <tr>
-        <td><strong>Basic Auth</strong></td>
-              <td>⭐⭐</td>
-       <td>Very Simple</td>
-      <td>Legacy systems, internal tools</td>
-        </tr>
-         <tr>
-   <td><strong>Custom</strong></td>
-       <td>Varies</td>
-  <td>Complex</td>
-       <td>Proprietary auth schemes</td>
-    </tr>
-  </tbody>
-    </table>
-   </div>
-   </div>
-    </div>
- </div>
-
-    <!-- Benefits -->
-    <div class="row mt-4">
-    <div class="col-lg-12">
-            <div class="alert alert-info">
-    <h5><i class="bi bi-info-circle"></i> Key Benefits</h5>
-       <ul>
-     <li><strong>Standardized:</strong> Consistent authentication across all HTTP requests</li>
-   <li><strong>Flexible:</strong> Per-request or global authentication configuration</li>
-              <li><strong>Extensible:</strong> Implement custom providers for any auth scheme</li>
-        <li><strong>Secure:</strong> Automatic header injection prevents credential exposure</li>
-       <li><strong>Testable:</strong> Mock authentication providers for unit testing</li>
-    <li><strong>Maintainable:</strong> Centralized authentication logic</li>
-  </ul>
-</div>
+<section class="section-gap" aria-labelledby="compare-title">
+    <div class="row g-5">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h2 id="compare-title" class="h5 mb-0">Choosing a method</h2>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Method</th>
+                                <th scope="col">Security</th>
+                                <th scope="col">Complexity</th>
+                                <th scope="col">Best for</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>API key</td>
+                                <td>Moderate</td>
+                                <td>Simple</td>
+                                <td>Internal APIs</td>
+                            </tr>
+                            <tr>
+                                <td>Bearer token</td>
+                                <td>Strong</td>
+                                <td>Moderate</td>
+                                <td>OAuth 2.0, JWT, modern APIs</td>
+                            </tr>
+                            <tr>
+                                <td>Basic auth</td>
+                                <td>Basic</td>
+                                <td>Very simple</td>
+                                <td>Legacy systems, internal tools</td>
+                            </tr>
+                            <tr>
+                                <td>Custom</td>
+                                <td>Varies</td>
+                                <td>Higher</td>
+                                <td>Proprietary schemes</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <p class="eyebrow">Why it helps</p>
+            <ul>
+                <li><strong>Consistent:</strong> the same mechanism for every request.</li>
+                <li><strong>Flexible:</strong> set it globally or per request.</li>
+                <li><strong>Extensible:</strong> write a provider for any scheme.</li>
+                <li><strong>Safer:</strong> headers are added in one place, not scattered.</li>
+                <li><strong>Testable:</strong> mock the provider in unit tests.</li>
+            </ul>
         </div>
     </div>
-</div>
+</section>

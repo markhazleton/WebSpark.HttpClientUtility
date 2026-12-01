@@ -3,6 +3,12 @@
 @{
     var manifestPath = System.IO.Path.Combine(HostEnvironment.WebRootPath, "dist", "vite-manifest.json");
     var useVite = System.IO.File.Exists(manifestPath);
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var featureControllers = new[] { "BasicHttp", "RequestResult", "Resilience", "Caching", "Concurrent", "Authentication", "Telemetry", "Utilities", "Crawler" };
+    var libraryVersion = typeof(WebSpark.HttpClientUtility.ServiceCollectionExtensions).Assembly.GetName().Version?.ToString(3);
+    string ActiveIf(string controller) => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+    string? AriaCurrent(string controller) => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    var featuresActive = featureControllers.Contains(currentController, StringComparer.OrdinalIgnoreCase) ? "active" : string.Empty;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -10,9 +16,11 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - WebSpark.HttpClientUtility</title>
+    <title>@ViewData["Title"] | HttpClientDecorator by Make Bold Spark</title>
+    <meta name="description" content="Live demos of WebSpark.HttpClientUtility, the open-source .NET HttpClient library from Make Bold Spark: resilience, caching, telemetry, authentication, crawling and batch execution." />
+    <meta name="theme-color" content="#1e1e1e" />
 
-    @* All styles from Vite build (site.css includes Bootstrap + Bootstrap Icons) *@
+    @* All styles from Vite build (site.css includes Bootstrap, Bootstrap Icons and the Make Bold brand layers) *@
     @if (useVite)
     {
         <vite-style entry="site.css" />
@@ -21,30 +29,29 @@
     {
         @* Warning: Vite assets not built. Run 'npm run build' in WebSpark.HttpClientUtility.Web *@
         <style>
-                body {
-                    background: #fff3cd;
-                    padding: 20px;
-                    font-family: system-ui, -apple-system, sans-serif;
-                }
+            body {
+                background: #f8f6f2;
+                color: #1e1e1e;
+                padding: 20px;
+                font-family: system-ui, -apple-system, sans-serif;
+            }
 
-                .warning-banner {
-                    background: #dc3545;
-                    color: white;
-                    padding: 15px;
-                    border-radius: 5px;
-                    margin: 20px auto;
-                    max-width: 800px;
-                    text-align: center;
-                }
+            .warning-banner {
+                background: #a8321a;
+                color: #f8f6f2;
+                padding: 15px;
+                border-radius: 6px;
+                margin: 20px auto;
+                max-width: 800px;
+                text-align: center;
+            }
         </style>
     }
 
-    <link rel="stylesheet" href="~/WebSpark.HttpClientUtility.Web.styles.css" asp-append-version="true" />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="~/favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="~/icon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="~/icon.png">
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true">
+    <link rel="icon" type="image/svg+xml" href="~/img/makebold-mark.svg" asp-append-version="true">
+    <link rel="apple-touch-icon" sizes="180x180" href="~/icon.png" asp-append-version="true">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RY77Z11S9E"></script>
@@ -58,136 +65,159 @@
 </head>
 
 <body>
+    <a class="skip-link visually-hidden-focusable btn btn-primary" href="#main-content">Skip to content</a>
+
     @if (!useVite)
     {
-        <div class="warning-banner">
-            <strong>⚠️ Build Warning:</strong> Vite assets not found.
+        <div class="warning-banner" role="alert">
+            <strong>Build warning:</strong> Vite assets not found.
             Run <code>npm install && npm run build</code> in the WebSpark.HttpClientUtility.Web directory.
         </div>
     }
 
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <i class="bi bi-box-seam"></i> WebSpark.HttpClientUtility
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+            <div class="container">
+                <a class="navbar-brand brand-lockup" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/makebold-mark.svg" alt="" width="40" height="20" />
+                    <span class="brand-lockup-text">
+                        <span class="brand-lockup-name">HttpClientDecorator</span>
+                        <span class="brand-lockup-sub">Make Bold Spark</span>
+                    </span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteNav"
+                        aria-controls="siteNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="siteNav">
+                    <ul class="navbar-nav ms-lg-4 me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">
-                                <i class="bi bi-house-door"></i> Home
-                            </a>
+                            <a class="nav-link @ActiveIf("Home")" aria-current="@AriaCurrent("Home")" asp-area="" asp-controller="Home" asp-action="Index">Overview</a>
                         </li>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-dark" href="#" role="button"
-                               data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-folder"></i> Features
-                            </a>
+                            <a class="nav-link dropdown-toggle @featuresActive" href="#" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">Demos</a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-controller="BasicHttp" asp-action="Index">🌐 Basic
-                                    HTTP</a></li>
-                                    <li><a class="dropdown-item" asp-controller="RequestResult" asp-action="Index">📊
-                                        Request Result</a></li>
-                                        <li>
-                                            <hr class="dropdown-divider">
-                                        </li>
-                                        <li><a class="dropdown-item" asp-controller="Resilience" asp-action="Index">🛡️
-                                            Resilience</a></li>
-                                            <li><a class="dropdown-item" asp-controller="Caching" asp-action="Index">⚡ Caching</a>
-                                            </li>
-                                            <li><a class="dropdown-item" asp-controller="Concurrent" asp-action="Index">🚀
-                                                Concurrent</a></li>
-                                                <li>
-                                                    <hr class="dropdown-divider">
-                                                </li>
-                                                <li><a class="dropdown-item" asp-controller="Authentication" asp-action="Index">🔐
-                                                    Authentication</a></li>
-                                                    <li><a class="dropdown-item" asp-controller="Telemetry" asp-action="Index">📈
-                                                        Telemetry</a></li>
-                                                        <li><a class="dropdown-item" asp-controller="Utilities" asp-action="Index">🔧
-                                                            Utilities</a></li>
-                                                            <li><a class="dropdown-item" asp-controller="BatchExecution" asp-action="Index">🧪 Batch
-                                                                Execution</a></li>
-                                                                <li>
-                                                                    <hr class="dropdown-divider">
-                                                                </li>
-                                                                <li><a class="dropdown-item" asp-controller="Crawler" asp-action="Index">🕷️ Web
-                                                                    Crawler</a></li>
-                                                                </ul>
-                                                            </li>
-                                                            <li class="nav-item">
-                                                                <a class="nav-link text-dark" asp-area="" asp-controller="Configuration" asp-action="Index">
-                                                                    <i class="bi bi-gear"></i> Configuration
-                                                                </a>
-                                                            </li>
-                                                            <li class="nav-item">
-                                                                <a class="nav-link text-dark" asp-area="" asp-controller="BatchExecution"
-                                                                   asp-action="Index">
-                                                                    <i class="bi bi-grid-3x3-gap"></i> Batch Execution
-                                                                </a>
-                                                            </li>
-                                                            <li class="nav-item">
-                                                                <a class="nav-link text-dark"
-                                                                   href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank">
-                                                                    <i class="bi bi-github"></i> GitHub
-                                                                </a>
-                                                            </li>
-                                                            <li class="nav-item">
-                                                                <a class="nav-link text-dark"
-                                                                   href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank">
-                                                                    <i class="bi bi-box"></i> NuGet
-                                                                </a>
-                                                            </li>
-                                                            <li class="nav-item">
-                                                                <a class="nav-link text-dark" href="https://httpclientutility.makeboldspark.com"
-                                                                   target="_blank">
-                                                                    <i class="bi bi-info-circle"></i> Package Info
-                                                                </a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            </nav>
-                                        </header>
-                                        <div class="container">
-                                            <main role="main" class="pb-3">
-                                                @RenderBody()
-                                            </main>
-                                        </div>
+                                <li><h2 class="dropdown-header">Core</h2></li>
+                                <li><a class="dropdown-item" asp-controller="BasicHttp" asp-action="Index"><i class="bi bi-globe2" aria-hidden="true"></i>Basic HTTP</a></li>
+                                <li><a class="dropdown-item" asp-controller="RequestResult" asp-action="Index"><i class="bi bi-clipboard-data" aria-hidden="true"></i>Request result</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><h2 class="dropdown-header">Reliability and speed</h2></li>
+                                <li><a class="dropdown-item" asp-controller="Resilience" asp-action="Index"><i class="bi bi-shield-check" aria-hidden="true"></i>Resilience</a></li>
+                                <li><a class="dropdown-item" asp-controller="Caching" asp-action="Index"><i class="bi bi-lightning" aria-hidden="true"></i>Caching</a></li>
+                                <li><a class="dropdown-item" asp-controller="Concurrent" asp-action="Index"><i class="bi bi-diagram-3" aria-hidden="true"></i>Concurrent requests</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><h2 class="dropdown-header">Security and insight</h2></li>
+                                <li><a class="dropdown-item" asp-controller="Authentication" asp-action="Index"><i class="bi bi-key" aria-hidden="true"></i>Authentication</a></li>
+                                <li><a class="dropdown-item" asp-controller="Telemetry" asp-action="Index"><i class="bi bi-activity" aria-hidden="true"></i>Telemetry</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><h2 class="dropdown-header">Tools</h2></li>
+                                <li><a class="dropdown-item" asp-controller="Utilities" asp-action="Index"><i class="bi bi-tools" aria-hidden="true"></i>Utilities</a></li>
+                                <li><a class="dropdown-item" asp-controller="Crawler" asp-action="Index"><i class="bi bi-diagram-2" aria-hidden="true"></i>Web crawler</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @ActiveIf("Configuration")" aria-current="@AriaCurrent("Configuration")" asp-area="" asp-controller="Configuration" asp-action="Index">Configuration</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @ActiveIf("BatchExecution")" aria-current="@AriaCurrent("BatchExecution")" asp-area="" asp-controller="BatchExecution" asp-action="Index">Batch execution</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="https://httpclientutility.makeboldspark.com" target="_blank" rel="noopener">
+                                <i class="bi bi-book" aria-hidden="true"></i>Docs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener">
+                                <i class="bi bi-github" aria-hidden="true"></i>GitHub
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-primary btn-sm mt-2 mt-lg-1" href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener">
+                                <i class="bi bi-box-seam" aria-hidden="true"></i> Get the package
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
 
-                                        <footer class="border-top footer text-muted">
-                                            <div class="container text-center py-3">
-                                                <p class="mb-2">
-                                                    &copy; 2025 WebSpark.HttpClientUtility -
-                                                    <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a> -
-                                                    <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank">GitHub</a> -
-                                                    <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank">NuGet</a>
-                                                </p>
-                                                <p class="mb-2">
-                                                    <a href="https://httpclientutility.makeboldspark.com">WebSpark.HttpClientUtility</a> —
-                                                    built by <a href="https://markhazleton.com">Mark Hazleton</a> ·
-                                                    <a href="https://makeboldsolutions.com">Make Bold Solutions</a>
-                                                </p>
-                                                <p class="small text-muted mb-0">
-                                                    <span class="badge bg-primary">v2.5.1</span>
-                                                    <span class="badge bg-secondary">.NET 10</span>
-                                                    <span class="badge bg-success">MIT License</span>
-                                                </p>
-                                            </div>
-                                        </footer>
+    <main role="main" id="main-content" class="site-main" tabindex="-1">
+        @if (IsSectionDefined("Hero"))
+        {
+            @await RenderSectionAsync("Hero")
+        }
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
 
-                                        @* All JavaScript from Vite build (main.js includes Bootstrap + site logic) *@
-                                        @if (useVite)
-                                        {
-                                            <vite-script entry="main.js" />
-                                        }
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <a class="brand-lockup mb-3" asp-area="" asp-controller="Home" asp-action="Index">
+                        <img src="~/img/makebold-mark.svg" alt="" width="40" height="20" />
+                        <span class="brand-lockup-text">
+                            <span class="brand-lockup-name">HttpClientDecorator</span>
+                            <span class="brand-lockup-sub">Make Bold Spark</span>
+                        </span>
+                    </a>
+                    <p class="mb-0">
+                        Working demos of WebSpark.HttpClientUtility. We build open-source .NET tools so you can ship
+                        reliable HTTP code with less ceremony.
+                    </p>
+                </div>
+                <div class="col-6 col-lg-2 offset-lg-1">
+                    <h2>Demos</h2>
+                    <ul>
+                        <li><a asp-controller="BasicHttp" asp-action="Index">Basic HTTP</a></li>
+                        <li><a asp-controller="Resilience" asp-action="Index">Resilience</a></li>
+                        <li><a asp-controller="Caching" asp-action="Index">Caching</a></li>
+                        <li><a asp-controller="Crawler" asp-action="Index">Web crawler</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h2>Package</h2>
+                    <ul>
+                        <li><a href="https://httpclientutility.makeboldspark.com" target="_blank" rel="noopener">Documentation</a></li>
+                        <li><a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener">NuGet</a></li>
+                        <li><a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h2>Make Bold</h2>
+                    <ul>
+                        <li><a href="https://makeboldspark.com" target="_blank" rel="noopener">Make Bold Spark</a></li>
+                        <li><a href="https://makeboldsolutions.com" target="_blank" rel="noopener">Make Bold Solutions</a></li>
+                        <li><a href="https://markhazleton.com" target="_blank" rel="noopener">Mark Hazleton</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="site-footer-base d-flex flex-wrap justify-content-between gap-2">
+                <span>&copy; @DateTime.Now.Year Make Bold Spark. Released under the MIT License.</span>
+                <span>
+                    @if (!string.IsNullOrEmpty(libraryVersion))
+                    {
+                        <text>WebSpark.HttpClientUtility v@(libraryVersion) &middot; </text>
+                    }
+                    Running on .NET @Environment.Version.Major &middot;
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                </span>
+            </div>
+        </div>
+    </footer>
 
-                                        @await RenderSectionAsync("Scripts", required: false)
-                                    </body>
+    @* All JavaScript from Vite build (main.js includes Bootstrap, SignalR and site logic) *@
+    @if (useVite)
+    {
+        <vite-script entry="main.js" />
+    }
 
-                                </html>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

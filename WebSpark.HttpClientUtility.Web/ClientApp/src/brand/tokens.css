@@ -1,0 +1,95 @@
+/**
+ * Make Bold design tokens.
+ * Rust #982407 (brand), Ember #C6620C (accent), Ink #1E1E1E (text), Cream #F8F6F2 (page).
+ */
+
+:root {
+  /* Rust */
+  --rust-50: #fbeeea;
+  --rust-100: #f4d2c8;
+  --rust-200: #e6a392;
+  --rust-500: #982407;
+  --rust-600: #841e05;
+  --rust-700: #6c1804;
+
+  /* Ember */
+  --ember-50: #fdf1e6;
+  --ember-100: #f9dabc;
+  --ember-200: #f2b277;
+  --ember-300: #e88f3d;
+  --ember-500: #c6620c;
+  --ember-600: #a8520a;
+  --ember-700: #864108;
+
+  /* Ink (warm neutrals) */
+  --ink-900: #1e1e1e;
+  --ink-800: #2c2c2b;
+  --ink-700: #3d3d3b;
+  --ink-600: #56544f;
+  --ink-500: #76736c;
+  --ink-400: #9b988f;
+  --ink-300: #c2bfb6;
+  --ink-200: #ddd9d0;
+  --ink-100: #ece9e2;
+  --ink-50: #f4f2ec;
+
+  /* Paper */
+  --cream: #f8f6f2;
+  --cream-deep: #efece4;
+  --white: #fff;
+
+  /* Muted status colors */
+  --positive: #2f6f4c;
+  --positive-soft: #e4efe7;
+  --caution: #b8821a;
+  --caution-soft: #f6edd6;
+  --critical: #a8321a;
+  --critical-soft: #f6e2dc;
+
+  /* Semantic aliases */
+  --brand: var(--rust-500);
+  --brand-strong: var(--rust-600);
+  --brand-soft: var(--rust-50);
+  --accent: var(--ember-500);
+  --accent-strong: var(--ember-600);
+  --accent-soft: var(--ember-50);
+  --text-strong: var(--ink-900);
+  --text-body: var(--ink-800);
+  --text-muted: var(--ink-600);
+  --surface-page: var(--cream);
+  --surface-card: var(--white);
+  --surface-sunken: var(--cream-deep);
+  --surface-dark: var(--ink-900);
+  --border-default: var(--ink-200);
+  --border-dark: var(--ink-700);
+  --focus-ring: color-mix(in srgb, var(--ember-500) 55%, transparent);
+
+  /* Typography */
+  --font-display: 'Be Vietnam Pro', 'Inter Tight', system-ui, sans-serif;
+  --font-body: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', menlo, consolas, monospace;
+  --fs-display: clamp(2.5rem, 5vw + 1rem, 4.5rem);
+  --fs-h1: clamp(2rem, 3vw + 1rem, 3rem);
+  --fs-h2: clamp(1.625rem, 1.5vw + 1rem, 2.25rem);
+  --fs-h3: clamp(1.3rem, 0.8vw + 0.9rem, 1.625rem);
+  --ls-tighter: -0.03em;
+  --ls-tight: -0.015em;
+  --ls-eyebrow: 0.18em;
+
+  /* Shape, depth, motion */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --shadow-xs: 0 1px 2px rgb(30 30 30 / 6%);
+  --shadow-sm: 0 1px 3px rgb(30 30 30 / 8%), 0 1px 2px rgb(30 30 30 / 5%);
+  --shadow-md: 0 4px 12px rgb(30 30 30 / 8%), 0 2px 4px rgb(30 30 30 / 5%);
+  --shadow-lg: 0 12px 28px rgb(30 30 30 / 10%), 0 4px 10px rgb(30 30 30 / 6%);
+  --shadow-brand: 0 8px 24px rgb(152 36 7 / 20%);
+  --ease-standard: cubic-bezier(0.2, 0, 0.1, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+
+  /* Layout */
+  --container-max: 1200px;
+  --section-y: clamp(3rem, 6vw, 5.5rem);
+}

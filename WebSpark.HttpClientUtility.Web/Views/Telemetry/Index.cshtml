@@ -1,177 +1,170 @@
 @{
-    ViewData["Title"] = "Telemetry & Observability";
+    ViewData["Title"] = "Telemetry";
 }
 
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-lg-12">
-      <h1>📈 Telemetry & Observability</h1>
-    <p class="lead">OpenTelemetry integration for comprehensive monitoring, distributed tracing, and correlation tracking</p>
- </div>
+<header class="page-header">
+    <p class="eyebrow">Security and insight</p>
+    <h1>Telemetry</h1>
+    <p class="lead">
+        OpenTelemetry tracing, timing and correlation IDs come with every request. Send them to the backend you
+        already use and follow a call from start to finish.
+    </p>
+</header>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Request with telemetry</h2>
+            </div>
+            <div class="card-body">
+                <p>Run a request and see its duration, correlation ID and context captured for you.</p>
+                <form action="/Telemetry/WithTelemetry" method="get">
+                    <div class="mb-3">
+                        <label class="form-label" for="category">Category</label>
+                        <select id="category" name="category" class="form-select">
+                            <option value="Programming">Programming</option>
+                            <option value="Misc">Miscellaneous</option>
+                            <option value="Dark">Dark</option>
+                            <option value="Pun">Pun</option>
+                            <option value="Any">Any</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-play-circle" aria-hidden="true"></i> Run with telemetry
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 
-    <!-- Live Demos -->
-    <div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Correlation tracking</h2>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <p>Send several requests and see one correlation ID tie them together.</p>
+                <form action="/Telemetry/CorrelationTracking" method="get" class="mt-auto">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-play-circle" aria-hidden="true"></i> Track correlation IDs
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section-gap" aria-labelledby="features-title">
+    <p class="eyebrow">What you get</p>
+    <h2 id="features-title" class="section-title">Visibility without extra instrumentation</h2>
+    <div class="row g-4">
         <div class="col-md-6">
- <div class="card shadow-sm mb-4">
-    <div class="card-header bg-primary text-white">
-           <h5 class="mb-0">Request with Telemetry</h5>
-     </div>
-         <div class="card-body">
-           <p>Execute a request with automatic telemetry tracking including duration, correlation IDs, and context</p>
-   <form action="/Telemetry/WithTelemetry" method="get">
-<div class="mb-3">
-       <label class="form-label">Category</label>
-     <select name="category" class="form-select">
-   <option value="Programming">Programming</option>
-           <option value="Misc">Miscellaneous</option>
-            <option value="Dark">Dark</option>
-       <option value="Pun">Pun</option>
-          <option value="Any">Any</option>
-         </select>
-       </div>
-            <button type="submit" class="btn btn-primary w-100">
-       <i class="bi bi-play-circle"></i> Execute with Telemetry
-    </button>
-         </form>
-  </div>
+            <div class="benefit">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                <h3>Built-in metrics</h3>
+                <ul class="mb-0">
+                    <li><strong>Duration:</strong> timing for every request</li>
+                    <li><strong>Correlation IDs:</strong> one ID per request for tracing</li>
+                    <li><strong>Status:</strong> HTTP status codes and success or failure</li>
+                    <li><strong>Errors:</strong> full error detail</li>
+                </ul>
+            </div>
         </div>
-        </div>
-
         <div class="col-md-6">
-            <div class="card shadow-sm mb-4">
-            <div class="card-header bg-success text-white">
-         <h5 class="mb-0">Correlation Tracking</h5>
-     </div>
-              <div class="card-body">
-              <p>Demonstrate correlation ID tracking across multiple requests and services</p>
-           <form action="/Telemetry/CorrelationTracking" method="get">
-       <button type="submit" class="btn btn-success w-100">
-     <i class="bi bi-play-circle"></i> Track Correlation IDs
-             </button>
-        </form>
-  </div>
-    </div>
+            <div class="benefit">
+                <i class="bi bi-bezier2" aria-hidden="true"></i>
+                <h3>OpenTelemetry</h3>
+                <ul class="mb-0">
+                    <li><strong>Distributed tracing:</strong> follow requests across services</li>
+                    <li><strong>Exporters:</strong> console, Jaeger and OTLP</li>
+                    <li><strong>Activity context:</strong> propagated for you</li>
+                    <li><strong>Metrics:</strong> standard OpenTelemetry metrics</li>
+                </ul>
+            </div>
         </div>
     </div>
+</section>
 
-    <!-- Features Overview -->
-    <div class="row mt-4">
-        <div class="col-lg-12">
-    <div class="card">
-        <div class="card-header">
-    <h5 class="mb-0">🔍 Observability Features</h5>
-        </div>
-   <div class="card-body">
-    <div class="row">
-              <div class="col-md-6">
-         <h6>📊 Built-in Metrics</h6>
-       <ul>
-         <li><strong>Request Duration:</strong> Automatic timing for every request</li>
-               <li><strong>Correlation IDs:</strong> Unique ID per request for tracing</li>
-  <li><strong>Status Tracking:</strong> HTTP status codes and success/failure</li>
-          <li><strong>Error Details:</strong> Comprehensive error information</li>
-     </ul>
-     </div>
-        <div class="col-md-6">
-       <h6>🔗 OpenTelemetry Integration</h6>
-              <ul>
-            <li><strong>Distributed Tracing:</strong> Track requests across services</li>
-      <li><strong>Multiple Exporters:</strong> Console, Jaeger, OTLP support</li>
-      <li><strong>Activity Context:</strong> Automatic context propagation</li>
-         <li><strong>Metrics Export:</strong> Standard OpenTelemetry metrics</li>
-  </ul>
-              </div>
-        </div>
-    </div>
-     </div>
-     </div>
-    </div>
+<section class="section-gap" aria-labelledby="code-title">
+    <p class="eyebrow">In your code</p>
+    <h2 id="code-title" class="section-title">Configure, call, then query</h2>
 
-    <!-- Code Examples -->
-  <div class="row mt-4">
-        <div class="col-lg-12">
-          <div class="card">
- <div class="card-header">
- <h5 class="mb-0">📝 Configuration & Usage</h5>
-        </div>
-         <div class="card-body">
-     <h6>Configure OpenTelemetry in Program.cs</h6>
-           <pre class="bg-dark text-light p-3 rounded"><code>using OpenTelemetry.Resources;
+    <h3 class="h6">Configure OpenTelemetry in Program.cs</h3>
+    <pre class="code-block"><code>using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using WebSpark.HttpClientUtility.RequestResult;
 
 // Add OpenTelemetry with tracing
 builder.Services.AddOpenTelemetry()
-  .WithTracing(tracerBuilder =>
-  {
+    .WithTracing(tracerBuilder =>
+    {
         tracerBuilder
-    .SetResourceBuilder(ResourceBuilder.CreateDefault()
-    .AddService("WebSpark.HttpClientUtility.Demo", "1.0.0"))
-     .AddSource("WebSpark.HttpClientUtility")
-    .AddHttpClientInstrumentation()
+            .SetResourceBuilder(ResourceBuilder.CreateDefault()
+                .AddService("WebSpark.HttpClientUtility.Demo", "1.0.0"))
+            .AddSource("WebSpark.HttpClientUtility")
+            .AddHttpClientInstrumentation()
             .AddAspNetCoreInstrumentation()
-            .AddConsoleExporter();  // For dev/debugging
+            .AddConsoleExporter();  // For development and debugging
             // .AddJaegerExporter();   // For Jaeger
-  // .AddOtlpExporter(); // For OTLP-compatible backends
- });
+            // .AddOtlpExporter();     // For OTLP-compatible backends
+    });
 
 // Register the telemetry decorator
 builder.Services.AddScoped&lt;IHttpRequestResultService&gt;(provider =>
 {
-    IHttpRequestResultService service = 
+    IHttpRequestResultService service =
         provider.GetRequiredService&lt;HttpRequestResultService&gt;();
-    
-    // Wrap with telemetry decorator (outermost layer)
+
+    // Wrap with the telemetry decorator (outermost layer)
     service = new HttpRequestResultServiceTelemetry(
         provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceTelemetry&gt;&gt;(),
         service
     );
-    
+
     return service;
 });</code></pre>
 
- <h6 class="mt-4">Using Telemetry in Your Service</h6>
-       <pre class="bg-dark text-light p-3 rounded"><code>public class MyApiService
+    <h3 class="h6 mt-4">Use it in your service</h3>
+    <pre class="code-block"><code>public class MyApiService
 {
     private readonly IHttpRequestResultService _requestService;
     private readonly ILogger&lt;MyApiService&gt; _logger;
-    
+
     public async Task&lt;MyData?&gt; GetDataWithTelemetryAsync(string id)
     {
-      // Create request with debug enabled for detailed logging
-var request = new HttpRequestResult&lt;MyData&gt;
+        // Enable debug for detailed logging
+        var request = new HttpRequestResult&lt;MyData&gt;
         {
-      RequestPath = $"https://api.example.com/data/{id}",
-   RequestMethod = HttpMethod.Get,
-  IsDebugEnabled = true  // Enable detailed telemetry
-      };
-   
-        // Execute - telemetry is automatic
-    var result = await _requestService.HttpSendRequestResultAsync(request);
-        
-// Access telemetry data
+            RequestPath = $"https://api.example.com/data/{id}",
+            RequestMethod = HttpMethod.Get,
+            IsDebugEnabled = true  // Detailed telemetry
+        };
+
+        // Telemetry is captured for you
+        var result = await _requestService.HttpSendRequestResultAsync(request);
+
+        // Read the telemetry data
         _logger.LogInformation(
             "Request completed: CorrelationId={CorrelationId}, " +
-        "Duration={Duration}ms, Status={Status}",
- result.CorrelationId,
+            "Duration={Duration}ms, Status={Status}",
+            result.CorrelationId,
             result.RequestDurationMilliseconds,
- result.StatusCode);
-        
-     // Additional context is available in RequestContext dictionary
-      if (result.RequestContext.TryGetValue("ActivityId", out var activityId))
+            result.StatusCode);
+
+        // More context is in the RequestContext dictionary
+        if (result.RequestContext.TryGetValue("ActivityId", out var activityId))
         {
-     _logger.LogDebug("Activity ID: {ActivityId}", activityId);
-     }
-        
-    return result.ResponseResults;
+            _logger.LogDebug("Activity ID: {ActivityId}", activityId);
+        }
+
+        return result.ResponseResults;
     }
 }</code></pre>
 
-     <h6 class="mt-4">Querying Telemetry Data</h6>
-          <pre class="bg-dark text-light p-3 rounded"><code>// Example: Search logs by correlation ID
-// All logs for a request share the same correlation ID
-// In your logging platform (e.g., Application Insights, Elasticsearch):
+    <h3 class="h6 mt-4">Query by correlation ID</h3>
+    <pre class="code-block"><code>// Every log entry for a request shares its correlation ID.
+// In your logging platform (Application Insights, Elasticsearch and so on):
 
 {
   "timestamp": "2025-01-08T10:30:45.123Z",
@@ -182,141 +175,102 @@ var request = new HttpRequestResult&lt;MyData&gt;
   "statusCode": 200
 }
 
-// Track the entire request flow using the correlation ID:
-// 1. Request initiated
-// 2. External API call
+// Follow the whole flow with that one ID:
+// 1. Request started
+// 2. External API called
 // 3. Response received
 // 4. Data processed
-// 5. Response returned
+// 5. Response returned</code></pre>
+</section>
 
-// All these steps will have the same correlation ID</code></pre>
-   </div>
-         </div>
-        </div>
-    </div>
-
-    <!-- Telemetry Data Overview -->
-    <div class="row mt-4">
-      <div class="col-lg-12">
-         <div class="card">
-    <div class="card-header">
-    <h5 class="mb-0">📋 Telemetry Data Captured</h5>
-      </div>
-      <div class="card-body">
-        <table class="table table-striped">
-          <thead>
-        <tr>
-   <th>Metric</th>
-  <th>Description</th>
-         <th>Use Case</th>
-     </tr>
-   </thead>
+<section class="section-gap" aria-labelledby="data-title">
+    <p class="eyebrow">Captured data</p>
+    <h2 id="data-title" class="section-title">What each request records</h2>
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Field</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Use it for</th>
+                    </tr>
+                </thead>
                 <tbody>
-    <tr>
-     <td><code>CorrelationId</code></td>
-    <td>Unique identifier for each request</td>
-      <td>Trace requests across services and logs</td>
-                  </tr>
-           <tr>
- <td><code>RequestDurationMilliseconds</code></td>
-             <td>Total time taken for the request</td>
-       <td>Performance monitoring and SLA tracking</td>
-                </tr>
-           <tr>
-  <td><code>RequestStartTimestamp</code></td>
-        <td>When the request started</td>
-            <td>Time-based analysis and ordering</td>
-        </tr>
-       <tr>
-        <td><code>StatusCode</code></td>
-          <td>HTTP status code returned</td>
-       <td>Success rate monitoring</td>
-                 </tr>
-     <tr>
-    <td><code>ErrorList</code></td>
-            <td>Collection of errors encountered</td>
-  <td>Error analysis and debugging</td>
-        </tr>
- <tr>
-            <td><code>RequestContext</code></td>
-     <td>Dictionary of additional context data</td>
-             <td>Custom metrics and context propagation</td>
-   </tr>
-     <tr>
-          <td><code>Retries</code></td>
-              <td>Number of retry attempts (with Polly)</td>
-              <td>Reliability metrics</td>
-         </tr>
-     </tbody>
-              </table>
-            </div>
-            </div>
+                    <tr>
+                        <td><code>CorrelationId</code></td>
+                        <td>Unique identifier for each request</td>
+                        <td>Tracing across services and logs</td>
+                    </tr>
+                    <tr>
+                        <td><code>RequestDurationMilliseconds</code></td>
+                        <td>Total time the request took</td>
+                        <td>Performance and SLA tracking</td>
+                    </tr>
+                    <tr>
+                        <td><code>RequestStartTimestamp</code></td>
+                        <td>When the request started</td>
+                        <td>Time-based analysis and ordering</td>
+                    </tr>
+                    <tr>
+                        <td><code>StatusCode</code></td>
+                        <td>HTTP status code returned</td>
+                        <td>Success-rate monitoring</td>
+                    </tr>
+                    <tr>
+                        <td><code>ErrorList</code></td>
+                        <td>Errors encountered</td>
+                        <td>Error analysis and debugging</td>
+                    </tr>
+                    <tr>
+                        <td><code>RequestContext</code></td>
+                        <td>Dictionary of extra context</td>
+                        <td>Custom metrics and propagation</td>
+                    </tr>
+                    <tr>
+                        <td><code>Retries</code></td>
+                        <td>Retry attempts (with Polly)</td>
+                        <td>Reliability metrics</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
+</section>
 
-    <!-- Benefits -->
-    <div class="row mt-4">
-        <div class="col-lg-12">
-<div class="alert alert-info">
-                <h5><i class="bi bi-info-circle"></i> Key Benefits</h5>
-    <ul>
-   <li><strong>Automatic Tracking:</strong> No manual instrumentation required - telemetry is built-in</li>
-           <li><strong>Correlation IDs:</strong> Trace requests across distributed systems effortlessly</li>
-            <li><strong>Performance Insights:</strong> Identify slow requests and optimize bottlenecks</li>
-       <li><strong>Error Tracking:</strong> Comprehensive error information with context</li>
-        <li><strong>OpenTelemetry Standard:</strong> Industry-standard observability framework</li>
-              <li><strong>Multiple Exporters:</strong> Send telemetry to your preferred backend</li>
-         <li><strong>Production Ready:</strong> Minimal overhead with maximum visibility</li>
-        </ul>
-  </div>
+<section class="section-gap" aria-labelledby="exporters-title">
+    <p class="eyebrow">Integration options</p>
+    <h2 id="exporters-title" class="section-title">Send telemetry where you already look</h2>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <h3 class="h6">Console</h3>
+            <p class="text-muted">For development and debugging.</p>
+            <pre class="snippet"><code>.AddConsoleExporter()</code></pre>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <h3 class="h6">Jaeger</h3>
+            <p class="text-muted">Open-source distributed tracing.</p>
+            <pre class="snippet"><code>.AddJaegerExporter()</code></pre>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <h3 class="h6">OTLP</h3>
+            <p class="text-muted">The OpenTelemetry protocol, for any backend.</p>
+            <pre class="snippet"><code>.AddOtlpExporter()</code></pre>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <h3 class="h6">Application Insights</h3>
+            <p class="text-muted">Azure application monitoring.</p>
+            <pre class="snippet"><code>.AddApplicationInsights()</code></pre>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <h3 class="h6">Zipkin</h3>
+            <p class="text-muted">Distributed tracing system.</p>
+            <pre class="snippet"><code>.AddZipkinExporter()</code></pre>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <h3 class="h6">Custom</h3>
+            <p class="text-muted">Your own processor or exporter.</p>
+            <pre class="snippet"><code>.AddProcessor(custom)</code></pre>
         </div>
     </div>
-
-    <!-- Integration Examples -->
-<div class="row mt-4">
-        <div class="col-lg-12">
-            <div class="card">
-  <div class="card-header">
-          <h5 class="mb-0">🔗 Integration Options</h5>
-        </div>
-       <div class="card-body">
-    <div class="row">
-                  <div class="col-md-4">
-          <h6>Console Exporter</h6>
-      <p class="text-muted">Great for development and debugging</p>
-            <pre class="bg-light p-2"><code>.AddConsoleExporter()</code></pre>
-           </div>
-          <div class="col-md-4">
-   <h6>Jaeger</h6>
-        <p class="text-muted">Popular open-source distributed tracing</p>
-   <pre class="bg-light p-2"><code>.AddJaegerExporter()</code></pre>
-                 </div>
-              <div class="col-md-4">
-      <h6>OTLP</h6>
-      <p class="text-muted">OpenTelemetry Protocol for any backend</p>
-                <pre class="bg-light p-2"><code>.AddOtlpExporter()</code></pre>
-      </div>
-              </div>
-             <hr />
- <div class="row mt-3">
-      <div class="col-md-4">
-      <h6>Application Insights</h6>
-           <p class="text-muted">Azure's application monitoring service</p>
-       <pre class="bg-light p-2"><code>.AddApplicationInsights()</code></pre>
-             </div>
-       <div class="col-md-4">
-       <h6>Zipkin</h6>
-  <p class="text-muted">Distributed tracing system</p>
-         <pre class="bg-light p-2"><code>.AddZipkinExporter()</code></pre>
-  </div>
-            <div class="col-md-4">
-       <h6>Custom</h6>
-   <p class="text-muted">Build your own exporter</p>
-      <pre class="bg-light p-2"><code>.AddProcessor(custom)</code></pre>
-  </div>
-     </div>
-  </div>
-            </div>
-        </div>
-    </div>
-</div>
+</section>

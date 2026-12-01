@@ -1,15 +1,15 @@
 ---
 layout: layouts/base.njk
-title: HttpClient Decorator Pattern Scenarios
-description: Harvested resilience and concurrency examples from the legacy HttpClientDecoratorPattern repository.
+title: HttpClient decorator pattern scenarios
+description: Resilience and concurrency examples for the decorator chain.
 permalink: /examples/httpclient-decorator-pattern-scenarios/
 ---
 
-# HttpClient Decorator Pattern Scenarios
+# HttpClient decorator pattern scenarios
 
-This page captures practical runtime scenarios harvested from the legacy demo and mapped to the current package-first API surface.
+Resilience and concurrency examples from the original demo, updated for the current package API.
 
-## Resilience Configuration with Seconds-Based Aliases
+## Resilience configuration with seconds-based aliases
 
 The current package supports both TimeSpan-style settings and legacy seconds-based aliases under `HttpRequestResultPollyOptions`.
 
@@ -37,7 +37,7 @@ Equivalent TimeSpan form:
 }
 ```
 
-## Circuit Breaker Scenario
+## Circuit breaker scenario
 
 ```csharp
 builder.Services.AddHttpClientUtility(options =>
@@ -60,7 +60,7 @@ if (!result.IsSuccessStatusCode)
 }
 ```
 
-## Concurrent Calls Scenario
+## Concurrent calls scenario
 
 ```csharp
 using WebSpark.HttpClientUtility.Concurrent;

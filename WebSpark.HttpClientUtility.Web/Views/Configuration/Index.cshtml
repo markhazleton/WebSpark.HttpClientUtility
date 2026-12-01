@@ -1,54 +1,51 @@
 @{
-    ViewData["Title"] = "Configuration & Logging";
+    ViewData["Title"] = "Configuration and logging";
 }
 
-<div class="container mt-4">
-    <div class="row">
-   <div class="col-lg-12">
-  <h1>⚙️ Configuration & Logging</h1>
-          <p class="lead">Comprehensive guide to configuring WebSpark.HttpClientUtility with advanced logging and monitoring options</p>
-        </div>
-    </div>
+<header class="page-header">
+    <p class="eyebrow">Core guide</p>
+    <h1>Configuration and logging</h1>
+    <p class="lead">
+        Everything you can set, in one place: appsettings.json, dependency injection, logging levels, cURL
+        capture, OpenTelemetry and the decorator order that ties them together.
+    </p>
+</header>
 
-    <!-- Quick Navigation -->
-    <div class="row mt-4">
-      <div class="col-lg-12">
-     <div class="card bg-light">
+<div>
+    <nav class="card shadow-sm mb-4" aria-label="On this page">
         <div class="card-body">
-                 <h5>Quick Navigation</h5>
-   <div class="row">
-       <div class="col-md-6">
-     <ul>
-           <li><a href="#appsettings">appsettings.json Configuration</a></li>
-                <li><a href="#di-setup">Dependency Injection Setup</a></li>
-                  <li><a href="#logging">Logging Configuration</a></li>
-          <li><a href="#curl-logging">cURL Command Logging</a></li>
-  </ul>
-   </div>
-    <div class="col-md-6">
-   <ul>
-                <li><a href="#telemetry">Telemetry & OpenTelemetry</a></li>
-      <li><a href="#decorators">Decorator Chain</a></li>
-            <li><a href="#environment">Environment-Specific Settings</a></li>
-      <li><a href="#best-practices">Best Practices</a></li>
-            </ul>
-                 </div>
-           </div>
-       </div>
-    </div>
-    </div>
-    </div>
+            <p class="eyebrow mb-2">On this page</p>
+            <div class="row">
+                <div class="col-md-6">
+                    <ul class="mb-0">
+                        <li><a href="#appsettings">appsettings.json</a></li>
+                        <li><a href="#di-setup">Dependency injection</a></li>
+                        <li><a href="#logging">Logging</a></li>
+                        <li><a href="#curl-logging">cURL command logging</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="mb-0">
+                        <li><a href="#telemetry">OpenTelemetry</a></li>
+                        <li><a href="#decorators">The decorator chain</a></li>
+                        <li><a href="#environment">Per-environment settings</a></li>
+                        <li><a href="#best-practices">Good practice</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
 
     <!-- appsettings.json Configuration -->
     <div class="row mt-4" id="appsettings">
         <div class="col-lg-12">
-  <div class="card">
-        <div class="card-header bg-primary text-white">
-        <h4 class="mb-0">📄 appsettings.json Configuration</h4>
+  <div class="card shadow-sm">
+        <div class="card-header">
+        <h2 class="h4 mb-0">appsettings.json</h2>
         </div>
                 <div class="card-body">
-      <p>Complete configuration example with all available options:</p>
-     <pre class="bg-dark text-light p-3 rounded"><code>{
+      <p>A complete example with every available option:</p>
+     <pre class="code-block"><code>{
   "Logging": {
     "LogLevel": {
       "Default": "Information",
@@ -120,13 +117,13 @@
     <!-- Dependency Injection Setup -->
  <div class="row mt-4" id="di-setup">
         <div class="col-lg-12">
-     <div class="card">
-     <div class="card-header bg-success text-white">
-         <h4 class="mb-0">💉 Complete Dependency Injection Setup</h4>
+     <div class="card shadow-sm">
+     <div class="card-header">
+         <h2 class="h4 mb-0">Dependency injection</h2>
                 </div>
  <div class="card-body">
-   <p>Full Program.cs configuration with all features enabled:</p>
-   <pre class="bg-dark text-light p-3 rounded"><code>using Microsoft.Extensions.Caching.Memory;
+   <p>A full Program.cs with every feature turned on:</p>
+   <pre class="code-block"><code>using Microsoft.Extensions.Caching.Memory;
 using WebSpark.HttpClientUtility.ClientService;
 using WebSpark.HttpClientUtility.RequestResult;
 using WebSpark.HttpClientUtility.StringConverter;
@@ -260,19 +257,19 @@ app.Run();</code></pre>
     <!-- Logging Configuration -->
     <div class="row mt-4" id="logging">
         <div class="col-lg-12">
-<div class="card">
-     <div class="card-header bg-info text-white">
-          <h4 class="mb-0">📝 Logging Configuration</h4>
+<div class="card shadow-sm">
+     <div class="card-header">
+          <h2 class="h4 mb-0">Logging</h2>
        </div>
            <div class="card-body">
-     <h5>Log Levels Explained</h5>
+     <h3 class="h5">Log levels</h3>
         <table class="table table-striped">
   <thead>
            <tr>
      <th>Level</th>
-        <th>Use Case</th>
-         <th>Performance Impact</th>
-    <th>Recommended For</th>
+        <th>Use case</th>
+         <th>Performance impact</th>
+    <th>Recommended for</th>
   </tr>
          </thead>
    <tbody>
@@ -285,7 +282,7 @@ app.Run();</code></pre>
 <tr>
           <td><code>Debug</code></td>
      <td>Detailed diagnostic information</td>
-           <td>Medium-High</td>
+           <td>Medium to high</td>
           <td>Development, troubleshooting</td>
       </tr>
      <tr class="table-success">
@@ -297,7 +294,7 @@ app.Run();</code></pre>
        <tr>
               <td><code>Warning</code></td>
 <td>Unusual but handled situations</td>
-   <td>Very Low</td>
+   <td>Very low</td>
          <td>Production (critical services)</td>
        </tr>
            <tr>
@@ -315,8 +312,8 @@ app.Run();</code></pre>
             </tbody>
            </table>
 
-  <h5 class="mt-4">Example Logging Configuration</h5>
-         <pre class="bg-dark text-light p-3 rounded"><code>{
+  <h3 class="h5 mt-4">Example logging configuration</h3>
+         <pre class="code-block"><code>{
   "Logging": {
     "LogLevel": {
       // Default for all namespaces
@@ -347,8 +344,8 @@ app.Run();</code></pre>
   }
 }</code></pre>
 
-     <h5 class="mt-4">Structured Logging Example</h5>
-  <pre class="bg-dark text-light p-3 rounded"><code>// All HttpClientUtility logs include structured data:
+     <h3 class="h5 mt-4">Structured logging</h3>
+  <pre class="code-block"><code>// All HttpClientUtility logs include structured data:
 // - CorrelationId: Unique request identifier
 // - RequestPath: URL being requested
 // - RequestMethod: HTTP method (GET, POST, etc.)
@@ -375,18 +372,18 @@ app.Run();</code></pre>
     <!-- cURL Command Logging -->
     <div class="row mt-4" id="curl-logging">
       <div class="col-lg-12">
-            <div class="card">
-           <div class="card-header bg-warning text-dark">
-       <h4 class="mb-0">🐚 cURL Command Logging Configuration</h4>
+            <div class="card shadow-sm">
+           <div class="card-header">
+       <h2 class="h4 mb-0">cURL command logging</h2>
          </div>
         <div class="card-body">
      <div class="alert alert-info">
-    <strong>Note:</strong> cURL command logging is <strong>optional</strong>. If <code>CsvOutputFolder</code> 
-   is not configured, the feature is automatically disabled with no impact on application performance.
+    <strong>Note:</strong> cURL command logging is <strong>optional</strong>. Leave <code>CsvOutputFolder</code>
+   unset and the feature stays off, with no effect on performance.
     </div>
 
-         <h5>Configuration Options</h5>
-           <pre class="bg-dark text-light p-3 rounded"><code>{
+         <h3 class="h5">Options</h3>
+           <pre class="code-block"><code>{
 // === Required (Feature is disabled if not set) ===
   "CsvOutputFolder": "C:\\Logs\\CurlCommands",    // Where to save CSV files
   
@@ -419,7 +416,7 @@ app.Run();</code></pre>
   }
 }</code></pre>
 
-<h5 class="mt-4">CSV Output Format</h5>
+<h3 class="h5 mt-4">CSV output format</h3>
            <p>Each HTTP request is logged as a row with the following columns:</p>
     <table class="table table-sm">
    <thead>
@@ -468,30 +465,30 @@ app.Run();</code></pre>
       </tbody>
             </table>
 
-      <h5 class="mt-4">File Rotation</h5>
-     <p>When a CSV file reaches <code>MaxFileSize</code>, it's automatically rotated:</p>
-               <pre class="bg-light p-2"><code>// Original file
+      <h3 class="h5 mt-4">File rotation</h3>
+     <p>When a CSV file reaches <code>MaxFileSize</code>, it is rotated for you:</p>
+               <pre class="snippet"><code>// Original file
 http_requests.csv
 
 // After rotation (timestamp appended)
 http_requests_20250108_103045.csv
-http_requests.csv  ← New file starts</code></pre>
+http_requests.csv  &lt;- New file starts</code></pre>
 
-  <h5 class="mt-4">Performance Impact</h5>
+  <h3 class="h5 mt-4">Performance impact</h3>
      <div class="alert alert-success">
-         <h6>Minimal Performance Impact</h6>
+         <h4 class="h6">Minimal overhead</h4>
      <ul class="mb-0">
-  <li><strong>Batch Processing:</strong> Records queued in memory, written in batches</li>
-       <li><strong>Async Operations:</strong> File I/O doesn't block request threads</li>
-        <li><strong>Automatic Throttling:</strong> Batch size limits memory usage</li>
-    <li><strong>Error Isolation:</strong> File logging errors don't affect application</li>
+  <li><strong>Batch processing:</strong> records are queued in memory and written in batches</li>
+       <li><strong>Async I/O:</strong> file writes never block request threads</li>
+        <li><strong>Bounded memory:</strong> batch size caps memory use</li>
+    <li><strong>Error isolation:</strong> a file-logging error never affects the app</li>
              </ul>
       </div>
 
-         <h5 class="mt-4">Disabling cURL Logging</h5>
-   <p>To disable, simply remove or comment out the <code>CsvOutputFolder</code> setting:</p>
-        <pre class="bg-dark text-light p-3 rounded"><code>{
-  // "CsvOutputFolder": "C:\\Logs\\CurlCommands",  ← Commented out or removed
+         <h3 class="h5 mt-4">Turning cURL logging off</h3>
+   <p>Remove or comment out the <code>CsvOutputFolder</code> setting:</p>
+        <pre class="code-block"><code>{
+  // "CsvOutputFolder": "C:\\Logs\\CurlCommands",  &lt;- Commented out or removed
   
   // The application will log a warning and continue without file logging:
   // [WARN] CsvOutputFolder is not configured. cURL commands will not be saved to file.
@@ -504,13 +501,13 @@ http_requests.csv  ← New file starts</code></pre>
     <!-- OpenTelemetry Configuration -->
     <div class="row mt-4" id="telemetry">
         <div class="col-lg-12">
-            <div class="card">
-                <div class="card-header bg-secondary text-white">
-    <h4 class="mb-0">📊 OpenTelemetry Configuration</h4>
+            <div class="card shadow-sm">
+                <div class="card-header">
+    <h2 class="h4 mb-0">OpenTelemetry</h2>
             </div>
     <div class="card-body">
-        <p>For comprehensive distributed tracing and observability:</p>
-       <pre class="bg-dark text-light p-3 rounded"><code>// Install required packages:
+        <p>For distributed tracing across your services:</p>
+       <pre class="code-block"><code>// Install required packages:
 // dotnet add package OpenTelemetry.Extensions.Hosting
 // dotnet add package OpenTelemetry.Instrumentation.AspNetCore
 // dotnet add package OpenTelemetry.Instrumentation.Http
@@ -563,17 +560,22 @@ options.AgentHost = "localhost";
   <!-- Decorator Chain -->
     <div class="row mt-4" id="decorators">
         <div class="col-lg-12">
-            <div class="card">
-                <div class="card-header bg-dark text-white">
-  <h4 class="mb-0">🔗 Understanding the Decorator Chain</h4>
+            <div class="card shadow-sm">
+                <div class="card-header">
+  <h2 class="h4 mb-0">The decorator chain</h2>
        </div>
      <div class="card-body">
-   <p>The decorator pattern allows you to add features without modifying core code:</p>
-   <div class="text-center mb-4">
-        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8IS0tIEJhc2UgLS0+CiAgPHJlY3QgeD0iNTAiIHk9IjIyMCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzY2N2VlYSIgcng9IjUiLz4KICA8dGV4dCB4PSIxMTAiIHk9IjI1NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iMTQiPkJhc2UgU2VydmljZTwvdGV4dD4KICAKICA8IS0tIENhY2hlIC0tPgogIDxyZWN0IHg9IjIwMCIgeT0iMTcwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjMTdhMmI4IiByeD0iNSIvPgogIDx0ZXh0IHg9IjI2MCIgeT0iMjA1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSIgZm9udC1zaXplPSIxNCI+Q2FjaGU8L3RleHQ+CiAgCiAgPCEtLSBQb2xseSAtLT4KICA8cmVjdCB4PSIzNTAiIHk9IjEyMCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI2MCIgZmlsbD0iI2ZmYzEwNyIgcng9IjUiLz4KICA8dGV4dCB4PSI0MTAiIHk9IjE1NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iYmxhY2siIGZvbnQtc2l6ZT0iMTQiPlBvbGx5PC90ZXh0PgogIAogIDwhLS0gVGVsZW1ldHJ5IC0tPgogIDxyZWN0IHg9IjUwMCIgeT0iNzAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiIGZpbGw9IiMyOGE3NDUiIHJ4PSI1Ii8+CiAgPHRleHQgeD0iNTYwIiB5PSIxMDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IndoaXRlIiBmb250LXNpemU9IjE0Ij5UZWxlbWV0cnk8L3RleHQ+CiAgCiAgPCEtLSBBcnJvd3MgLS0+CiAgPGxpbmUgeDE9IjE3MCIgeTE9IjI1MCIgeDI9IjIwMCIgeTI9IjIwMCIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPgogIDxsaW5lIHgxPSIzMjAiIHkxPSIyMDAiIHgyPSIzNTAiIHkyPSIxNTAiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4KICA8bGluZSB4MT0iNDcwIiB5MT0iMTUwIiB4Mj0iNTAwIiB5Mj0iMTAwIiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CiAgCiAgPCEtLSBBcnJvdyBtYXJrZXIgLS0+CiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJhcnJvdyIgbWFya2VyV2lkdGg9IjEwIiBtYXJrZXJIZWlnaHQ9IjEwIiByZWZYPSI1IiByZWZZPSI1IiBvcmllbnQ9ImF1dG8iPgogICAgICA8cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9ImJsYWNrIi8+CiAgICA8L21hcmtlcj4KICA8L2RlZnM+Cjwvc3ZnPg==" alt="Decorator Chain Flow" class="img-fluid" />
+   <p>Each feature wraps the one inside it, so you add capability without touching the core service.</p>
+   <div class="mb-4">
+        <ol class="decorator-flow" aria-label="Decorator chain, innermost to outermost">
+            <li><span class="decorator-step">1</span>Base service</li>
+            <li><span class="decorator-step">2</span>Cache</li>
+            <li><span class="decorator-step">3</span>Polly</li>
+            <li><span class="decorator-step">4</span>Telemetry</li>
+        </ol>
        </div>
 
-               <h5>Order Matters!</h5>
+               <h3 class="h5">Order matters</h3>
     <p>The recommended order is: <strong>Base → Cache → Polly → Telemetry</strong></p>
            <table class="table table-bordered">
   <thead>
@@ -581,7 +583,7 @@ options.AgentHost = "localhost";
                  <th>Layer</th>
    <th>Purpose</th>
         <th>Position</th>
-        <th>Why This Order?</th>
+        <th>Why this order</th>
           </tr>
       </thead>
    <tbody>
@@ -599,13 +601,13 @@ options.AgentHost = "localhost";
      </tr>
       <tr>
    <td><strong>Polly</strong></td>
-        <td>Retries & circuit breaker</td>
+        <td>Retries and circuit breaker</td>
        <td>3rd</td>
         <td>Retry failed requests, but use cache if available</td>
   </tr>
               <tr>
     <td><strong>Telemetry</strong></td>
-            <td>Monitoring & tracing</td>
+            <td>Monitoring and tracing</td>
        <td>Outermost (4th)</td>
        <td>Measure total time including retries and caching</td>
     </tr>
@@ -613,7 +615,7 @@ options.AgentHost = "localhost";
   </table>
 
  <div class="alert alert-warning">
-     <strong>Common Mistake:</strong> Putting Telemetry before Cache means cache hits won't be measured correctly!
+     <strong>Common mistake:</strong> placing telemetry inside the cache means cache hits are not measured correctly.
       </div>
 </div>
             </div>
@@ -623,21 +625,21 @@ options.AgentHost = "localhost";
     <!-- Environment-Specific Settings -->
     <div class="row mt-4" id="environment">
      <div class="col-lg-12">
-        <div class="card">
-    <div class="card-header bg-danger text-white">
-        <h4 class="mb-0">🌍 Environment-Specific Configuration</h4>
+        <div class="card shadow-sm">
+    <div class="card-header">
+        <h2 class="h4 mb-0">Per-environment settings</h2>
     </div>
     <div class="card-body">
-          <p>Use different settings for Development, Staging, and Production:</p>
+          <p>Use different settings for development, staging and production:</p>
                 
-    <h5>File Structure</h5>
-        <pre class="bg-light p-2"><code>appsettings.json    ← Base settings (all environments)
-appsettings.Development.json          ← Development overrides
-appsettings.Staging.json   ← Staging overrides
-appsettings.Production.json           ← Production overrides</code></pre>
+    <h3 class="h5">File structure</h3>
+        <pre class="snippet"><code>appsettings.json    &lt;- Base settings (all environments)
+appsettings.Development.json          &lt;- Development overrides
+appsettings.Staging.json   &lt;- Staging overrides
+appsettings.Production.json           &lt;- Production overrides</code></pre>
 
-          <h5 class="mt-3">appsettings.Development.json</h5>
-       <pre class="bg-dark text-light p-3 rounded"><code>{
+          <h3 class="h5 mt-3">appsettings.Development.json</h3>
+       <pre class="code-block"><code>{
   "Logging": {
     "LogLevel": {
       "Default": "Debug",
@@ -655,8 +657,8 @@ appsettings.Production.json           ← Production overrides</code></pre>
   }
 }</code></pre>
 
-           <h5 class="mt-3">appsettings.Production.json</h5>
-         <pre class="bg-dark text-light p-3 rounded"><code>{
+           <h3 class="h5 mt-3">appsettings.Production.json</h3>
+         <pre class="code-block"><code>{
   "Logging": {
     "LogLevel": {
 "Default": "Information",
@@ -683,14 +685,14 @@ appsettings.Production.json           ← Production overrides</code></pre>
     <!-- Best Practices -->
     <div class="row mt-4 mb-5" id="best-practices">
         <div class="col-lg-12">
-            <div class="card border-success">
-              <div class="card-header bg-success text-white">
-        <h4 class="mb-0">✅ Configuration Best Practices</h4>
+            <div class="card shadow-sm">
+              <div class="card-header">
+        <h2 class="h4 mb-0">Good practice</h2>
                 </div>
     <div class="card-body">
                 <div class="row">
         <div class="col-md-6">
-            <h5>✅ Do</h5>
+            <h3 class="h5"><i class="bi bi-check2-circle text-success" aria-hidden="true"></i> Do</h3>
          <ul>
   <li>Use <strong>Information</strong> log level in production</li>
              <li>Always enable <strong>SanitizeSensitiveInfo</strong> in production</li>
@@ -705,13 +707,13 @@ appsettings.Production.json           ← Production overrides</code></pre>
        </ul>
       </div>
          <div class="col-md-6">
-   <h5>❌ Don't</h5>
+   <h3 class="h5"><i class="bi bi-slash-circle text-danger" aria-hidden="true"></i> Avoid</h3>
 <ul>
       <li>Use <strong>Trace</strong> or <strong>Debug</strong> in production</li>
               <li>Log sensitive data (passwords, tokens) unredacted</li>
 <li>Disable <strong>SanitizeSensitiveInfo</strong> in production</li>
             <li>Store credentials in <strong>appsettings.json</strong></li>
-    <li>Ignore <strong>log rotation</strong> - fills disk!</li>
+    <li>Ignore <strong>log rotation</strong>; it fills the disk</li>
       <li>Use synchronous file I/O for logging</li>
               <li>Log every single HTTP request in high-traffic apps</li>
    <li>Forget to test logging configuration in lower environments</li>
@@ -722,13 +724,13 @@ appsettings.Production.json           ← Production overrides</code></pre>
    </div>
 
          <div class="alert alert-info mt-4">
-    <h5><i class="bi bi-lightbulb"></i> Pro Tips</h5>
+    <h3 class="h5"><i class="bi bi-lightbulb" aria-hidden="true"></i> Tips</h3>
      <ul class="mb-0">
-   <li><strong>Start Simple:</strong> Begin with just Information logging and add detail as needed</li>
-          <li><strong>Use Correlation IDs:</strong> Every request automatically gets a unique ID for tracking</li>
-     <li><strong>Monitor Performance:</strong> Watch for logging overhead in high-traffic scenarios</li>
-<li><strong>Archive Logs:</strong> Move old log files to cold storage or delete after retention period</li>
-        <li><strong>Test Configuration:</strong> Validate logging works in each environment before deploying</li>
+   <li><strong>Start simple:</strong> begin with Information logging and add detail when you need it.</li>
+          <li><strong>Use correlation IDs:</strong> every request gets a unique ID for tracing.</li>
+     <li><strong>Watch overhead:</strong> keep an eye on logging cost in high-traffic apps.</li>
+<li><strong>Archive logs:</strong> move old files to cold storage or delete them after retention.</li>
+        <li><strong>Test configuration:</strong> confirm logging works in each environment before you deploy.</li>
        </ul>
     </div>
        </div>

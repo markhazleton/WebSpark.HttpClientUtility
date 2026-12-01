@@ -1,203 +1,182 @@
 @{
- ViewData["Title"] = "Resilience & Polly Integration";
+    ViewData["Title"] = "Resilience with Polly";
 }
 
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-lg-12">
-            <h1>🛡️ Resilience & Polly Integration</h1>
-         <p class="lead">Automatic retry policies and circuit breakers for building fault-tolerant applications</p>
+<header class="page-header">
+    <p class="eyebrow">Reliability and speed</p>
+    <h1>Resilience with Polly</h1>
+    <p class="lead">
+        Retries and circuit breakers keep a flaky dependency from becoming an outage. Configure them once and
+        every request gets the same protection.
+    </p>
+</header>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <h2 class="h5 mb-0">A request that fails</h2>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <p>
+                    This demo sends an <strong>invalid category</strong> on purpose, so you can see how the library
+                    reports a failure instead of throwing.
+                </p>
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <strong>Expected result: HTTP 400 Bad Request.</strong>
+                    JokeAPI rejects "InvalidCategory".<br />
+                    <small>Valid categories: Programming, Misc, Dark, Pun, Spooky, Christmas, Any.</small>
+                </div>
+                <form action="/Resilience/RetryDemo" method="get" class="mt-auto">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-play-circle" aria-hidden="true"></i> Run failing request (400)
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
-
-    <!-- Demo Buttons -->
-    <div class="row mt-4">
-        <div class="col-md-6">
-            <div class="card shadow-sm mb-4">
- <div class="card-header bg-danger text-white">
-        <h5 class="mb-0">Error Handling Demo</h5>
-            </div>
-      <div class="card-body">
-                    <p><strong>Demonstrates error handling and retry behavior</strong></p>
-          <p>This demo intentionally uses an <strong>invalid category</strong> to show how the library handles failures gracefully.</p>
-    <div class="alert alert-warning mb-3">
-   <i class="bi bi-exclamation-triangle"></i> <strong>Expected Result: HTTP 400 Bad Request</strong><br />
-             The JokeAPI will return a 400 error because "InvalidCategory" is not a valid category.<br />
-       <small>Valid categories: Programming, Misc, Dark, Pun, Spooky, Christmas, Any</small>
-  </div>
-     <form action="/Resilience/RetryDemo" method="get">
-    <button type="submit" class="btn btn-danger w-100">
-  <i class="bi bi-x-circle"></i> Execute Error Demo (Returns 400)
-   </button>
-         </form>
-          </div>
-            </div>
-        </div>
 
     <div class="col-md-6">
-   <div class="card shadow-sm mb-4">
-                <div class="card-header bg-success text-white">
-  <h5 class="mb-0">Successful Request Demo</h5>
-   </div>
-    <div class="card-body">
-        <p><strong>Shows successful request with retry capability</strong></p>
-     <p>This demo uses a <strong>valid category</strong> to demonstrate that the same resilience infrastructure works for successful requests.</p>
-               <div class="alert alert-success mb-3">
-  <i class="bi bi-check-circle"></i> <strong>Expected Result: HTTP 200 OK</strong><br />
-         The request succeeds on the first attempt, but retry logic is still available if needed.
-         </div>
-         <form action="/Resilience/SuccessfulRetry" method="get">
-              <div class="mb-3">
-    <label class="form-label">Category</label>
-   <select name="category" class="form-select">
-               <option value="Programming">Programming</option>
-      <option value="Misc">Miscellaneous</option>
-          <option value="Dark">Dark</option>
-   <option value="Pun">Pun</option>
-             <option value="Any">Any</option>
-</select>
-       </div>
-  <button type="submit" class="btn btn-success w-100">
-            <i class="bi bi-check-circle"></i> Execute Success Demo (Returns 200)
-  </button>
-             </form>
-   </div>
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <h2 class="h5 mb-0">A request that succeeds</h2>
             </div>
-   </div>
-    </div>
-
-    <!-- Why the Error Demo? -->
-    <div class="row mt-4">
- <div class="col-lg-12">
-  <div class="alert alert-info">
-<h5><i class="bi bi-lightbulb"></i> Why Show an Error Demo?</h5>
-       <p class="mb-2">The error demo is intentional and educational because it demonstrates:</p>
-            <ul class="mb-0">
-      <li><strong>Graceful Error Handling:</strong> The application doesn't crash when APIs return errors</li>
-        <li><strong>Structured Error Information:</strong> Error details are captured in <code>ErrorList</code> with correlation IDs</li>
-       <li><strong>Retry Behavior:</strong> Shows how retry logic would work (if Polly is configured)</li>
-            <li><strong>Real-World Scenarios:</strong> In production, APIs fail - you need to handle it properly</li>
-       <li><strong>Debugging Support:</strong> Correlation IDs and detailed error info make troubleshooting easier</li>
-     </ul>
-    </div>
+            <div class="card-body d-flex flex-column">
+                <p>
+                    The same resilience pipeline with a <strong>valid category</strong>. It succeeds on the first
+                    attempt, with retries ready if they are needed.
+                </p>
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle" aria-hidden="true"></i> <strong>Expected result: HTTP 200 OK.</strong>
+                </div>
+                <form action="/Resilience/SuccessfulRetry" method="get" class="mt-auto">
+                    <div class="mb-3">
+                        <label class="form-label" for="category">Category</label>
+                        <select id="category" name="category" class="form-select">
+                            <option value="Programming">Programming</option>
+                            <option value="Misc">Miscellaneous</option>
+                            <option value="Dark">Dark</option>
+                            <option value="Pun">Pun</option>
+                            <option value="Any">Any</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-play-circle" aria-hidden="true"></i> Run successful request (200)
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
+</div>
 
-    <!-- Polly Patterns -->
-    <div class="row mt-4">
-        <div class="col-lg-12">
-<div class="card">
-       <div class="card-header">
-    <h5 class="mb-0">🔄 Resilience Patterns</h5>
-     </div>
-      <div class="card-body">
-         <div class="row">
-      <div class="col-md-6">
- <h6>Retry Policy</h6>
-            <p>Automatically retry failed requests with configurable delay and backoff strategies</p>
-              <ul>
-          <li>Exponential backoff</li>
-        <li>Jitter for avoiding thundering herd</li>
-           <li>Configurable max attempts</li>
-                 <li>Handles transient failures (5xx errors, timeouts)</li>
-             </ul>
-     <div class="alert alert-warning">
-  <small><strong>Note:</strong> Retries are typically for transient failures (500s, timeouts).
-  400 errors are usually not retried since they indicate client errors that won't resolve with retries.</small>
-         </div>
-                 </div>
-         <div class="col-md-6">
-       <h6>Circuit Breaker</h6>
-    <p>Prevents cascading failures by stopping requests to failing services</p>
-      <ul>
- <li>Opens after threshold failures</li>
-       <li>Automatically recovers</li>
-              <li>Configurable duration</li>
-            <li>Protects downstream services</li>
-       </ul>
-       <div class="alert alert-info">
-     <small><strong>How it works:</strong> After multiple failures, the circuit "opens" and requests fail fast
-     without hitting the API. After a timeout, it "half-opens" to test if the service recovered.</small>
-           </div>
-        </div>
- </div>
-      </div>
-        </div>
-      </div>
+<section class="section-gap" aria-labelledby="why-error-title">
+    <div class="alert alert-info mb-0">
+        <h2 id="why-error-title" class="h5"><i class="bi bi-lightbulb" aria-hidden="true"></i> Why show a failure?</h2>
+        <p class="mb-2">Production APIs fail. The error demo shows what your code gets back when they do:</p>
+        <ul class="mb-0">
+            <li><strong>No crash:</strong> errors come back as data, not unhandled exceptions.</li>
+            <li><strong>Structured detail:</strong> failures land in <code>ErrorList</code> with a correlation ID.</li>
+            <li><strong>Retry behavior:</strong> see where retries apply when Polly is configured.</li>
+            <li><strong>Faster debugging:</strong> correlation IDs and error detail point straight at the cause.</li>
+        </ul>
     </div>
+</section>
 
-    <!-- Configuration -->
-    <div class="row mt-4">
-        <div class="col-lg-12">
-     <div class="card">
-                <div class="card-header">
-      <h5 class="mb-0">⚙️ Configuration in Program.cs</h5>
-  </div>
-    <div class="card-body">
-   <pre class="bg-dark text-light p-3 rounded"><code>// Configure Polly options
+<section class="section-gap" aria-labelledby="patterns-title">
+    <p class="eyebrow">Patterns</p>
+    <h2 id="patterns-title" class="section-title">Two patterns, working together</h2>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="benefit">
+                <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                <h3>Retry policy</h3>
+                <p class="mb-2">Retries failed requests with a configurable delay and backoff.</p>
+                <ul>
+                    <li>Exponential backoff</li>
+                    <li>Jitter to avoid synchronized retries</li>
+                    <li>A maximum attempt count</li>
+                    <li>Transient failures only: 5xx errors and timeouts</li>
+                </ul>
+                <p class="small mb-0">
+                    <strong>Note:</strong> 400-series client errors are usually not retried, because sending the same
+                    request again will not fix it.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="benefit">
+                <i class="bi bi-toggle-off" aria-hidden="true"></i>
+                <h3>Circuit breaker</h3>
+                <p class="mb-2">Stops calling a failing service so the failure does not spread.</p>
+                <ul>
+                    <li>Opens after a failure threshold</li>
+                    <li>Recovers on its own</li>
+                    <li>Configurable open duration</li>
+                    <li>Protects downstream services</li>
+                </ul>
+                <p class="small mb-0">
+                    <strong>How it works:</strong> after repeated failures the circuit opens and requests fail fast.
+                    After a timeout it half-opens to test whether the service has recovered.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-gap" aria-labelledby="config-title">
+    <p class="eyebrow">In your code</p>
+    <h2 id="config-title" class="section-title">Configure once in Program.cs</h2>
+    <pre class="code-block"><code>// Configure Polly options
 var pollyOptions = new HttpRequestResultPollyOptions
 {
     // Retry settings
     MaxRetryAttempts = 3,
     RetryDelay = TimeSpan.FromSeconds(1),
     RetryStrategy = RetryStrategy.Exponential,  // Each retry waits longer
-  
+
     // Circuit breaker settings
     EnableCircuitBreaker = true,
     CircuitBreakerThreshold = 5,    // Open after 5 consecutive failures
     CircuitBreakerDuration = TimeSpan.FromSeconds(30)  // Stay open for 30 seconds
 };
 
-// Add Polly decorator to service chain
+// Add the Polly decorator to the service chain
 builder.Services.AddScoped&lt;IHttpRequestResultService&gt;(provider =>
 {
     IHttpRequestResultService service = provider.GetRequiredService&lt;HttpRequestResultService&gt;();
-    
-    // Add Polly decorator (usually after cache, before telemetry)
+
+    // Add the Polly decorator (usually after cache, before telemetry)
     service = new HttpRequestResultServicePolly(
-      provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServicePolly&gt;&gt;(),
+        provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServicePolly&gt;&gt;(),
         service,
         pollyOptions
     );
-    
+
     // Add telemetry (outermost layer)
     service = new HttpRequestResultServiceTelemetry(
         provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceTelemetry&gt;&gt;(),
         service
     );
-    
+
     return service;
 });</code></pre>
-       </div>
-            </div>
-   </div>
-</div>
 
-    <!-- Usage Example -->
-    <div class="row mt-4">
-        <div class="col-lg-12">
-            <div class="card">
-  <div class="card-header">
-        <h5 class="mb-0">📝 Usage Example</h5>
-          </div>
-        <div class="card-body">
-   <h6>No Code Changes Required!</h6>
-                    <pre class="bg-dark text-light p-3 rounded"><code>// Just use the service normally - resilience is automatic!
+    <h3 class="h6 mt-4">Your calling code does not change</h3>
+    <pre class="code-block"><code>// Use the service as normal; resilience is applied for you
 var request = new HttpRequestResult&lt;JokeResponse&gt;
 {
     RequestPath = "https://v2.jokeapi.dev/joke/Programming?safe-mode",
     RequestMethod = HttpMethod.Get
 };
 
-// Polly automatically handles retries and circuit breaking
+// Polly handles retries and circuit breaking
 var result = await _requestResultService.HttpSendRequestResultAsync(request);
 
-// Check if request succeeded
 if (result.IsSuccessStatusCode)
 {
     var joke = result.ResponseResults;
-    
-    // Check if any retries occurred
+
+    // Check whether any retries occurred
     if (result.RequestContext.TryGetValue("RetryCount", out var retryCount))
     {
         Console.WriteLine($"Request succeeded after {retryCount} retries");
@@ -205,138 +184,97 @@ if (result.IsSuccessStatusCode)
 }
 else
 {
-    // Handle failure gracefully
+    // Handle the failure
     Console.WriteLine($"Request failed: {result.StatusCode}");
     Console.WriteLine($"Errors: {string.Join(", ", result.ErrorList)}");
     Console.WriteLine($"Correlation ID: {result.CorrelationId}");
-    
-    // Check circuit breaker state
+
+    // Check the circuit breaker state
     if (result.RequestContext.TryGetValue("CircuitState", out var state))
     {
-   Console.WriteLine($"Circuit breaker state: {state}");
+        Console.WriteLine($"Circuit breaker state: {state}");
     }
 }</code></pre>
-   </div>
-   </div>
-        </div>
-    </div>
+</section>
 
-    <!-- Benefits -->
-    <div class="row mt-4">
-        <div class="col-lg-12">
-   <div class="alert alert-success">
-    <h5><i class="bi bi-shield-check"></i> Benefits of Resilience Patterns</h5>
-                <div class="row">
-<div class="col-md-6">
- <h6>Retry Policy Benefits</h6>
-       <ul>
-<li><strong>Handles transient failures:</strong> Network blips, timeouts, 5xx errors</li>
-        <li><strong>Improves reliability:</strong> Higher success rate without code changes</li>
-<li><strong>Configurable strategy:</strong> Linear, exponential, or custom backoff</li>
-      <li><strong>Automatic:</strong> No manual retry loops needed</li>
-        </ul>
-    </div>
- <div class="col-md-6">
-       <h6>Circuit Breaker Benefits</h6>
-   <ul>
-       <li><strong>Prevents cascade failures:</strong> Stops hitting failing services</li>
-        <li><strong>Fast failure:</strong> Fail fast when service is down</li>
-           <li><strong>Auto recovery:</strong> Automatically tries again after timeout</li>
-      <li><strong>Resource protection:</strong> Prevents resource exhaustion</li>
- </ul>
-     </div>
-           </div>
-  </div>
+<section class="section-gap" aria-labelledby="practices-title">
+    <div class="row g-5">
+        <div class="col-lg-5">
+            <p class="eyebrow">Good practice</p>
+            <h2 id="practices-title" class="section-title">Retry with intent</h2>
+            <ul>
+                <li><strong>Back off exponentially</strong> so retries do not pile onto a struggling service.</li>
+                <li><strong>Set firm limits</strong> on attempts and timeouts.</li>
+                <li><strong>Retry only transient errors</strong>, not 4xx client errors (except 408 and 429).</li>
+                <li><strong>Log circuit changes</strong> so operations can see when a circuit opens or closes.</li>
+                <li><strong>Pair with caching</strong> to reduce load during retries.</li>
+                <li><strong>Plan for partial failure</strong> when some requests succeed and others do not.</li>
+                <li><strong>Test failure paths</strong> with fault injection before production does it for you.</li>
+                <li><strong>Follow correlation IDs</strong> to trace one request across its retries.</li>
+            </ul>
         </div>
-    </div>
-
-    <!-- Best Practices -->
-    <div class="row mt-4">
-  <div class="col-lg-12">
-        <div class="card border-info">
-       <div class="card-header bg-info text-white">
-  <h5 class="mb-0">💡 Best Practices</h5>
-  </div>
-  <div class="card-body">
-            <ul class="mb-0">
-      <li><strong>Use Exponential Backoff:</strong> Increase delay between retries to avoid overwhelming the service</li>
-        <li><strong>Set Appropriate Timeouts:</strong> Don't retry forever, set reasonable limits</li>
-           <li><strong>Retry Only Transient Errors:</strong> Don't retry 4xx client errors (except 408, 429)</li>
-              <li><strong>Monitor Circuit State:</strong> Log when circuit opens/closes for ops visibility</li>
-       <li><strong>Combine with Caching:</strong> Cache successful responses to reduce retry load</li>
-      <li><strong>Handle Partial Failures:</strong> Consider what to do when some requests succeed and others fail</li>
-         <li><strong>Test Resilience:</strong> Use tools like Chaos Monkey to test fault tolerance</li>
-     <li><strong>Use Correlation IDs:</strong> Track request flows across retries for debugging</li>
-           </ul>
-              </div>
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="h5 mb-0">Which status codes to retry</h3>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Status</th>
+                                <th scope="col">Meaning</th>
+                                <th scope="col">Retry?</th>
+                                <th scope="col">Why</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-danger">
+                                <td><code>400</code></td>
+                                <td>Bad Request</td>
+                                <td>No</td>
+                                <td>Client error; a retry will not fix it</td>
+                            </tr>
+                            <tr class="table-warning">
+                                <td><code>408</code></td>
+                                <td>Request Timeout</td>
+                                <td>Yes</td>
+                                <td>Transient; may succeed next time</td>
+                            </tr>
+                            <tr class="table-warning">
+                                <td><code>429</code></td>
+                                <td>Too Many Requests</td>
+                                <td>Yes, after a delay</td>
+                                <td>Rate limited; wait, then retry</td>
+                            </tr>
+                            <tr class="table-success">
+                                <td><code>500</code></td>
+                                <td>Internal Server Error</td>
+                                <td>Yes</td>
+                                <td>Server error; may be transient</td>
+                            </tr>
+                            <tr class="table-success">
+                                <td><code>502</code></td>
+                                <td>Bad Gateway</td>
+                                <td>Yes</td>
+                                <td>Gateway error; may be transient</td>
+                            </tr>
+                            <tr class="table-success">
+                                <td><code>503</code></td>
+                                <td>Service Unavailable</td>
+                                <td>Yes</td>
+                                <td>Temporary; the service may recover</td>
+                            </tr>
+                            <tr class="table-success">
+                                <td><code>504</code></td>
+                                <td>Gateway Timeout</td>
+                                <td>Yes</td>
+                                <td>Timeout; may succeed next time</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
-
-    <!-- Error Types Guide -->
-    <div class="row mt-4">
-        <div class="col-lg-12">
-     <div class="card">
-      <div class="card-header">
-      <h5 class="mb-0">📋 HTTP Error Types & Retry Strategy</h5>
-    </div>
-        <div class="card-body">
-           <table class="table table-striped">
-       <thead>
-            <tr>
-    <th>Status Code</th>
-           <th>Type</th>
-    <th>Should Retry?</th>
-         <th>Reason</th>
-</tr>
-    </thead>
-            <tbody>
-    <tr class="table-danger">
-     <td><code>400</code></td>
-             <td>Bad Request</td>
-     <td>❌ No</td>
-          <td>Client error - won't resolve with retries</td>
- </tr>
-        <tr class="table-warning">
-   <td><code>408</code></td>
-           <td>Request Timeout</td>
-             <td>✅ Yes</td>
-  <td>Transient - may succeed on retry</td>
-            </tr>
-  <tr class="table-warning">
-     <td><code>429</code></td>
-     <td>Too Many Requests</td>
-          <td>✅ Yes (with delay)</td>
-     <td>Rate limit - retry after delay</td>
-      </tr>
-      <tr class="table-success">
-      <td><code>500</code></td>
-        <td>Internal Server Error</td>
-      <td>✅ Yes</td>
-      <td>Server error - may be transient</td>
-       </tr>
-   <tr class="table-success">
- <td><code>502</code></td>
-       <td>Bad Gateway</td>
-       <td>✅ Yes</td>
-              <td>Gateway error - may be transient</td>
-        </tr>
-     <tr class="table-success">
-         <td><code>503</code></td>
-      <td>Service Unavailable</td>
-     <td>✅ Yes</td>
-              <td>Temporary - service may recover</td>
-      </tr>
-  <tr class="table-success">
-            <td><code>504</code></td>
-           <td>Gateway Timeout</td>
-  <td>✅ Yes</td>
-       <td>Timeout - may succeed on retry</td>
-     </tr>
-   </tbody>
-            </table>
-     </div>
-      </div>
-        </div>
-    </div>
-</div>
+</section>

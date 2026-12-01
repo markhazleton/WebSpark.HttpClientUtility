@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  console.log('[Site.js] Site JS initialized successfully ✓');
+  console.log('[Site.js] Site JS initialized successfully');
 
   initializeBatchExecutionDemo();
   /* eslint-enable no-console */

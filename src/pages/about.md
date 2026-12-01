@@ -1,23 +1,23 @@
 ---
 layout: layouts/base.njk
 title: About
-description: About WebSpark.HttpClientUtility - purpose, architecture, and contributors.
+description: Why WebSpark.HttpClientUtility exists, how it is built, and how to contribute.
 permalink: /about/
 ---
 
 # About WebSpark.HttpClientUtility
 
-A production-ready NuGet library that eliminates boilerplate HTTP code while providing enterprise-grade features.
+A NuGet library that removes the boilerplate around HttpClient and adds the resilience, caching and telemetry most production code ends up needing.
 
 ## Purpose
 
-WebSpark.HttpClientUtility was created to solve common challenges when working with `HttpClient` in .NET applications:
+We built WebSpark.HttpClientUtility to handle the same `HttpClient` problems that show up in every .NET codebase:
 
-- **Reduce Boilerplate**: Eliminate repetitive HTTP client setup code
-- **Add Resilience**: Built-in retry logic and circuit breakers
-- **Enable Caching**: Automatic response caching with minimal configuration
-- **Improve Observability**: Comprehensive telemetry and distributed tracing
-- **Simplify Testing**: Mock service for easy unit testing
+- **Less boilerplate:** no repeated client setup code
+- **Resilience:** retries and circuit breakers built in
+- **Caching:** response caching with minimal configuration
+- **Observability:** telemetry and distributed tracing
+- **Testing:** a mock service for unit tests
 
 ## Architecture
 
@@ -28,7 +28,7 @@ The library uses a **decorator pattern** to compose features. This design allows
 - Extend with custom decorators
 - Test each layer independently
 
-### Decorator Chain
+### Decorator chain
 
 ```
 User Code
@@ -46,17 +46,17 @@ HttpRequestResultService (Base - Core HTTP)
 
 Each decorator wraps the layer below it, adding functionality while maintaining the same interface.
 
-## Technology Stack
+## Technology stack
 
-- **Frameworks**: .NET 8.0 (LTS), .NET 9.0, .NET 10.0
+- **Frameworks**: .NET 8, .NET 9, .NET 10
 - **Resilience**: Polly for retry and circuit breaker patterns
 - **Caching**: Microsoft.Extensions.Caching.Memory
 - **Telemetry**: OpenTelemetry with OTLP support
 - **Testing**: MSTest with Moq for mocking
 
-## Version History
+## Version history
 
-### v2.5.1 (Current)
+### v2.5.1
 
 - Dependency maintenance: bumped Microsoft.Extensions.* and ILLink.Tasks to 10.0.8, SourceLink to 10.0.300
 - Removed unused CsvHelper and Markdig from Crawler package; removed unused xunit.abstractions from Testing package
@@ -89,29 +89,29 @@ Each decorator wraps the layer below it, adding functionality while maintaining 
 - All tests passing on .NET 8, 9, and 10
 
 ### v2.0.0
-- Major: Package split into base + crawler packages
+- Major: package split into base and crawler packages
 - Base package reduced to 163 KB with 10 dependencies
-- Zero breaking changes for core HTTP users
+- No breaking changes for core HTTP users
 
-## Quality Assurance
+## Quality assurance
 
-- **Comprehensive automated test coverage**: Validated across .NET 8, 9, and 10 with MSTest
-- **Strong Naming**: Assembly signed for enterprise scenarios
-- **Nullable Reference Types**: Full nullability annotations
-- **Code Analysis**: Warning level 5 with .NET analyzers enabled
-- **Multi-Targeting**: .NET 8 LTS, .NET 9, and .NET 10 supported
-- **Source Link**: Step-through debugging with symbol packages
-- **Zero-Warning Builds**: Strict code quality enforcement
+- **Automated tests**: the full MSTest suite runs on .NET 8, 9 and 10
+- **Strong naming**: the assembly is signed
+- **Nullable reference types**: full nullability annotations
+- **Code analysis**: warning level 5 with .NET analyzers enabled
+- **Multi-targeting**: .NET 8, .NET 9 and .NET 10
+- **Source Link**: step-through debugging with symbol packages
+- **Zero-warning builds**: any warning fails the build
 
 ## Contributing
 
-We welcome contributions! Here's how you can help:
+Contributions are welcome. Here is how to help:
 
-1. **Report Issues**: Found a bug? [Open an issue](https://github.com/markhazleton/WebSpark.HttpClientUtility/issues)
-2. **Suggest Features**: Have an idea? [Start a discussion](https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions)
-3. **Submit PRs**: Want to contribute code? [Read the contributing guide](https://github.com/markhazleton/WebSpark.HttpClientUtility/blob/main/.github/CONTRIBUTING.md)
+1. **Report issues**: found a bug? [Open an issue](https://github.com/markhazleton/WebSpark.HttpClientUtility/issues)
+2. **Suggest features**: have an idea? [Start a discussion](https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions)
+3. **Submit pull requests**: [read the contributing guide](https://github.com/markhazleton/WebSpark.HttpClientUtility/blob/main/.github/CONTRIBUTING.md)
 
-### Development Setup
+### Development setup
 
 ```bash
 # Clone the repository
@@ -127,13 +127,13 @@ dotnet build --configuration Release
 dotnet test --configuration Release
 ```
 
-## Code of Conduct
+## Code of conduct
 
 This project follows the [Contributor Covenant Code of Conduct](https://github.com/markhazleton/WebSpark.HttpClientUtility/blob/main/CODE_OF_CONDUCT.md).
 
 ## License
 
-MIT License - free for commercial and open-source use.
+MIT license. Free for commercial and open source use.
 
 ```
 Copyright (c) 2024 Mark Hazleton
@@ -157,7 +157,7 @@ copies or substantial portions of the Software.
 - GitHub: [@markhazleton](https://github.com/markhazleton)
 - Website: [markhazleton.com](https://markhazleton.com)
 
-### Built With
+### Built with
 
 - [Polly](https://github.com/App-vNext/Polly) - Resilience and transient-fault-handling library
 - [OpenTelemetry](https://opentelemetry.io/) - Observability framework
@@ -166,36 +166,36 @@ copies or substantial portions of the Software.
 
 ## Acknowledgments
 
-Thank you to all contributors and users who have helped make this library better through feedback, bug reports, and pull requests.
+Thank you to everyone who has improved this library through feedback, bug reports and pull requests.
 
-## Project Status
+## Project status
 
-**Active**: This project is actively maintained and accepting contributions.
+**Active.** We maintain this project and accept contributions.
 
-- ✅ Regular updates and bug fixes
-- ✅ Support for latest .NET versions
-- ✅ Responsive to issues and questions
-- ✅ Open to feature requests
+- Regular updates and bug fixes
+- Support for new .NET releases
+- Issues and questions get answers
+- Feature requests are welcome
 
 ## Community
 
-- 📦 [NuGet Package](https://www.nuget.org/packages/WebSpark.HttpClientUtility)
-- 💻 [GitHub Repository](https://github.com/markhazleton/WebSpark.HttpClientUtility)
-- 📖 [Documentation](https://httpclientutility.makeboldspark.com/)
-- 🐛 [Issue Tracker](https://github.com/markhazleton/WebSpark.HttpClientUtility/issues)
-- 💬 [Discussions](https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions)
+- [NuGet Package](https://www.nuget.org/packages/WebSpark.HttpClientUtility)
+- [GitHub Repository](https://github.com/markhazleton/WebSpark.HttpClientUtility)
+- [Documentation](https://httpclientutility.makeboldspark.com/)
+- [Issue Tracker](https://github.com/markhazleton/WebSpark.HttpClientUtility/issues)
+- [Discussions](https://github.com/markhazleton/WebSpark.HttpClientUtility/discussions)
 
 ## Statistics
 
 - **Version**: {{ nuget.version }}
-- **Total Downloads**: {{ nuget.displayDownloads }}
-- **Target Frameworks**: .NET 8.0, .NET 9.0, .NET 10.0
-- **Test Coverage**: Comprehensive automated coverage across .NET 8, .NET 9, and .NET 10
+- **Total downloads**: {{ nuget.displayDownloads }}
+- **Target frameworks**: .NET 8, .NET 9, .NET 10
+- **Tests**: automated suite on .NET 8, .NET 9 and .NET 10
 - **License**: MIT
 
-## Next Steps
+## Next steps
 
 <div class="cta-buttons">
-  <a href="{{ '/getting-started/' | url }}" class="button primary">Get Started</a>
+  <a href="{{ '/getting-started/' | url }}" class="button primary">Get started</a>
   <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" class="button secondary">View on GitHub</a>
 </div>

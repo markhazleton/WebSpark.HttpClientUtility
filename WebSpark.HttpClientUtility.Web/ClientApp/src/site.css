@@ -1,17 +1,22 @@
 /**
- * Site-specific styles for WebSpark.HttpClientUtility.Web
- * Importing Bootstrap and custom styles
+ * Site styles for the HttpClientDecorator demo (Make Bold Spark).
+ * Bootstrap supplies the components; the brand layers map them onto the
+ * Make Bold design tokens.
  */
 
-/* Import Bootstrap CSS (pre-compiled) instead of SCSS for simplicity */
+/* Bootstrap and Bootstrap Icons (pre-compiled) */
 @import 'bootstrap/dist/css/bootstrap.min.css';
-
-/* Import Bootstrap Icons */
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 
-/* Custom site styles */
+/* Make Bold brand layers */
+@import './brand/fonts.css';
+@import './brand/tokens.css';
+@import './brand/bootstrap-theme.css';
+@import './brand/site-chrome.css';
+
 html {
-  font-size: 14px;
+  min-height: 100%;
+  font-size: 15px;
 }
 
 @media (min-width: 768px) {
@@ -20,28 +25,10 @@ html {
   }
 }
 
-.btn:focus,
-.btn:active:focus,
-.btn-link.nav-link:focus,
-.form-control:focus,
-.form-check-input:focus {
-  box-shadow:
-    0 0 0 0.1rem white,
-    0 0 0 0.25rem #258cfb;
-}
-
-html {
-  min-height: 100%;
-}
-
 body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-}
-
-.container {
-  flex: 1;
 }
 
 .form-floating > .form-control-plaintext::placeholder,
@@ -54,5 +41,3 @@ body {
 .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
-
-/* Additional custom styles can go below this line */
