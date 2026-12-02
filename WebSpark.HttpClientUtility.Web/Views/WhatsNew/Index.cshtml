@@ -117,7 +117,7 @@ client =&gt; client.AddHttpMessageHandler&lt;MyHeaderHandler&gt;()); // your han
                 </tr>
                 <tr>
                     <th scope="row">Cache with <code>HybridCache</code></th>
-                    <td>Only 2xx results are cached, each caller gets a copy, concurrent misses share one call, and an <code>IDistributedCache</code> becomes a second tier.</td>
+                    <td>Only 2xx responses to GET and HEAD are cached, each caller gets a copy, concurrent misses share one call, and an <code>IDistributedCache</code> becomes a second tier.</td>
                     <td>Stampede protection and a distributed tier without custom code. (<a href="https://learn.microsoft.com/aspnet/core/performance/caching/hybrid" target="_blank" rel="noopener">HybridCache</a>)</td>
                 </tr>
                 <tr>
@@ -178,7 +178,8 @@ var result = await service.HttpSendRequestResultAsync(
             <tbody>
                 <tr><td><code>HttpRequestResultServicePolly</code> and the Polly dependency are removed.</td><td>Use <code>options.EnableResilience = true</code>. If you composed decorators by hand, call <code>AddHttpClientUtility</code> instead.</td></tr>
                 <tr><td><code>HttpRequestResultServiceCache</code> takes <code>HybridCache</code> instead of <code>IMemoryCache</code>.</td><td>Use <code>options.EnableCaching = true</code>, or register <code>services.AddHybridCache()</code>.</td></tr>
-                <tr><td>Only successful responses are cached; the key includes the response type.</td><td>Nothing, unless you relied on cached failures.</td></tr>
+                <tr><td>Only successful responses to GET and HEAD are cached; the key includes the response type.</td><td>Nothing, unless you relied on cached failures or cached POST responses.</td></tr>
+                <tr><td><code>CacheDurationMinutes</code> defaults to <code>0</code> (was <code>1</code>).</td><td>Set <code>CacheDurationMinutes</code> on each request you want cached.</td></tr>
                 <tr><td><code>RequestContext</code> no longer has <code>MaxRetries</code>, <code>CircuitState</code>, <code>FinalCircuitState</code>.</td><td><code>RetryCount</code> remains; read circuit state from resilience telemetry.</td></tr>
                 <tr><td><code>CircuitBreakerThreshold</code> is failures in a 30-second window (minimum 2); <code>CircuitBreakerDuration</code> minimum is 500 ms.</td><td>Check very low thresholds or durations.</td></tr>
                 <tr><td>New default User-Agent; no <code>Accept-Language</code>.</td><td>Set them in <code>RequestHeaders</code> if an API needs them.</td></tr>

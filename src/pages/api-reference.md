@@ -66,7 +66,7 @@ Represents an HTTP request and, after it is sent, its outcome. Failures come bac
 | `RequestBody` | `StringContent?` | Request body |
 | `RequestHeaders` | `Dictionary<string, string>?` | Extra headers |
 | `CorrelationId` | `string` | Sent as `X-Correlation-ID`; generated if not set |
-| `CacheDurationMinutes` | `int` | Cache duration when caching is enabled (default 1; 0 or less = not cached) |
+| `CacheDurationMinutes` | `int` | Cache duration for GET and HEAD when caching is enabled (default 0 = not cached; each request opts in) |
 | `AuthenticationProvider` | `IAuthenticationProvider?` | Applied on the wire, on every attempt |
 | `IsDebugEnabled` | `bool` | Logs the request body at Debug level |
 | `ResponseResults` | `T?` | Deserialized response |

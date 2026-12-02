@@ -377,7 +377,7 @@ var request = new HttpRequestResult<Product>
 };
 ```
 
-Only successful (2xx) responses are cached. Each caller gets its own copy of the result, and concurrent requests for the same key share one call to the API. Register an `IDistributedCache` (for example Redis) and `HybridCache` uses it as a second tier automatically. `result.RequestContext["CacheHit"]` tells you where a response came from.
+Only successful (2xx) responses to GET and HEAD requests are cached; POST, PUT, PATCH and DELETE always reach the API. Each caller gets its own copy of the result, and concurrent requests for the same key share one call to the API. Register an `IDistributedCache` (for example Redis) and `HybridCache` uses it as a second tier automatically. `result.RequestContext["CacheHit"]` tells you where a response came from.
 
 ### Add Resilience (Retry + Circuit Breaker)
 
@@ -507,7 +507,8 @@ Most code compiles unchanged: `HttpRequestResult<T>`, `IHttpRequestResultService
 |---|---|
 | `HttpRequestResultServicePolly` and the direct Polly dependency are removed. Resilience now runs inside `HttpClient`, where it sees real failures (the old decorator sat outside a layer that turns failures into values, so it never retried). | Use `EnableResilience = true`. If you composed decorators by hand, call `AddHttpClientUtility` instead. |
 | `HttpRequestResultServiceCache` takes `HybridCache` instead of `IMemoryCache`. | Use `EnableCaching = true`, or pass `HybridCache` (`services.AddHybridCache()`). |
-| Only successful (2xx) responses are cached; the cache key includes the response type. | Nothing, unless you relied on cached failures. |
+| Only successful (2xx) responses to GET and HEAD are cached; the cache key includes the response type. | Nothing, unless you relied on cached failures or cached POST responses. |
+| `CacheDurationMinutes` defaults to `0` (was `1`). | Set `CacheDurationMinutes` on each request you want cached. |
 | `RequestContext` keys `MaxRetries`, `CircuitState` and `FinalCircuitState` are gone. `RetryCount` remains (present only when a retry happened). | Read circuit state from resilience telemetry instead. |
 | The circuit breaker is ratio-based: `CircuitBreakerThreshold` is the number of failures in a 30-second window (minimum 2); `CircuitBreakerDuration` minimum is 500 ms. | Check thresholds of 1 or very short durations. |
 | The default `User-Agent` is `WebSpark.HttpClientUtility/{version}` (was a 2017 Chrome string); `Accept-Language: en-US` is no longer sent. | Set either header in `RequestHeaders` if an API needs it. |

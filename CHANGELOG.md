@@ -25,6 +25,13 @@ Behavior changes:
 
 - Only successful (2xx) responses with a body are cached. The cache key now includes the response
   type, so one URL read as two types no longer shares an entry.
+- Only GET and HEAD requests are cached. POST, PUT, PATCH and DELETE always reach the server.
+  Previously they were cached with only a logged warning, and because the key does not include the
+  request body, a second POST to the same URL within the cache duration (1 minute by default)
+  returned the first POST's response and was never sent.
+- `CacheDurationMinutes` defaults to `0` (was `1`), so `EnableCaching = true` caches only the
+  requests that set a duration. Previously every GET was cached for a minute as soon as caching was
+  enabled.
 - Cache hits return a separate result object per caller, with the caller's own correlation ID and
   `RequestContext`, and a copy of the payload. Previously every caller shared one mutable object.
 - `RequestContext` keys `MaxRetries`, `CircuitState` and `FinalCircuitState` are no longer set.

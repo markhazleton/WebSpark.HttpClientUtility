@@ -187,7 +187,7 @@ var result = await http.HttpSendRequestResultAsync(request, AppJsonContext.Defau
 <tr>
 <td><code>CacheDurationMinutes</code></td>
 <td><code>int</code></td>
-<td>Cache duration when caching is enabled (default 1; 0 or less = not cached)</td>
+<td>Cache duration for GET and HEAD when caching is enabled (default 0 = not cached; each request opts in)</td>
 </tr>
 <tr>
 <td><code>AuthenticationProvider</code></td>

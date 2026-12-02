@@ -135,13 +135,13 @@ public class HttpResponseContentTests
     }
 
     [TestMethod]
-    public void CacheDurationMinutes_DefaultsToOne()
+    public void CacheDurationMinutes_DefaultsToZero_NotCached()
     {
         // Arrange & Act
         var response = HttpResponseContent<string>.Success("test", HttpStatusCode.OK);
 
         // Assert
-        Assert.AreEqual(1, response.CacheDurationMinutes);
+        Assert.AreEqual(0, response.CacheDurationMinutes);
     }
 
     [TestMethod]

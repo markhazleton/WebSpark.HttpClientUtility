@@ -73,7 +73,7 @@ public class HttpRequestResultServiceCacheTests
     }
 
     [TestMethod]
-    public async Task HttpSendRequestResultAsync_DifferentRequestMethod_UsesDifferentCacheEntries()
+    public async Task HttpSendRequestResultAsync_GetAndPostToSameUrl_PostIsNotServedFromTheGetEntry()
     {
         // Arrange
         var getRequest = NewRequest("https://example.test/same", cacheMinutes: 5);
@@ -98,6 +98,25 @@ public class HttpRequestResultServiceCacheTests
         Assert.AreEqual("get", getResult.ResponseResults);
         Assert.AreEqual("post", postResult.ResponseResults);
         _inner.VerifyAll();
+    }
+
+    [TestMethod]
+    public async Task HttpSendRequestResultAsync_Post_IsPassedThroughEveryTime()
+    {
+        // Arrange
+        var postRequest = NewRequest("https://example.test/orders", cacheMinutes: 5);
+        postRequest.RequestMethod = HttpMethod.Post;
+        _inner!
+            .Setup(s => s.HttpSendRequestResultAsync(postRequest, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(NewResponseFrom(postRequest, "created"));
+        var sut = new HttpRequestResultServiceCache(_inner.Object, _logger!.Object, _cache!);
+
+        // Act
+        await sut.HttpSendRequestResultAsync(postRequest);
+        await sut.HttpSendRequestResultAsync(postRequest);
+
+        // Assert
+        _inner.Verify(s => s.HttpSendRequestResultAsync(postRequest, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [TestMethod]
