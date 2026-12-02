@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Planned as **3.0.0**: the HTTP pipeline is rebuilt on `IHttpClientFactory` handlers,
+## [3.0.0] - 2026-12-02
+
+The HTTP pipeline is rebuilt on `IHttpClientFactory` handlers,
 `Microsoft.Extensions.Http.Resilience` and `HybridCache`. Most code compiles unchanged; see
 "Upgrading from v2.x to v3.0" in the README.
 

@@ -20,14 +20,17 @@
 			sitemap generation, HTML parsing, and SignalR progress updates for .NET 8-10 LTS.</Summary>
 		<Description>Web crawling extension for WebSpark.HttpClientUtility. Includes SiteCrawler and
 			SimpleSiteCrawler with robots.txt compliance, HTML link extraction (HtmlAgilityPack),
-			sitemap generation (Markdig), CSV export (CsvHelper), and real-time SignalR progress
-			updates. Perfect for web scraping, SEO audits, and site analysis. Supports .NET 8 LTS
-			(until Nov 2026), .NET 9, and .NET 10. Requires WebSpark.HttpClientUtility
-			base package [2.5.0]. Install both packages and call AddHttpClientUtility() +
+			sitemap generation, CSV export, and real-time SignalR progress updates. Perfect for web
+			scraping, SEO audits, and site analysis. Supports .NET 8, .NET 9, and .NET 10. Requires
+			WebSpark.HttpClientUtility base package [3.0.0]. Install both packages and call AddHttpClientUtility() +
 			AddHttpClientCrawler() in your DI registration.</Description>
 		<PackageTags>
 			web-crawler;crawler;web-scraping;site-crawler;sitemap;sitemap-generator;robots-txt;html-parser;htmlagilitypack;signalr;csv-export;link-extraction;seo;seo-audit;content-migration;dotnet;aspnetcore;net8;net9;net10</PackageTags>
 		<PackageReleaseNotes>
+			3.0.0 - The crawler registers its own named client (redirects, cookies, authentication
+			handler) and a keyed IHttpRequestResultService, and no longer replaces the application's
+			IHttpRequestResultService registration. Authentication providers are now applied to crawl
+			requests. Requires base package [3.0.0].
 			2.5.1 - Removed unused CsvHelper and Markdig package dependencies. Dependency maintenance
 			aligned with base package 2.5.1. Requires base package [2.5.1]. No API changes.
 			2.5.0 - Lockstep version bump for stability/maintenance base-package improvements.

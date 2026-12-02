@@ -129,7 +129,7 @@ For complete documentation, visit: [https://markhazleton.github.io/WebSpark.Http
 
 - .NET 8, .NET 9, or .NET 10
 - Any test framework (MSTest, xUnit, NUnit)
-- WebSpark.HttpClientUtility 2.5.0 or higher
+- WebSpark.HttpClientUtility 3.0.0 or higher
 
 ## License
 

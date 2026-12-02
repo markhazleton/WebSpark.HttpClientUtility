@@ -64,6 +64,13 @@ Why is resilience a handler and not a decorator? The base service returns failur
 
 ## Version history
 
+### v3.0.0
+
+- The HTTP pipeline is rebuilt on `IHttpClientFactory` handlers: retries and the circuit breaker run inside `HttpClient`, and authentication providers apply on every attempt
+- Caching uses `HybridCache`: only successful GET and HEAD responses, a copy per caller, and caching is opt-in per request
+- Responses stream above the configured threshold; source-generated JSON support for trimmed and Native AOT apps
+- Breaking changes: see [What's new in v3]({{ '/whats-new/' | url }})
+
 ### v2.5.1
 
 - Dependency maintenance: bumped Microsoft.Extensions.* and ILLink.Tasks to 10.0.8, SourceLink to 10.0.300

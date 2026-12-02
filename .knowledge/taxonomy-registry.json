@@ -1,0 +1,12 @@
+{
+  "$schema": "../.devspark/templates/schemas/taxonomy-registry.schema.json",
+  "mappings": [
+    { "pathPattern": ".knowledge/architecture/**", "nodeType": "architecture" },
+    { "pathPattern": ".knowledge/governance/**", "nodeType": "governance" },
+    { "pathPattern": ".devspark.work/audit/**", "workProductType": "audit-report", "lifecycle": "archive-on-release" },
+    { "pathPattern": ".devspark.work/pr-review/**", "workProductType": "pr-review", "lifecycle": "archive-on-release" },
+    { "pathPattern": ".devspark.work/metrics/**", "workProductType": "metrics", "lifecycle": "archive-on-release" },
+    { "pathPattern": ".devspark.work/telemetry/**", "workProductType": "telemetry", "lifecycle": "archive-on-release" },
+    { "pathPattern": ".devspark.work/copilot/**", "workProductType": "ai-session-notes", "lifecycle": "archive-on-release" }
+  ]
+}
