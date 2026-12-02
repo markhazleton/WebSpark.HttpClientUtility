@@ -269,6 +269,77 @@ public class HttpPipelineBehaviorTests
     }
 
     [TestMethod]
+    public async Task Caching_RequestWithoutCacheDuration_IsNotCached()
+    {
+        // Arrange: caching is enabled for the app, but the request does not opt in.
+        var stub = new StubPrimaryHandler()
+            .ThenJson("""{"value":1}""")
+            .ThenJson("""{"value":2}""");
+        await using var provider = BuildProvider(stub, options => options.EnableCaching = true);
+
+        // Act
+        await SendInNewScopeAsync(provider, new HttpRequestResult<Item> { RequestPath = Url });
+        var second = await SendInNewScopeAsync(provider, new HttpRequestResult<Item> { RequestPath = Url });
+
+        // Assert
+        Assert.AreEqual(2, stub.CallCount, "Enabling caching must not cache requests that did not set CacheDurationMinutes.");
+        Assert.AreEqual(2, second.ResponseResults?.Value);
+    }
+
+    [TestMethod]
+    public async Task Caching_PostsWithDifferentBodies_BothReachTheBackend()
+    {
+        // Arrange: caching is on and both requests ask for it, as they would with the default duration.
+        var stub = new StubPrimaryHandler()
+            .ThenJson("""{"value":1}""")
+            .ThenJson("""{"value":2}""");
+        await using var provider = BuildProvider(stub, options => options.EnableCaching = true);
+        HttpRequestResult<Item> NewPost(int value) => new()
+        {
+            RequestPath = Url,
+            RequestMethod = HttpMethod.Post,
+            RequestBody = new StringContent($$"""{"value":{{value}}}""", System.Text.Encoding.UTF8, "application/json"),
+            CacheDurationMinutes = 5,
+        };
+
+        // Act
+        var first = await SendInNewScopeAsync(provider, NewPost(1));
+        var second = await SendInNewScopeAsync(provider, NewPost(2));
+
+        // Assert
+        Assert.AreEqual(2, stub.CallCount, "A POST has side effects and must never be answered from the cache.");
+        Assert.AreEqual(1, first.ResponseResults?.Value);
+        Assert.AreEqual(2, second.ResponseResults?.Value, "The second POST must get its own response, not the first one's.");
+    }
+
+    [TestMethod]
+    [DataRow("PUT")]
+    [DataRow("PATCH")]
+    [DataRow("DELETE")]
+    public async Task Caching_UnsafeMethod_IsNeverCached(string method)
+    {
+        // Arrange
+        var stub = new StubPrimaryHandler()
+            .ThenJson("""{"value":1}""")
+            .ThenJson("""{"value":2}""");
+        await using var provider = BuildProvider(stub, options => options.EnableCaching = true);
+        HttpRequestResult<Item> NewRequestFor() => new()
+        {
+            RequestPath = Url,
+            RequestMethod = new HttpMethod(method),
+            CacheDurationMinutes = 5,
+        };
+
+        // Act
+        await SendInNewScopeAsync(provider, NewRequestFor());
+        var second = await SendInNewScopeAsync(provider, NewRequestFor());
+
+        // Assert
+        Assert.AreEqual(2, stub.CallCount, $"{method} must reach the backend every time.");
+        Assert.AreEqual(2, second.ResponseResults?.Value);
+    }
+
+    [TestMethod]
     public async Task Caching_ConcurrentMisses_MakeOneBackendCall()
     {
         // Arrange

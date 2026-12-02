@@ -212,7 +212,7 @@ services.AddWebSparkOpenTelemetry(tracerBuilder => {
 
 ### Caching
 
-`HttpRequestResultServiceCache` uses `HybridCache` (`Microsoft.Extensions.Caching.Hybrid`). Only 2xx results are cached; each caller gets its own result and payload copy; concurrent misses share one backend call. Keys include method, URL, auth provider name, headers (not `Authorization`) and the response type. Duration comes from `CacheDurationMinutes` on the request.
+`HttpRequestResultServiceCache` uses `HybridCache` (`Microsoft.Extensions.Caching.Hybrid`). Only GET and HEAD requests are cached (other methods always pass through), and only 2xx results; each caller gets its own result and payload copy; concurrent misses share one backend call. Keys include method, URL, auth provider name, headers (not `Authorization`) and the response type. Duration comes from `CacheDurationMinutes` on the request.
 
 ### Trimming
 

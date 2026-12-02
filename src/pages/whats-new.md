@@ -43,7 +43,7 @@ The rule behind it: **result-level concerns wrap the service; transport concerns
 |---|---|---|
 | Compose with `IHttpClientFactory` handlers | One named client with `DelegatingHandler`s; registration is additive and idempotent, and `AddHttpClientUtility(options, configureClient)` exposes the `IHttpClientBuilder`. | Handlers see every attempt and compose with yours. Replacing a registration silently drops someone else's features. ([IHttpClientFactory](https://learn.microsoft.com/dotnet/core/extensions/httpclient-factory)) |
 | Use `Microsoft.Extensions.Http.Resilience` | Retry (exponential backoff with jitter; 5xx, 408, 429 and network errors) and a ratio-based circuit breaker. `RequestContext["RetryCount"]` reports retries. | The supported way to add Polly v8 strategies to `HttpClient`; pipelines are shared per client. ([HTTP resilience](https://learn.microsoft.com/dotnet/core/resilience/http-resilience)) |
-| Cache with `HybridCache` | Only 2xx results are cached, each caller gets a copy, concurrent misses share one call, and an `IDistributedCache` becomes a second tier. | Stampede protection and a distributed tier without custom code. ([HybridCache](https://learn.microsoft.com/aspnet/core/performance/caching/hybrid)) |
+| Cache with `HybridCache` | Only 2xx responses to GET and HEAD are cached, each caller gets a copy, concurrent misses share one call, and an `IDistributedCache` becomes a second tier. | Stampede protection and a distributed tier without custom code. ([HybridCache](https://learn.microsoft.com/aspnet/core/performance/caching/hybrid)) |
 | Read responses as streams | `ResponseHeadersRead`, deserialize from the stream above `HttpClient:StreamingThreshold` (default 10 MB, now actually applied), dispose every response. | Large bodies are not held in memory; connections return to the pool. |
 | Reuse `JsonSerializerOptions` | One static options instance for responses. | System.Text.Json caches metadata per options instance (analyzer CA1869). |
 | Source-generated JSON for trimming and AOT | `HttpSendRequestResultAsync(request, AppJsonContext.Default.MyType)` reads *and caches* without reflection; curl capture uses a source-generated context. | Reflection-based serialization fails in trimmed apps. We removed a suppression that claimed otherwise. |
@@ -58,7 +58,8 @@ The rule behind it: **result-level concerns wrap the service; transport concerns
 |---|---|
 | `HttpRequestResultServicePolly` and the Polly dependency are removed. | Use `options.EnableResilience = true`. If you composed decorators by hand, call `AddHttpClientUtility` instead. |
 | `HttpRequestResultServiceCache` takes `HybridCache` instead of `IMemoryCache`. | Use `options.EnableCaching = true`, or register `services.AddHybridCache()`. |
-| Only successful responses are cached; the key includes the response type. | Nothing, unless you relied on cached failures. |
+| Only successful responses to GET and HEAD are cached; the key includes the response type. | Nothing, unless you relied on cached failures or cached POST responses. |
+| `CacheDurationMinutes` defaults to `0` (was `1`). | Set `CacheDurationMinutes` on each request you want cached. |
 | `RequestContext` no longer has `MaxRetries`, `CircuitState`, `FinalCircuitState`. | `RetryCount` remains; read circuit state from resilience telemetry. |
 | `CircuitBreakerThreshold` is failures in a 30-second window (minimum 2); `CircuitBreakerDuration` minimum is 500 ms. | Check very low thresholds or durations. |
 | New default User-Agent; no `Accept-Language`. | Set them in `RequestHeaders` if an API needs them. |

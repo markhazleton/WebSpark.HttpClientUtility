@@ -48,9 +48,9 @@ public class HttpResponseContent<T>
         new(content, null, statusCode, true);
 
     /// <summary>
-    /// Duration in minutes to cache the response.
+    /// Duration in minutes to cache the response. The default, 0, means the response is not cached.
     /// </summary>
-    public int CacheDurationMinutes { get; set; } = 1;
+    public int CacheDurationMinutes { get; set; }
 
     /// <summary>
     /// Property to store the completion date and time of the HTTP GET call.

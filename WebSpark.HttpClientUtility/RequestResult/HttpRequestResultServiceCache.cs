@@ -22,6 +22,8 @@ namespace WebSpark.HttpClientUtility.RequestResult;
 /// the payload, so one caller's changes never reach another. Concurrent requests for the same key
 /// share a single backend call. When an <c>IDistributedCache</c> is registered, HybridCache also
 /// uses it as a second tier.
+/// Only GET and HEAD requests are cached; other methods always reach the backend, because the cache
+/// key does not include the request body and those methods can have side effects.
 /// Cache keys are generated from HTTP method, URL, and relevant headers to prevent data leakage.
 /// </remarks>
 public sealed class HttpRequestResultServiceCache(
@@ -50,6 +52,14 @@ public sealed class HttpRequestResultServiceCache(
     {
         public HttpRequestResult<T> Result { get; } = result;
     }
+
+    /// <summary>
+    /// Returns whether responses to <paramref name="method"/> may be cached: only GET and HEAD.
+    /// </summary>
+    /// <param name="method">The request method.</param>
+    /// <returns><see langword="true"/> for GET and HEAD; otherwise <see langword="false"/>.</returns>
+    private static bool IsCacheableMethod(HttpMethod method) =>
+        method == HttpMethod.Get || method == HttpMethod.Head;
 
     /// <summary>
     /// Generates a unique cache key for a request based on method, URL, and relevant headers.
@@ -139,7 +149,9 @@ public sealed class HttpRequestResultServiceCache(
     {
         ArgumentNullException.ThrowIfNull(statusCall);
 
-        if (statusCall.CacheDurationMinutes <= 0)
+        // Only safe methods are cached. The key does not include the request body, and a POST, PUT,
+        // PATCH or DELETE has side effects the server must see every time, so those always go through.
+        if (statusCall.CacheDurationMinutes <= 0 || !IsCacheableMethod(statusCall.RequestMethod))
         {
             return await _service.HttpSendRequestResultAsync(statusCall, memberName, filePath, lineNumber, ct).ConfigureAwait(false);
         }
@@ -148,17 +160,6 @@ public sealed class HttpRequestResultServiceCache(
         var cacheKey = GenerateCacheKey(statusCall);
         var correlationId = statusCall.CorrelationId;
         var cacheDuration = TimeSpan.FromMinutes(statusCall.CacheDurationMinutes);
-
-        // Warn about caching POST/PUT/PATCH requests - generally not recommended
-        if (statusCall.RequestMethod == HttpMethod.Post ||
-            statusCall.RequestMethod == HttpMethod.Put ||
-            statusCall.RequestMethod == HttpMethod.Patch)
-        {
-            _logger.LogWarning(
-                "Caching {Method} requests is generally not recommended as they may have side effects [CorrelationId: {CorrelationId}]",
-                statusCall.RequestMethod.Method,
-                correlationId);
-        }
 
         // Set only when this caller's request is the one that reaches the backend.
         var fetchedByThisCaller = false;

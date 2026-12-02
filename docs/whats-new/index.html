@@ -186,7 +186,7 @@
 </tr>
 <tr>
 <td>Cache with <code>HybridCache</code></td>
-<td>Only 2xx results are cached, each caller gets a copy, concurrent misses share one call, and an <code>IDistributedCache</code> becomes a second tier.</td>
+<td>Only 2xx responses to GET and HEAD are cached, each caller gets a copy, concurrent misses share one call, and an <code>IDistributedCache</code> becomes a second tier.</td>
 <td>Stampede protection and a distributed tier without custom code. (<a href="https://learn.microsoft.com/aspnet/core/performance/caching/hybrid">HybridCache</a>)</td>
 </tr>
 <tr>
@@ -244,8 +244,12 @@
 <td>Use <code>options.EnableCaching = true</code>, or register <code>services.AddHybridCache()</code>.</td>
 </tr>
 <tr>
-<td>Only successful responses are cached; the key includes the response type.</td>
-<td>Nothing, unless you relied on cached failures.</td>
+<td>Only successful responses to GET and HEAD are cached; the key includes the response type.</td>
+<td>Nothing, unless you relied on cached failures or cached POST responses.</td>
+</tr>
+<tr>
+<td><code>CacheDurationMinutes</code> defaults to <code>0</code> (was <code>1</code>).</td>
+<td>Set <code>CacheDurationMinutes</code> on each request you want cached.</td>
 </tr>
 <tr>
 <td><code>RequestContext</code> no longer has <code>MaxRetries</code>, <code>CircuitState</code>, <code>FinalCircuitState</code>.</td>

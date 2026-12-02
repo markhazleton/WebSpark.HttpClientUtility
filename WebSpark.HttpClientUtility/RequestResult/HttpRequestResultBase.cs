@@ -23,9 +23,10 @@ public abstract class HttpRequestResultBase : IRequestInfo, IResultInfo, IErrorI
     }
 
     /// <summary>
-    /// Gets or sets the cache duration in minutes.
+    /// Gets or sets how long, in minutes, a successful GET or HEAD response is cached when caching is
+    /// enabled. The default, 0, means the request is not cached; each request opts in.
     /// </summary>
-    public int CacheDurationMinutes { get; set; } = 1;
+    public int CacheDurationMinutes { get; set; }
 
     /// <summary>
     /// Gets or sets the completion date of the request.
