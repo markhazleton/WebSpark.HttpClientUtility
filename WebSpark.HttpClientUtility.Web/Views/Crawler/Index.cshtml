@@ -222,24 +222,24 @@ services.AddHttpClientCrawler();</code></pre>
 <script>
 console.log('[Crawler Page] Script loading...');
 
-// Simple click handler - no DOMContentLoaded, no complexity
-document.getElementById('crawlBtn').addEventListener('click', function() {
+// Shared by the "Start crawl" and "Crawl again" handlers.
+var crawlBtn       = document.getElementById('crawlBtn');
+var crawlingState  = document.getElementById('crawlingState');
+var crawlingMsg    = document.getElementById('crawlingMessage');
+var errorState     = document.getElementById('errorState');
+var errorMessage   = document.getElementById('errorMessage');
+var resultsState   = document.getElementById('resultsState');
+var crawlAgainBtn  = document.getElementById('crawlAgainBtn');
+
+function showOnly(el) {
+    [crawlingState, errorState, resultsState].forEach(function (e) {
+        if (e) { e.style.display = 'none'; }
+    });
+    if (el) { el.style.display = ''; }
+}
+
+crawlBtn.addEventListener('click', function() {
     console.log('[Crawler] Button clicked!');
-
-    var crawlBtn       = document.getElementById('crawlBtn');
-    var crawlingState  = document.getElementById('crawlingState');
-    var crawlingMsg    = document.getElementById('crawlingMessage');
-    var errorState     = document.getElementById('errorState');
-    var errorMessage   = document.getElementById('errorMessage');
-    var resultsState   = document.getElementById('resultsState');
-    var crawlAgainBtn  = document.getElementById('crawlAgainBtn');
-
-    function showOnly(el) {
-        [crawlingState, errorState, resultsState].forEach(function (e) {
-            if (e) { e.style.display = 'none'; }
-        });
-        if (el) { el.style.display = ''; }
-    }
 
     function setLoading(url) {
         crawlBtn.disabled = true;
