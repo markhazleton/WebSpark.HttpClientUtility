@@ -5,6 +5,14 @@ All notable changes to the WebSpark.HttpClientUtility project will be documented
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `AddHttpClientCrawler()` no longer replaces the application's `IHttpRequestResultService`. Previously it removed every existing registration, so apps that also called `AddHttpClientUtility()` silently lost caching, resilience and telemetry for all HTTP calls. `SiteCrawler` now uses its own pipeline, registered as a keyed service (`ServiceCollectionExtensions.SiteCrawlerServiceKey`) on the redirect-following `SiteCrawler` client. A default `IHttpRequestResultService` is still added when none is registered.
+- `AddHttpClientCrawler()` no longer writes diagnostic banners to the console on every DI scope.
+- Removed an unused crawler handler factory that disabled HTTPS certificate validation.
+
 ## [2.5.1] - 2026-05-18
 
 ### Changed

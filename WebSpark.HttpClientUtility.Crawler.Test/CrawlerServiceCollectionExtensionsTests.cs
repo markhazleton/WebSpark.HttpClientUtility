@@ -65,7 +65,7 @@ public class CrawlerServiceCollectionExtensionsTests
     }
 
     [TestMethod]
-    public void AddHttpClientCrawler_RemovesExistingIHttpRequestResultServiceRegistration()
+    public void AddHttpClientCrawler_KeepsExistingIHttpRequestResultServiceRegistration()
     {
         // Arrange
         var services = new ServiceCollection();
@@ -75,10 +75,75 @@ public class CrawlerServiceCollectionExtensionsTests
         // Act
         services.AddHttpClientCrawler();
         using var provider = services.BuildServiceProvider();
-        var registered = provider.GetRequiredService<IHttpRequestResultService>();
+        using var scope = provider.CreateScope();
+        var registered = scope.ServiceProvider.GetRequiredService<IHttpRequestResultService>();
 
         // Assert
-        Assert.IsFalse(registered is FakeHttpRequestResultService);
+        Assert.IsInstanceOfType<FakeHttpRequestResultService>(registered);
+    }
+
+    [TestMethod]
+    public void AddHttpClientCrawler_AfterAddHttpClientUtility_KeepsDecoratorChain()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddHttpClientUtility(options =>
+        {
+            options.EnableCaching = true;
+            options.EnableResilience = true;
+            options.EnableTelemetry = true;
+        });
+
+        // Act
+        services.AddHttpClientCrawler();
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var registered = scope.ServiceProvider.GetRequiredService<IHttpRequestResultService>();
+
+        // Assert
+        Assert.IsInstanceOfType<HttpRequestResultServiceTelemetry>(registered);
+    }
+
+    [TestMethod]
+    public void AddHttpClientCrawler_SiteCrawler_UsesCrawlerPipelineNotAppService()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddScoped<IHttpRequestResultService, FakeHttpRequestResultService>();
+
+        // Act
+        services.AddHttpClientCrawler();
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var crawler = (SiteCrawler)scope.ServiceProvider.GetRequiredService<ISiteCrawler>();
+        var crawlerPipeline = scope.ServiceProvider.GetRequiredKeyedService<IHttpRequestResultService>(
+            WebSpark.HttpClientUtility.Crawler.ServiceCollectionExtensions.SiteCrawlerServiceKey);
+
+        // Assert
+        Assert.IsInstanceOfType<HttpRequestResultService>(crawler.Service);
+        Assert.AreSame(crawlerPipeline, crawler.Service);
+    }
+
+    [TestMethod]
+    public void AddHttpClientCrawler_BeforeAddHttpClientUtility_SiteCrawlerStillUsesCrawlerPipeline()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddLogging();
+
+        // Act
+        services.AddHttpClientCrawler();
+        services.AddHttpClientUtility(options => options.EnableTelemetry = true);
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var appService = scope.ServiceProvider.GetRequiredService<IHttpRequestResultService>();
+        var crawler = (SiteCrawler)scope.ServiceProvider.GetRequiredService<ISiteCrawler>();
+
+        // Assert
+        Assert.IsInstanceOfType<HttpRequestResultServiceTelemetry>(appService);
+        Assert.IsInstanceOfType<HttpRequestResultService>(crawler.Service);
     }
 
     private sealed class FakeHttpRequestResultService : IHttpRequestResultService

@@ -53,12 +53,12 @@ None. No existing knowledge is touched: `.knowledge/` contains only the constitu
 
 ## Validation Checklist
 
-- [ ] Change addresses stated problem (decorator chain survives `AddHttpClientCrawler()` in both call orders)
-- [ ] Crawler still uses the redirect/cookie-configured `SiteCrawler` client
-- [ ] App that calls only `AddHttpClientCrawler()` still resolves `IHttpRequestResultService`
-- [ ] No unintended side effects identified (Web demo crawler still works)
-- [ ] Relevant tests updated/added, red against the old code, green on net8.0/net9.0/net10.0
-- [ ] README crawler sections and CHANGELOG `[Unreleased]` updated
+- [x] Change addresses stated problem (decorator chain survives `AddHttpClientCrawler()` in both call orders)
+- [x] Crawler still uses the redirect/cookie-configured `SiteCrawler` client
+- [x] App that calls only `AddHttpClientCrawler()` still resolves `IHttpRequestResultService`
+- [x] No unintended side effects identified (Web demo crawler still works)
+- [x] Relevant tests updated/added, red against the old code, green on net8.0/net9.0/net10.0
+- [x] README crawler sections and CHANGELOG `[Unreleased]` updated
 
 ## Gate Acknowledgements
 
@@ -70,6 +70,39 @@ None. No existing knowledge is touched: `.knowledge/` contains only the constitu
 - Correction to the 2026-12-01 audit: it said no test covered `AddHttpClientCrawler` registration. `CrawlerServiceCollectionExtensionsTests.cs` exists and includes a test that deliberately asserts the override. So the override was intentional (to give the crawler a redirect/cookie client), and the fix keeps that intent while scoping it to the crawler.
 - `SimpleSiteCrawler` uses `IHttpClientFactory` directly and is unaffected. Only `SiteCrawler` consumes `IHttpRequestResultService`.
 - The keyed service is created by the DI container, so the container disposes it at scope end (keeps the `CurlCommandSaver` flush fix from `9bb3de9`).
+
+### 2026-12-02 implementation
+
+**Run on `main`**: no branch name matches the record, because the developer chose to stay on `main`. The quickfix route was run against this record's explicit path.
+
+**Changed paths**
+- Production: `WebSpark.HttpClientUtility.Crawler/ServiceCollectionExtensions.cs`
+  - Removed the loop that deleted every `IHttpRequestResultService` registration.
+  - Added the public `SiteCrawlerServiceKey` constant (`"SiteCrawler"`) and a private `CreateCrawlerRequestService` factory.
+  - Registered the crawler's pipeline with `AddKeyedScoped`, and the shared service with `TryAddScoped`.
+  - `ISiteCrawler` is now registered through a factory that injects the keyed pipeline.
+  - Deleted the unused `CreateConfiguredHandler` lambda (`DangerousAcceptAnyServerCertificateValidator`), all `Console.WriteLine` calls, and the stale "Remove any existing handlers" comment.
+  - XML `<remarks>` now describe the registration behavior.
+- Tests: `WebSpark.HttpClientUtility.Crawler.Test/CrawlerServiceCollectionExtensionsTests.cs`
+  - Inverted `…RemovesExisting…` into `AddHttpClientCrawler_KeepsExistingIHttpRequestResultServiceRegistration`.
+  - Added `AddHttpClientCrawler_AfterAddHttpClientUtility_KeepsDecoratorChain`, `AddHttpClientCrawler_SiteCrawler_UsesCrawlerPipelineNotAppService` and `AddHttpClientCrawler_BeforeAddHttpClientUtility_SiteCrawlerStillUsesCrawlerPipeline`.
+- Docs: `README.md` (note under the crawler "Register Services" section) and `CHANGELOG.md` (new `## [Unreleased]` → `### Fixed`).
+- Knowledge: n/a. `.knowledge/` holds only the constitution, and no constitutional rule changed.
+
+**Verification (actual results)**
+- **Red**: with the key as a string literal, against the old `ServiceCollectionExtensions.cs`, `dotnet test WebSpark.HttpClientUtility.Crawler.Test -f net10.0 --filter CrawlerServiceCollectionExtensionsTests` gave Failed 4, Passed 3. All four new or inverted tests failed.
+- **Green**: `dotnet test` (whole solution) passed with 0 failures and no build warnings (`TreatWarningsAsErrors=true`):
+  - Crawler: 42/42 on each of net8.0, net9.0 and net10.0 (was 39).
+  - Base: 268/268 on net8.0 and net9.0, 273/273 on net10.0 (unchanged).
+- **Smoke**: `dotnet run` of `WebSpark.HttpClientUtility.Web` on port 5199.
+  - `GET /`, `GET /Crawler` and `POST /Crawler` all returned 200; the `CrawlerController` constructor resolves `ISiteCrawler` through the new factory.
+  - No `[SiteCrawler]` console banners in the log.
+- `check-planning-references.sh`: no findings.
+
+**Classified observations (not expanded into this fix)**
+- **Deferred Work**: `SiteCrawler.cs:234` still has `Console.WriteLine($"Error generating sitemap: …")`. It is outside the audited DI registration (OBS1 scope), and `_logger` is available there.
+- **Deferred Work**: the `[Unreleased]` changelog section lists only this fix. The earlier unreleased disposal fixes (`15c4d8f`, `9bb3de9`) still need entries. This is tracked as audit finding REL2.
+- **Learning**: the audit's claim that no test covered this registration was wrong (see the correction above).
 
 ## Completion
 

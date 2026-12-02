@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -14,12 +15,32 @@ namespace WebSpark.HttpClientUtility.Crawler;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
+    /// Name of the crawler's <see cref="HttpClient"/> and the service key of the crawler's own
+    /// <see cref="IHttpRequestResultService"/> pipeline.
+    /// </summary>
+    public const string SiteCrawlerServiceKey = "SiteCrawler";
+
+    private static HttpRequestResultService CreateCrawlerRequestService(IServiceProvider provider) =>
+        new(
+            provider.GetRequiredService<ILogger<HttpRequestResultService>>(),
+            provider.GetRequiredService<IConfiguration>(),
+            provider.GetRequiredService<IHttpClientFactory>().CreateClient(SiteCrawlerServiceKey));
+
+    /// <summary>
     /// Adds HttpClientCrawler services to the specified IServiceCollection
     /// </summary>
     /// <param name="services">The IServiceCollection to add services to</param>
     /// <returns>The IServiceCollection so that additional calls can be chained</returns>
     /// <remarks>
+    /// <para>
+    /// The crawler uses its own <see cref="IHttpRequestResultService"/>, registered under
+    /// <see cref="SiteCrawlerServiceKey"/>, so an application's existing registration (including
+    /// the decorator chain from <c>AddHttpClientUtility</c>) is not replaced. If no
+    /// <see cref="IHttpRequestResultService"/> is registered, a default one is added.
+    /// </para>
+    /// <para>
     /// SignalR is used for real-time crawler progress updates and is not currently compatible with Native AOT.
+    /// </para>
     /// </remarks>
     [RequiresUnreferencedCode("SignalR does not currently support trimming or native AOT. See https://aka.ms/aspnet/trimming")]
     public static IServiceCollection AddHttpClientCrawler(this IServiceCollection services)
@@ -30,58 +51,17 @@ public static class ServiceCollectionExtensions
         // Register HttpClient factory if not already registered
         services.AddHttpClient();
 
-        // FIRST: Remove any existing IHttpRequestResultService registrations
-        // This must happen BEFORE configuring HttpClients to avoid conflicts
-        var existingRegistrations = services.Where(sd => sd.ServiceType == typeof(IHttpRequestResultService)).ToList();
-        foreach (var registration in existingRegistrations)
-        {
-            services.Remove(registration);
-        }
-
-        // Create a reusable handler factory with redirect configuration
-        Func<HttpClientHandler> CreateConfiguredHandler = () =>
-        {
-            var handler = new HttpClientHandler
-            {
-                AllowAutoRedirect = true,
-                MaxAutomaticRedirections = 50,
-                UseCookies = true,
-                UseDefaultCredentials = false,
-                AutomaticDecompression = System.Net.DecompressionMethods.All,
-                // Explicitly set server certificate validation for HTTPS to HTTP redirects
-                ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-            };
-            
-            Console.WriteLine($"[SiteCrawler] HttpClientHandler created with AllowAutoRedirect={handler.AllowAutoRedirect}");
-            return handler;
-        };
-
-        // Register the named HttpClient for SiteCrawler
-        var clientBuilder = services.AddHttpClient("SiteCrawler");
-        
-        // Remove any existing handlers that might interfere
-        clientBuilder.ConfigurePrimaryHttpMessageHandler(() =>
-        {
-            var handler = new HttpClientHandler
+        // Named HttpClient used by the crawler: follows redirects and keeps cookies across a crawl
+        services.AddHttpClient(SiteCrawlerServiceKey)
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
             {
                 AllowAutoRedirect = true,
                 MaxAutomaticRedirections = 50,
                 UseCookies = true,
                 UseDefaultCredentials = false,
                 AutomaticDecompression = System.Net.DecompressionMethods.All
-            };
-            
-            Console.WriteLine($"======================================");
-            Console.WriteLine($"[SiteCrawler] HttpClientHandler Configuration:");
-            Console.WriteLine($"  AllowAutoRedirect: {handler.AllowAutoRedirect}");
-            Console.WriteLine($"  MaxAutomaticRedirections: {handler.MaxAutomaticRedirections}");
-            Console.WriteLine($"  UseCookies: {handler.UseCookies}");
-            Console.WriteLine($"======================================");
-            
-            return handler;
-        });
-        
-        clientBuilder.SetHandlerLifetime(TimeSpan.FromMinutes(5));
+            })
+            .SetHandlerLifetime(TimeSpan.FromMinutes(5));
 
         // Register logging if not already registered
         services.AddLogging();
@@ -102,20 +82,21 @@ public static class ServiceCollectionExtensions
         // Register default string converter if not already registered
         services.TryAddSingleton<IStringConverter, SystemJsonStringConverter>();
 
-        // Register HttpRequestResultService with the configured SiteCrawler client
-        services.AddScoped<IHttpRequestResultService>(provider =>
-        {
-            var logger = provider.GetRequiredService<ILogger<HttpRequestResultService>>();
-            var configuration = provider.GetRequiredService<IConfiguration>();
-            var httpClientFactory = provider.GetRequiredService<IHttpClientFactory>();
-            var httpClient = httpClientFactory.CreateClient("SiteCrawler");
-            
-            Console.WriteLine($"[SiteCrawler] Creating HttpRequestResultService with SiteCrawler client");
-            return new HttpRequestResultService(logger, configuration, httpClient);
-        });
+        // The crawler's own request pipeline, built on the crawler client. It is keyed so it never
+        // replaces the application's IHttpRequestResultService (and its decorator chain).
+        services.AddKeyedScoped<IHttpRequestResultService>(SiteCrawlerServiceKey, (provider, _) =>
+            CreateCrawlerRequestService(provider));
+
+        // Applications that register only the crawler still get an IHttpRequestResultService;
+        // an existing registration (for example from AddHttpClientUtility) is left untouched.
+        services.TryAddScoped<IHttpRequestResultService>(CreateCrawlerRequestService);
 
         // Register the crawlers
-        services.AddTransient<ISiteCrawler, SiteCrawler>();
+        services.AddTransient<ISiteCrawler>(provider => new SiteCrawler(
+            provider.GetRequiredService<IHubContext<CrawlHub>>(),
+            provider.GetRequiredKeyedService<IHttpRequestResultService>(SiteCrawlerServiceKey),
+            provider.GetRequiredService<IHttpClientFactory>(),
+            provider.GetRequiredService<ILogger<SiteCrawler>>()));
         services.AddTransient<SimpleSiteCrawler>();
 
         // Return the IServiceCollection so that additional calls can be chained

@@ -279,6 +279,8 @@ builder.Services.AddHttpClientUtility();
 builder.Services.AddHttpClientCrawler();  // Adds crawler features
 ```
 
+The crawler uses its own request pipeline: an HTTP client that follows redirects and keeps cookies. It does not replace the `IHttpRequestResultService` you configured with `AddHttpClientUtility`, so your caching, resilience and telemetry settings still apply to the rest of your app, whichever order you call the two methods in.
+
 **Use Crawler**
 
 ```csharp
