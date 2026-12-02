@@ -74,6 +74,10 @@
           </li>
           
           <li class="nav-item">
+            <a href="../whats-new/">What&#39;s new</a>
+          </li>
+          
+          <li class="nav-item">
             <a href="../features/">Features</a>
           </li>
           
@@ -266,7 +270,7 @@ var request = new HttpRequestResult&lt;Data&gt;
 {
     RequestPath = &quot;https://api.example.com/secure/data&quot;,
     RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = new BearerTokenAuthenticationProvider(&quot;your-token&quot;)
+    AuthenticationProvider = new BearerTokenAuthenticationProvider(&quot;your-token&quot;, loggerFactory.CreateLogger&lt;BearerTokenAuthenticationProvider&gt;())
 };
 </code></pre>
 <h2>Handling responses</h2>
@@ -280,14 +284,14 @@ if (result.IsSuccessStatusCode)
 }
 else
 {
-    Console.WriteLine($&quot;Error {result.StatusCode}: {result.ResponseContent}&quot;);
+    Console.WriteLine($&quot;Error {result.StatusCode}: {string.Join(&quot;, &quot;, result.ErrorList)}&quot;);
 }
 </code></pre>
 <h3>Access response details</h3>
 <pre><code class="language-csharp">var result = await _httpService.HttpSendRequestResultAsync(request);
 
 Console.WriteLine($&quot;Status Code: {result.StatusCode}&quot;);
-Console.WriteLine($&quot;Duration: {result.RequestDuration}ms&quot;);
+Console.WriteLine($&quot;Duration: {result.RequestDurationMilliseconds}ms&quot;);
 Console.WriteLine($&quot;Correlation ID: {result.CorrelationId}&quot;);
 Console.WriteLine($&quot;Response Headers: {result.ResponseHeaders}&quot;);
 </code></pre>
@@ -352,7 +356,7 @@ var result2 = await _httpService.HttpSendRequestResultAsync(request);
 </code></pre>
 <h3>Track request performance</h3>
 <pre><code class="language-csharp">var result = await _httpService.HttpSendRequestResultAsync(request);
-Console.WriteLine($&quot;Request took {result.RequestDuration}ms&quot;);
+Console.WriteLine($&quot;Request took {result.RequestDurationMilliseconds}ms&quot;);
 </code></pre>
 <h3>Track batch progress</h3>
 <pre><code class="language-csharp">var progress = new Progress&lt;BatchProgress&gt;(update =&gt;
@@ -395,6 +399,8 @@ Console.WriteLine($&quot;P95: {result.Statistics.P95Milliseconds}ms&quot;);
         <ul class="footer-links">
           
           <li><a href="../">Home</a></li>
+          
+          <li><a href="../whats-new/">What&#39;s new</a></li>
           
           <li><a href="../features/">Features</a></li>
           

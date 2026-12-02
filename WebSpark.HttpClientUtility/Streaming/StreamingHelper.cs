@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 
 namespace WebSpark.HttpClientUtility.Streaming;
@@ -8,8 +9,8 @@ namespace WebSpark.HttpClientUtility.Streaming;
 /// Provides streaming capabilities for HTTP responses to handle large payloads efficiently.
 /// </summary>
 /// <remarks>
-/// This helper uses reflection-based JSON deserialization. For Native AOT scenarios,
-/// consumers should use System.Text.Json source generators.
+/// The <see cref="JsonSerializerOptions"/> overload uses reflection-based JSON deserialization.
+/// For trimmed or Native AOT applications, use the <see cref="JsonTypeInfo{T}"/> overload.
 /// </remarks>
 public static class StreamingHelper
 {
@@ -34,9 +35,9 @@ public static class StreamingHelper
     /// <param name="correlationId">Correlation ID for tracking the operation.</param>
     /// <param name="cancellationToken">Cancellation token for the operation.</param>
     /// <returns>The deserialized object of type T, or null if deserialization fails.</returns>
-    [RequiresUnreferencedCode("JSON deserialization uses reflection. For AOT scenarios, use System.Text.Json source generators.")]
-    [RequiresDynamicCode("JSON deserialization may require runtime code generation. For AOT scenarios, use System.Text.Json source generators.")]
-    public static async Task<T?> ProcessResponseAsync<T>(
+    [RequiresUnreferencedCode("JSON deserialization uses reflection. For AOT scenarios, use the JsonTypeInfo overload.")]
+    [RequiresDynamicCode("JSON deserialization may require runtime code generation. For AOT scenarios, use the JsonTypeInfo overload.")]
+    public static Task<T?> ProcessResponseAsync<T>(
         HttpResponseMessage response,
         long streamingThreshold,
         JsonSerializerOptions jsonOptions,
@@ -44,8 +45,61 @@ public static class StreamingHelper
         string correlationId,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(response);
         ArgumentNullException.ThrowIfNull(jsonOptions);
+
+        return ProcessCoreAsync(
+            response,
+            streamingThreshold,
+            (stream, ct) => JsonSerializer.DeserializeAsync<T>(stream, jsonOptions, ct),
+            json => JsonSerializer.Deserialize<T>(json, jsonOptions),
+            logger,
+            correlationId,
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Processes an HTTP response using streaming for large payloads, reading JSON with
+    /// caller-supplied metadata (for example from a <c>JsonSerializerContext</c>). No reflection is
+    /// used, so this overload is safe for trimmed and Native AOT applications.
+    /// </summary>
+    /// <typeparam name="T">The target type for deserialization.</typeparam>
+    /// <param name="response">The HTTP response message to process.</param>
+    /// <param name="streamingThreshold">The size threshold in bytes above which streaming should be used.</param>
+    /// <param name="jsonTypeInfo">The JSON metadata for <typeparamref name="T"/>.</param>
+    /// <param name="logger">Logger for recording processing information.</param>
+    /// <param name="correlationId">Correlation ID for tracking the operation.</param>
+    /// <param name="cancellationToken">Cancellation token for the operation.</param>
+    /// <returns>The deserialized object of type T, or null if deserialization fails.</returns>
+    public static Task<T?> ProcessResponseAsync<T>(
+        HttpResponseMessage response,
+        long streamingThreshold,
+        JsonTypeInfo<T> jsonTypeInfo,
+        ILogger logger,
+        string correlationId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(jsonTypeInfo);
+
+        return ProcessCoreAsync(
+            response,
+            streamingThreshold,
+            (stream, ct) => JsonSerializer.DeserializeAsync(stream, jsonTypeInfo, ct),
+            json => JsonSerializer.Deserialize(json, jsonTypeInfo),
+            logger,
+            correlationId,
+            cancellationToken);
+    }
+
+    private static async Task<T?> ProcessCoreAsync<T>(
+        HttpResponseMessage response,
+        long streamingThreshold,
+        Func<Stream, CancellationToken, ValueTask<T?>> deserializeStream,
+        Func<string, T?> deserializeString,
+        ILogger logger,
+        string correlationId,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(response);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentException.ThrowIfNullOrEmpty(correlationId);
 
@@ -62,14 +116,14 @@ public static class StreamingHelper
             {
                 logger.LogDebug("Returning raw string content without JSON deserialization [CorrelationId: {CorrelationId}]", correlationId);
                 var rawContent = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                
+
                 // Return null/empty as appropriate for string type
                 if (string.IsNullOrWhiteSpace(rawContent))
                 {
                     logger.LogWarning("Response content is empty or whitespace [CorrelationId: {CorrelationId}]", correlationId);
                     return default;
                 }
-                
+
                 return (T)(object)rawContent;
             }
 
@@ -80,16 +134,9 @@ public static class StreamingHelper
                 "Processing response - ContentLength: {ContentLength}, Threshold: {Threshold}, UseStreaming: {UseStreaming} [CorrelationId: {CorrelationId}]",
                 contentLength ?? -1, streamingThreshold, shouldStream, correlationId);
 
-            if (shouldStream)
-            {
-                return await ProcessResponseWithStreamingAsync<T>(response, jsonOptions, logger, correlationId, cancellationToken)
-                    .ConfigureAwait(false);
-            }
-            else
-            {
-                return await ProcessResponseWithoutStreamingAsync<T>(response, jsonOptions, logger, correlationId, cancellationToken)
-                    .ConfigureAwait(false);
-            }
+            return shouldStream
+                ? await DeserializeStreamedAsync(response, deserializeStream, logger, correlationId, cancellationToken).ConfigureAwait(false)
+                : await DeserializeBufferedAsync(response, deserializeString, logger, correlationId, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -100,30 +147,22 @@ public static class StreamingHelper
     }
 
     /// <summary>
-    /// Processes the response using streaming for large payloads.
+    /// Deserializes a large payload straight from the network stream.
     /// </summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Suppressed at public API boundary (ProcessResponseAsync)")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Suppressed at public API boundary (ProcessResponseAsync)")]
-    private static async Task<T?> ProcessResponseWithStreamingAsync<T>(
+    private static async Task<T?> DeserializeStreamedAsync<T>(
         HttpResponseMessage response,
-        JsonSerializerOptions jsonOptions,
+        Func<Stream, CancellationToken, ValueTask<T?>> deserializeStream,
         ILogger logger,
         string correlationId,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(response);
-        ArgumentNullException.ThrowIfNull(jsonOptions);
-        ArgumentNullException.ThrowIfNull(logger);
-        ArgumentException.ThrowIfNullOrEmpty(correlationId);
-
         logger.LogDebug("Using streaming deserialization [CorrelationId: {CorrelationId}]", correlationId);
 
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
 
         try
         {
-            var result = await JsonSerializer.DeserializeAsync<T>(stream, jsonOptions, cancellationToken)
-                .ConfigureAwait(false);
+            var result = await deserializeStream(stream, cancellationToken).ConfigureAwait(false);
 
             logger.LogDebug("Streaming deserialization completed successfully [CorrelationId: {CorrelationId}]", correlationId);
             return result;
@@ -137,22 +176,15 @@ public static class StreamingHelper
     }
 
     /// <summary>
-    /// Processes the response without streaming for smaller payloads.
+    /// Deserializes a smaller payload after reading it in full.
     /// </summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Suppressed at public API boundary (ProcessResponseAsync)")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Suppressed at public API boundary (ProcessResponseAsync)")]
-    private static async Task<T?> ProcessResponseWithoutStreamingAsync<T>(
+    private static async Task<T?> DeserializeBufferedAsync<T>(
         HttpResponseMessage response,
-        JsonSerializerOptions jsonOptions,
+        Func<string, T?> deserializeString,
         ILogger logger,
         string correlationId,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(response);
-        ArgumentNullException.ThrowIfNull(jsonOptions);
-        ArgumentNullException.ThrowIfNull(logger);
-        ArgumentException.ThrowIfNullOrEmpty(correlationId);
-
         logger.LogDebug("Using standard deserialization [CorrelationId: {CorrelationId}]", correlationId);
 
         var jsonContent = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
@@ -165,7 +197,7 @@ public static class StreamingHelper
 
         try
         {
-            var result = JsonSerializer.Deserialize<T>(jsonContent, jsonOptions);
+            var result = deserializeString(jsonContent);
             logger.LogDebug("Standard deserialization completed successfully [CorrelationId: {CorrelationId}]", correlationId);
             return result;
         }

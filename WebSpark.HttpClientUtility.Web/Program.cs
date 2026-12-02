@@ -8,11 +8,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 // ========================================
-// Configure HttpClientUtility services (v2.0.0 Two-Package Pattern)
+// Configure HttpClientUtility services
 // ========================================
-// Base package: Core HTTP utilities
+// Base package: one registration builds the library's HttpClient pipeline.
+// Resilience runs inside HttpClient (retry + circuit breaker), caching uses HybridCache.
 builder.Services.AddHttpClientUtility(options =>
 {
+  options.EnableResilience = true;
+  options.EnableCaching = true;
   options.EnableBatchExecution = true;
 });
 

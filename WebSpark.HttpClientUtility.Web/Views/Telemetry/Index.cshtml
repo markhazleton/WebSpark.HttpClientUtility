@@ -93,37 +93,21 @@
     <h3 class="h6">Configure OpenTelemetry in Program.cs</h3>
     <pre class="code-block"><code>using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using WebSpark.HttpClientUtility.OpenTelemetry;
 using WebSpark.HttpClientUtility.RequestResult;
 
-// Add OpenTelemetry with tracing
+// The application names itself; the library never sets service.name
 builder.Services.AddOpenTelemetry()
-    .WithTracing(tracerBuilder =>
-    {
-        tracerBuilder
-            .SetResourceBuilder(ResourceBuilder.CreateDefault()
-                .AddService("WebSpark.HttpClientUtility.Demo", "1.0.0"))
-            .AddSource("WebSpark.HttpClientUtility")
-            .AddHttpClientInstrumentation()
-            .AddAspNetCoreInstrumentation()
-            .AddConsoleExporter();  // For development and debugging
-            // .AddJaegerExporter();   // For Jaeger
-            // .AddOtlpExporter();     // For OTLP-compatible backends
-    });
+    .ConfigureResource(resource =&gt; resource.AddService("WebSpark.HttpClientUtility.Demo", serviceVersion: "1.0.0"));
 
-// Register the telemetry decorator
-builder.Services.AddScoped&lt;IHttpRequestResultService&gt;(provider =>
-{
-    IHttpRequestResultService service =
-        provider.GetRequiredService&lt;HttpRequestResultService&gt;();
+// Adds the library's activity sources, HttpClient instrumentation and correlation-ID tags
+builder.Services.AddWebSparkOpenTelemetry(tracing =&gt; tracing
+    .AddAspNetCoreInstrumentation()
+    .AddConsoleExporter()       // development
+    .AddOtlpExporter());        // Jaeger, Grafana, Aspire and other OTLP backends
 
-    // Wrap with the telemetry decorator (outermost layer)
-    service = new HttpRequestResultServiceTelemetry(
-        provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceTelemetry&gt;&gt;(),
-        service
-    );
-
-    return service;
-});</code></pre>
+// The timing and logging layer is on by default (EnableTelemetry = true)
+builder.Services.AddHttpClientUtility();</code></pre>
 
     <h3 class="h6 mt-4">Use it in your service</h3>
     <pre class="code-block"><code>public class MyApiService
@@ -228,8 +212,8 @@ builder.Services.AddScoped&lt;IHttpRequestResultService&gt;(provider =>
                         <td>Custom metrics and propagation</td>
                     </tr>
                     <tr>
-                        <td><code>Retries</code></td>
-                        <td>Retry attempts (with Polly)</td>
+                        <td><code>RequestContext["RetryCount"]</code></td>
+                        <td>Retries the resilience handler made (present only when it retried)</td>
                         <td>Reliability metrics</td>
                     </tr>
                 </tbody>

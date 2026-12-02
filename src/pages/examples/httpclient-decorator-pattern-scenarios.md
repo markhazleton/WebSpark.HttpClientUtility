@@ -1,17 +1,17 @@
 ---
 layout: layouts/base.njk
-title: HttpClient decorator pattern scenarios
-description: Resilience and concurrency examples for the decorator chain.
+title: Resilience and concurrency scenarios
+description: Resilience and concurrency examples for the HttpClient pipeline.
 permalink: /examples/httpclient-decorator-pattern-scenarios/
 ---
 
-# HttpClient decorator pattern scenarios
+# Resilience and concurrency scenarios
 
-Resilience and concurrency examples from the original demo, updated for the current package API.
+Resilience and concurrency examples from the original decorator demo, updated for the current pipeline. Resilience now runs as a handler inside `HttpClient`, not as a decorator.
 
 ## Resilience configuration with seconds-based aliases
 
-The current package supports both TimeSpan-style settings and legacy seconds-based aliases under `HttpRequestResultPollyOptions`.
+The package supports both TimeSpan-style settings and seconds-based aliases under `HttpRequestResultPollyOptions` (the section keeps its name).
 
 ```json
 {
@@ -56,7 +56,9 @@ var result = await httpService.HttpSendRequestResultAsync(new HttpRequestResult<
 
 if (!result.IsSuccessStatusCode)
 {
-    logger.LogWarning("Request failed with {StatusCode}; retries applied by Polly", result.StatusCode);
+    // Transient failures (5xx, 408, 429, network errors) were retried before this result came back
+    result.RequestContext.TryGetValue("RetryCount", out var retries);
+    logger.LogWarning("Request failed with {StatusCode} after {Retries} retries", result.StatusCode, retries ?? 0);
 }
 ```
 
@@ -78,6 +80,6 @@ var responses = await concurrent.ProcessRequestListAsync(requests, maxConcurrent
 
 ## Notes
 
-- Keep decorator order unchanged: base -> cache -> polly -> telemetry.
+- Pipeline order: telemetry -> cache -> base service -> resilience handler -> authentication -> your handlers.
 - Prefer one-line DI registration (`AddHttpClientUtility`) and opt in to features through options.
-- Use automated tests when changing resilience settings to preserve compatibility.
+- Test resilience settings through a real `HttpClient`: `UseFakeHttpResponseHandler` (Testing package) fakes only the network.

@@ -73,6 +73,10 @@
             <a href="../">Home</a>
           </li>
           
+          <li class="nav-item">
+            <a href="../whats-new/">What&#39;s new</a>
+          </li>
+          
           <li class="nav-item active">
             <a href="../features/" aria-current="page">Features</a>
           </li>
@@ -131,20 +135,20 @@ services.AddHttpClientUtility(options =&gt; {
     options.ResilienceOptions.RetryDelay = TimeSpan.FromSeconds(2);
 });
 </code></pre>
-<h3>Resilience with Polly integration</h3>
-<p>Built-in retry policies and circuit breakers:</p>
+<h3>Resilience inside HttpClient</h3>
+<p>Retries and a circuit breaker run as a handler inside the library's <code>HttpClient</code> (Microsoft.Extensions.Http.Resilience), so every attempt sees the real response:</p>
 <ul>
-<li><strong>Automatic Retry</strong>: Configurable retry attempts with exponential backoff</li>
-<li><strong>Circuit Breaker</strong>: Prevents cascading failures</li>
-<li><strong>Timeout Handling</strong>: Request-level timeout configuration</li>
-<li><strong>Transient Fault Handling</strong>: Automatic retry on network errors</li>
+<li><strong>Automatic Retry</strong>: transient failures (5xx, 408, 429, network errors) with exponential backoff and jitter</li>
+<li><strong>Circuit Breaker</strong>: opens when every request in a 30-second window fails; shared by the whole app, not reset per web request</li>
+<li><strong>Retry count on the result</strong>: <code>RequestContext[&quot;RetryCount&quot;]</code> when a retry happened</li>
+<li><strong>Bring your own</strong>: leave <code>EnableResilience</code> off and add any handler, for example <code>AddStandardResilienceHandler()</code>, through <code>configureClient</code></li>
 </ul>
 <p>Configuration options:</p>
 <ul>
-<li><code>MaxRetryAttempts</code> (default: 3)</li>
-<li><code>RetryDelay</code> (default: 1 second)</li>
-<li><code>CircuitBreakerThreshold</code> (default: 5 failures)</li>
-<li><code>CircuitBreakerDuration</code> (default: 30 seconds)</li>
+<li><code>MaxRetryAttempts</code> (default: 3; 0 disables retries)</li>
+<li><code>RetryDelay</code> (default: 1 second; base of the exponential backoff)</li>
+<li><code>CircuitBreakerThreshold</code> (default: 5 failures in 30 seconds; minimum 2)</li>
+<li><code>CircuitBreakerDuration</code> (default: 30 seconds; minimum 500 ms)</li>
 </ul>
 <h3>Response caching</h3>
 <p>Caching with a duration you set per request:</p>
@@ -159,9 +163,11 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
 <p>Features:</p>
 <ul>
 <li><strong>Per-Request Configuration</strong>: Set cache duration per request</li>
-<li><strong>Automatic Invalidation</strong>: Time-based cache expiration</li>
-<li><strong>Memory Efficient</strong>: Uses <code>IMemoryCache</code> from Microsoft.Extensions.Caching</li>
-<li><strong>Cache Keys</strong>: Based on request path for efficient lookup</li>
+<li><strong>HybridCache</strong>: in-memory, plus a distributed second tier when an <code>IDistributedCache</code> is registered</li>
+<li><strong>Successful responses only</strong>: failures are returned, never cached</li>
+<li><strong>One call for many callers</strong>: concurrent misses for the same key share one backend call</li>
+<li><strong>Private copies</strong>: every caller gets its own result, so one caller's changes never reach another</li>
+<li><strong>Safe keys</strong>: method, URL, authentication provider, headers (never <code>Authorization</code>) and response type</li>
 </ul>
 <h3>Telemetry and observability</h3>
 <p>OpenTelemetry integration with metrics and tracing:</p>
@@ -222,13 +228,13 @@ await crawler.CrawlAsync(cancellationToken);
 <h3>Authentication</h3>
 <p>Multiple authentication providers built-in:</p>
 <pre><code class="language-csharp">// Bearer Token
-var bearerAuth = new BearerTokenAuthenticationProvider(&quot;your-token&quot;);
+var bearerAuth = new BearerTokenAuthenticationProvider(&quot;your-token&quot;, loggerFactory.CreateLogger&lt;BearerTokenAuthenticationProvider&gt;());
 
 // Basic Auth
-var basicAuth = new BasicAuthenticationProvider(&quot;username&quot;, &quot;password&quot;);
+var basicAuth = new BasicAuthenticationProvider(&quot;username&quot;, &quot;password&quot;, loggerFactory.CreateLogger&lt;BasicAuthenticationProvider&gt;());
 
 // API Key
-var apiKeyAuth = new ApiKeyAuthenticationProvider(&quot;X-API-Key&quot;, &quot;your-key&quot;);
+var apiKeyAuth = new ApiKeyAuthenticationProvider(&quot;your-key&quot;, &quot;X-API-Key&quot;, loggerFactory.CreateLogger&lt;ApiKeyAuthenticationProvider&gt;());
 
 var request = new HttpRequestResult&lt;Data&gt;
 {
@@ -259,20 +265,21 @@ Assert.IsTrue(result.IsSuccessStatusCode);
 <p>Support for streaming large files and real-time data.</p>
 <h4>cURL command generation</h4>
 <p>Save requests as cURL commands for debugging and sharing.</p>
-<h2>Decorator pattern architecture</h2>
-<p>The library uses a decorator pattern for composable features:</p>
+<h2>Pipeline architecture</h2>
 <ol>
-<li><strong>Base Layer</strong>: <code>HttpRequestResultService</code> - Core HTTP functionality</li>
-<li><strong>Cache Layer</strong>: <code>HttpRequestResultServiceCache</code> - Optional caching (wraps base)</li>
-<li><strong>Resilience Layer</strong>: <code>HttpRequestResultServicePolly</code> - Optional Polly policies (wraps cache)</li>
-<li><strong>Telemetry Layer</strong>: <code>HttpRequestResultServiceTelemetry</code> - Optional metrics (wraps resilience)</li>
+<li><strong>Telemetry</strong> (<code>HttpRequestResultServiceTelemetry</code>): optional, outermost, measures everything inside it</li>
+<li><strong>Cache</strong> (<code>HttpRequestResultServiceCache</code>): optional, HybridCache around the typed result</li>
+<li><strong>Base service</strong> (<code>HttpRequestResultService</code>): builds the request, sends it, deserializes the response</li>
+<li><strong>Resilience handler</strong>: optional retry and circuit breaker inside <code>HttpClient</code></li>
+<li><strong>AuthenticationHandler</strong>: applies the request's authentication provider on every attempt</li>
+<li><strong>Your handlers</strong>: added with <code>AddHttpClientUtility(options, client =&gt; client.AddHttpMessageHandler&lt;...&gt;())</code></li>
 </ol>
 <p>This design allows you to:</p>
 <ul>
 <li>Enable only the features you need</li>
-<li>Maintain clean separation of concerns</li>
-<li>Test each layer on its own</li>
-<li>Extend with custom decorators</li>
+<li>Add your own handlers to the same <code>HttpClient</code></li>
+<li>Test behavior through a real <code>HttpClient</code> with only the network faked (<code>UseFakeHttpResponseHandler</code> in the Testing package)</li>
+<li>Use <code>JsonTypeInfo&lt;T&gt;</code> overloads for trimmed and Native AOT apps</li>
 </ul>
 <h2>Framework support</h2>
 <ul>
@@ -313,6 +320,8 @@ Assert.IsTrue(result.IsSuccessStatusCode);
         <ul class="footer-links">
           
           <li><a href="../">Home</a></li>
+          
+          <li><a href="../whats-new/">What&#39;s new</a></li>
           
           <li><a href="../features/">Features</a></li>
           

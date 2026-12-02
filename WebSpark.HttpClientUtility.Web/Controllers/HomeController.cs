@@ -49,7 +49,7 @@ public class HomeController : Controller
             new()
             {
                 Title = "Resilience",
-                Description = "Retries and circuit breakers through Polly, so a flaky dependency stays a small problem.",
+                Description = "Retries and a circuit breaker inside HttpClient, so a flaky dependency stays a small problem.",
                 Icon = "bi-shield-check",
                 DemoUrl = "/Resilience",
                 Category = "Reliability and speed",

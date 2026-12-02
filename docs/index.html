@@ -74,6 +74,10 @@
           </li>
           
           <li class="nav-item">
+            <a href="whats-new/">What&#39;s new</a>
+          </li>
+          
+          <li class="nav-item">
             <a href="features/">Features</a>
           </li>
           
@@ -114,7 +118,7 @@
       <p class="hero-tagline">WebSpark.HttpClientUtility gives you typed requests, retries, circuit breakers, caching and telemetry behind one interface. You register it in one line and turn on only what you need.</p>
       <div class="hero-stats">
         <span class="stat">Version <strong>2.5.1</strong></span>
-        <span class="stat"><strong>6.8K</strong> downloads</span>
+        <span class="stat"><strong>6.9K</strong> downloads</span>
         <span class="stat">.NET <strong>8, 9 and 10</strong></span>
         <span class="stat"><strong>MIT</strong> license</span>
       </div>
@@ -129,20 +133,23 @@
   </div>
 </section>
 <div class="container home-content">
+<blockquote>
+<p><strong>New in v3:</strong> retries and authentication now run inside <code>HttpClient</code>, caching uses <code>HybridCache</code>, and responses stream. <a href="/whats-new/">What changed and why →</a></p>
+</blockquote>
 <h2>Why use it</h2>
 <ul>
 <li><strong>One line to set up.</strong> Call <code>AddHttpClientUtility()</code> and inject <code>IHttpRequestResultService</code>.</li>
 <li><strong>Less code to own.</strong> Serialization, headers, correlation IDs and error handling are done for you.</li>
-<li><strong>Features you opt in to.</strong> Caching, resilience and telemetry are decorators. Leave off what you don't need.</li>
+<li><strong>Features you opt in to.</strong> Caching, resilience and telemetry are switches. Leave off what you don't need, and add your own handlers to the same <code>HttpClient</code>.</li>
 <li><strong>Tested on every target.</strong> The full suite runs on .NET 8, 9 and 10, and builds fail on any warning.</li>
 </ul>
 <h2>What you get</h2>
 <p><strong>One-line registration.</strong>
 No configuration classes to write. Call <code>services.AddHttpClientUtility()</code> and start sending requests.</p>
 <p><strong>Retries and circuit breakers.</strong>
-Polly policies for retry, backoff, circuit breaking and timeouts, with sensible defaults.</p>
+Retries with exponential backoff and jitter, plus a circuit breaker, running inside <code>HttpClient</code> (Microsoft.Extensions.Http.Resilience) so every attempt sees the real response.</p>
 <p><strong>Response caching.</strong>
-Set a cache duration per request. Repeat calls are served from memory.</p>
+Set a cache duration per request. Successful responses are kept in HybridCache, concurrent misses share one backend call, and a distributed tier is one registration away.</p>
 <p><strong>Telemetry and logging.</strong>
 OpenTelemetry tracing and structured logs, with a correlation ID on every request.</p>
 <p><strong>Web crawling.</strong>
@@ -163,7 +170,7 @@ var request = new HttpRequestResult&lt;WeatherData&gt;
     RequestPath = &quot;https://api.example.com/weather&quot;,
     RequestMethod = HttpMethod.Get,
     CacheDurationMinutes = 10, // Optional caching
-    AuthenticationProvider = new BearerTokenAuthenticationProvider(&quot;your-token&quot;)
+    AuthenticationProvider = new BearerTokenAuthenticationProvider(&quot;your-token&quot;, loggerFactory.CreateLogger&lt;BearerTokenAuthenticationProvider&gt;())
 };
 
 var result = await _httpService.HttpSendRequestResultAsync(request);
@@ -177,23 +184,25 @@ if (result.IsSuccessStatusCode)
 <h2>What's in the package</h2>
 <ul>
 <li><strong>Core service:</strong> <code>IHttpRequestResultService</code> for typed HTTP requests</li>
-<li><strong>Caching:</strong> response caching with an expiry you set</li>
-<li><strong>Resilience:</strong> Polly retry and circuit breaker policies</li>
+<li><strong>Caching:</strong> HybridCache response caching with an expiry you set</li>
+<li><strong>Resilience:</strong> retry and circuit breaker inside <code>HttpClient</code></li>
 <li><strong>Telemetry:</strong> OpenTelemetry metrics and tracing</li>
 <li><strong>Batch execution:</strong> environment x user x request runs with progress and percentiles</li>
 <li><strong>Authentication:</strong> Bearer, Basic and API key providers</li>
-<li><strong>Testing:</strong> a mock service for unit tests</li>
+<li><strong>Testing:</strong> the <code>WebSpark.HttpClientUtility.Testing</code> package fakes the network while the real pipeline runs</li>
 <li><strong>Web crawler:</strong> in the separate <code>WebSpark.HttpClientUtility.Crawler</code> package</li>
 </ul>
 <h2>How it fits together</h2>
-<p>Features are composed with the <strong>decorator pattern</strong>. Each layer wraps the one inside it:</p>
+<p>Features are composed as a <strong>pipeline</strong>:</p>
 <ol>
-<li><strong>Base service:</strong> core HTTP requests</li>
-<li><strong>Cache decorator:</strong> adds caching (optional)</li>
-<li><strong>Resilience decorator:</strong> adds Polly policies (optional)</li>
-<li><strong>Telemetry decorator:</strong> adds metrics and tracing (optional)</li>
+<li><strong>Telemetry</strong> (optional): wraps everything, so it measures cache hits and retries too</li>
+<li><strong>Cache</strong> (optional): HybridCache around the typed result; a hit never touches the network</li>
+<li><strong>Base service:</strong> builds the request, sends it and deserializes the response</li>
+<li><strong>Resilience handler</strong> (optional): retry and circuit breaker inside <code>HttpClient</code></li>
+<li><strong>Authentication handler:</strong> applies the request's provider on every attempt</li>
+<li><strong>Your handlers:</strong> add them through <code>AddHttpClientUtility(options, client =&gt; ...)</code></li>
 </ol>
-<p>You get only the layers you turn on, and each one can be tested on its own.</p>
+<p>You get only the layers you turn on, and every behavior can be tested through a real <code>HttpClient</code>.</p>
 <h2>Supported frameworks</h2>
 <ul>
 <li>.NET 10</li>
@@ -225,6 +234,8 @@ if (result.IsSuccessStatusCode)
         <ul class="footer-links">
           
           <li><a href="">Home</a></li>
+          
+          <li><a href="whats-new/">What&#39;s new</a></li>
           
           <li><a href="features/">Features</a></li>
           

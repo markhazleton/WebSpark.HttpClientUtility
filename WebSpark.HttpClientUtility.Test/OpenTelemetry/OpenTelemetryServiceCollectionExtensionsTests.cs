@@ -2,6 +2,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Moq;
+using OpenTelemetry;
+using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using WebSpark.HttpClientUtility.ClientService;
 using WebSpark.HttpClientUtility.OpenTelemetry;
@@ -37,6 +39,23 @@ public class OpenTelemetryServiceCollectionExtensionsTests
 
         // Add IStringConverter for HttpClientService
         _services.AddScoped<IStringConverter, SystemJsonStringConverter>();
+    }
+
+    [TestMethod]
+    public void AddWebSparkOpenTelemetry_HostSetsServiceName_LibraryDoesNotOverrideIt()
+    {
+        // Arrange: the host names itself; the library is added afterwards.
+        _services.AddOpenTelemetry().ConfigureResource(resource => resource.AddService("host-app"));
+
+        // Act
+        _services.AddWebSparkOpenTelemetry();
+        using var provider = _services.BuildServiceProvider();
+        var tracerProvider = provider.GetRequiredService<TracerProvider>();
+
+        // Assert
+        var serviceName = tracerProvider.GetResource().Attributes
+            .FirstOrDefault(attribute => attribute.Key == "service.name").Value;
+        Assert.AreEqual("host-app", serviceName, "The library must not replace the host application's service.name.");
     }
 
     [TestMethod]

@@ -19,100 +19,105 @@ Main interface for making HTTP requests.
 public interface IHttpRequestResultService
 {
     Task<HttpRequestResult<T>> HttpSendRequestResultAsync<T>(
-        HttpRequestResult<T> request,
-        CancellationToken cancellationToken = default);
+        HttpRequestResult<T> httpSendResults,
+        [CallerMemberName] string memberName = "",
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0,
+        CancellationToken ct = default);
 }
 ```
 
-**Methods:**
-- `HttpSendRequestResultAsync<T>` - Sends an HTTP request and returns a typed result
+The method is annotated `[RequiresUnreferencedCode]`: responses are read with reflection-based System.Text.Json. For trimmed and Native AOT apps, use the `JsonTypeInfo<T>` overload below.
+
+### HttpRequestResultServiceJsonExtensions
+
+```csharp
+public static class HttpRequestResultServiceJsonExtensions
+{
+    // Reads (and caches) the response with source-generated metadata instead of reflection
+    public static Task<HttpRequestResult<T>> HttpSendRequestResultAsync<T>(
+        this IHttpRequestResultService service,
+        HttpRequestResult<T> httpSendResults,
+        JsonTypeInfo<T> responseTypeInfo,
+        [CallerMemberName] string memberName = "",
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0,
+        CancellationToken ct = default);
+}
+```
+
+```csharp
+[JsonSerializable(typeof(WeatherData))]
+internal partial class AppJsonContext : JsonSerializerContext;
+
+var result = await http.HttpSendRequestResultAsync(request, AppJsonContext.Default.WeatherData);
+```
 
 ## Core classes
 
 ### HttpRequestResult&lt;T&gt;
 
-Represents an HTTP request and its response.
-
-```csharp
-public class HttpRequestResult<T>
-{
-    // Request Properties
-    public string RequestPath { get; set; }
-    public HttpMethod RequestMethod { get; set; }
-    public object? RequestBody { get; set; }
-    public Dictionary<string, string>? RequestHeaders { get; set; }
-    public string? CorrelationId { get; set; }
-    
-    // Caching
-    public int CacheDurationMinutes { get; set; }
-    
-    // Authentication
-    public IAuthenticationProvider? AuthenticationProvider { get; set; }
-    
-    // Response Properties (populated after request)
-    public T? ResponseResults { get; set; }
-    public string? ResponseContent { get; set; }
-    public HttpStatusCode StatusCode { get; set; }
-    public bool IsSuccessStatusCode { get; set; }
-    public long RequestDuration { get; set; }
-    public Dictionary<string, IEnumerable<string>>? ResponseHeaders { get; set; }
-}
-```
-
-**Key Properties:**
+Represents an HTTP request and, after it is sent, its outcome. Failures come back as values (`StatusCode`, `ErrorList`), not exceptions.
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `RequestPath` | `string` | The URL to send the request to |
-| `RequestMethod` | `HttpMethod` | HTTP method (GET, POST, PUT, DELETE, etc.) |
-| `RequestBody` | `object?` | Request body object (serialized to JSON) |
-| `RequestHeaders` | `Dictionary<string, string>?` | Custom headers to include |
-| `CorrelationId` | `string?` | Tracking ID (auto-generated if not provided) |
-| `CacheDurationMinutes` | `int` | Cache duration in minutes (0 = no cache) |
-| `AuthenticationProvider` | `IAuthenticationProvider?` | Authentication provider |
-| `ResponseResults` | `T?` | Deserialized response object |
-| `ResponseContent` | `string?` | Raw response content |
+| `RequestMethod` | `HttpMethod` | HTTP method (default GET) |
+| `RequestBody` | `StringContent?` | Request body |
+| `RequestHeaders` | `Dictionary<string, string>?` | Extra headers |
+| `CorrelationId` | `string` | Sent as `X-Correlation-ID`; generated if not set |
+| `CacheDurationMinutes` | `int` | Cache duration when caching is enabled (default 1; 0 or less = not cached) |
+| `AuthenticationProvider` | `IAuthenticationProvider?` | Applied on the wire, on every attempt |
+| `IsDebugEnabled` | `bool` | Logs the request body at Debug level |
+| `ResponseResults` | `T?` | Deserialized response |
 | `StatusCode` | `HttpStatusCode` | HTTP status code |
-| `IsSuccessStatusCode` | `bool` | True if status code is 2xx |
-| `RequestDuration` | `long` | Request duration in milliseconds |
+| `IsSuccessStatusCode` | `bool` | True for 2xx |
+| `ErrorList` | `List<string>` | Errors collected while sending or deserializing |
+| `ElapsedMilliseconds` / `RequestDurationMilliseconds` | `long` | Request duration |
+| `CompletionDate` | `DateTime?` | When the request completed (UTC) |
+| `RequestContext` | `Dictionary<string, object>` | Diagnostics such as `CacheHit`, `CacheAge`, `RetryCount` (set only when a retry happened) |
 
 ## Service registration extensions
 
 ### ServiceCollectionExtensions
 
-Extension methods for configuring services.
-
 ```csharp
 public static class ServiceCollectionExtensions
 {
-    // Basic registration
-    public static IServiceCollection AddHttpClientUtility(
-        this IServiceCollection services);
+    public const string HttpClientName = "WebSparkHttpClient";
+    public const string ResiliencePipelineName = "WebSparkResilience";
 
-    // With configuration
+    public static IServiceCollection AddHttpClientUtility(this IServiceCollection services);
+
     public static IServiceCollection AddHttpClientUtility(
         this IServiceCollection services,
         Action<HttpClientUtilityOptions> configure);
 
-    // Quick setups
-    public static IServiceCollection AddHttpClientUtilityWithCaching(
-        this IServiceCollection services);
+    // Also configures the library's HttpClient (add handlers, change the timeout, ...)
+    public static IServiceCollection AddHttpClientUtility(
+        this IServiceCollection services,
+        Action<HttpClientUtilityOptions> configure,
+        Action<IHttpClientBuilder>? configureClient);
 
-    public static IServiceCollection AddHttpClientUtilityWithAllFeatures(
-        this IServiceCollection services);
+    // Quick setups
+    public static IServiceCollection AddHttpClientUtilityWithCaching(this IServiceCollection services);
+    public static IServiceCollection AddHttpClientUtilityWithResilience(
+        this IServiceCollection services, int maxRetries = 3, double retryDelaySeconds = 1);
+    public static IServiceCollection AddHttpClientUtilityWithAllFeatures(this IServiceCollection services);
 }
 ```
 
-### HttpClientUtilityOptions
+Registration is additive and idempotent: calling `AddHttpClientUtility` twice does not add a second resilience handler. The effective `HttpClientUtilityOptions` is registered as a singleton.
 
-Configuration options for the library.
+### HttpClientUtilityOptions
 
 ```csharp
 public class HttpClientUtilityOptions
 {
-    public bool EnableCaching { get; set; } = false;
-    public bool EnableResilience { get; set; } = false;
-    public bool EnableTelemetry { get; set; } = false;
+    public bool EnableCaching { get; set; } = false;      // HybridCache layer
+    public bool EnableResilience { get; set; } = false;   // retry + circuit breaker handler
+    public bool EnableTelemetry { get; set; } = true;     // timing and logging layer
+    public bool UseNewtonsoftJson { get; set; } = false;  // IStringConverter implementation
     public bool EnableBatchExecution { get; set; } = false;
     public HttpRequestResultPollyOptions ResilienceOptions { get; set; }
 }
@@ -120,17 +125,29 @@ public class HttpClientUtilityOptions
 
 ### HttpRequestResultPollyOptions
 
-Resilience configuration options.
+Resilience settings (the type and configuration section keep this name for compatibility). Values from the `HttpRequestResultPollyOptions` configuration section are applied first; the `configure` callback wins.
 
 ```csharp
 public class HttpRequestResultPollyOptions
 {
-    public int MaxRetryAttempts { get; set; } = 3;
-    public TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(1);
-    public int CircuitBreakerThreshold { get; set; } = 5;
-    public TimeSpan CircuitBreakerDuration { get; set; } = TimeSpan.FromSeconds(30);
+    public int MaxRetryAttempts { get; set; }          // default 3; 0 disables retries
+    public TimeSpan RetryDelay { get; set; }           // default 1s; exponential backoff with jitter
+    public int CircuitBreakerThreshold { get; set; }   // default 5 failures in 30s; minimum 2
+    public TimeSpan CircuitBreakerDuration { get; set; } // default 30s; minimum 500 ms
 }
 ```
+
+## Testing package
+
+```csharp
+// WebSpark.HttpClientUtility.Testing
+public static IServiceCollection UseFakeHttpResponseHandler(
+    this IServiceCollection services,
+    FakeHttpResponseHandler handler,
+    string clientName = ServiceCollectionExtensions.HttpClientName);
+```
+
+Replaces only the network handler of the library's `HttpClient`; resilience, authentication, caching and your handlers still run.
 
 ## Batch execution
 

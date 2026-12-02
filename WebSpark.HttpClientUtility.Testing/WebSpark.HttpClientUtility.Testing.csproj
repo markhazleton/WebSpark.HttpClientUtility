@@ -16,9 +16,9 @@
 		<Title>WebSpark.HttpClientUtility.Testing - Test Helpers &amp; Fakes</Title>
 		<Authors>Mark Hazleton</Authors>
 		<Company>WebSpark</Company>
-		<Summary>Test helpers and fakes for WebSpark.HttpClientUtility. Includes mock HTTP handlers, in-memory cache, request/response builders, and xUnit fixtures for easy unit testing of HTTP-dependent code.</Summary>
-		<Description>Test helpers and fakes for WebSpark.HttpClientUtility. Includes FakeHttpResponseHandler for mocking HTTP responses, FakeMemoryCache for cache testing, fluent request/response builders, and xUnit test fixtures. Makes unit testing HTTP-dependent code simple and maintainable. Supports .NET 8 LTS, .NET 9, and .NET 10. Requires WebSpark.HttpClientUtility base package [2.5.0].</Description>
-		<PackageTags>httpclient;testing;mocking;fake;unit-testing;xunit;test-helpers;test-doubles;http-testing;integration-testing;dotnet;aspnetcore;net8;net9;net10</PackageTags>
+		<Summary>Test helpers for WebSpark.HttpClientUtility: a fake HTTP handler with a fluent response builder, request verification, and a one-line way to run the library's real pipeline against it.</Summary>
+		<Description>Test helpers for WebSpark.HttpClientUtility. FakeHttpResponseHandler answers requests from a fluent configuration (sequential responses, delays, headers) and verifies what was sent. UseFakeHttpResponseHandler swaps only the network handler of the library's HttpClient, so tests exercise the real retries, authentication and caching. Works with any test framework. Supports .NET 8, .NET 9, and .NET 10. Requires WebSpark.HttpClientUtility base package [2.5.0].</Description>
+		<PackageTags>httpclient;testing;mocking;fake;unit-testing;test-helpers;test-doubles;http-testing;integration-testing;dotnet;aspnetcore;net8;net9;net10</PackageTags>
 		<PackageReleaseNotes>
 			2.5.1 - Removed unused xunit.abstractions dependency. Bumped Microsoft.Extensions.*
 			and ILLink.Tasks to 10.0.8. Requires base package [2.5.1]. No API changes.

@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HttpClient decorator pattern scenarios | WebSpark.HttpClientUtility by Make Bold Spark</title>
-  <meta name="description" content="Resilience and concurrency examples for the decorator chain.">
+  <title>Resilience and concurrency scenarios | WebSpark.HttpClientUtility by Make Bold Spark</title>
+  <meta name="description" content="Resilience and concurrency examples for the HttpClient pipeline.">
   <meta name="theme-color" content="#982407">
 
   <!-- Open Graph -->
-  <meta property="og:title" content="HttpClient decorator pattern scenarios">
-  <meta property="og:description" content="Resilience and concurrency examples for the decorator chain.">
+  <meta property="og:title" content="Resilience and concurrency scenarios">
+  <meta property="og:description" content="Resilience and concurrency examples for the HttpClient pipeline.">
   <meta property="og:url" content="https://httpclientutility.makeboldspark.com/examples/httpclient-decorator-pattern-scenarios/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="WebSpark.HttpClientUtility by Make Bold Spark">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="HttpClient decorator pattern scenarios">
-  <meta name="twitter:description" content="Resilience and concurrency examples for the decorator chain.">
+  <meta name="twitter:title" content="Resilience and concurrency scenarios">
+  <meta name="twitter:description" content="Resilience and concurrency examples for the HttpClient pipeline.">
 
   <!-- Canonical -->
   <link rel="canonical" href="https://httpclientutility.makeboldspark.com/examples/httpclient-decorator-pattern-scenarios/">
@@ -74,6 +74,10 @@
           </li>
           
           <li class="nav-item">
+            <a href="../../whats-new/">What&#39;s new</a>
+          </li>
+          
+          <li class="nav-item">
             <a href="../../features/">Features</a>
           </li>
           
@@ -108,10 +112,10 @@
   <main id="main" class="main-content">
     <div class="container">
       <article class="page">
-        <h1>HttpClient decorator pattern scenarios</h1>
-<p>Resilience and concurrency examples from the original demo, updated for the current package API.</p>
+        <h1>Resilience and concurrency scenarios</h1>
+<p>Resilience and concurrency examples from the original decorator demo, updated for the current pipeline. Resilience now runs as a handler inside <code>HttpClient</code>, not as a decorator.</p>
 <h2>Resilience configuration with seconds-based aliases</h2>
-<p>The current package supports both TimeSpan-style settings and legacy seconds-based aliases under <code>HttpRequestResultPollyOptions</code>.</p>
+<p>The package supports both TimeSpan-style settings and seconds-based aliases under <code>HttpRequestResultPollyOptions</code> (the section keeps its name).</p>
 <pre><code class="language-json">{
   &quot;HttpRequestResultPollyOptions&quot;: {
     &quot;MaxRetryAttempts&quot;: 3,
@@ -148,7 +152,9 @@ var result = await httpService.HttpSendRequestResultAsync(new HttpRequestResult&
 
 if (!result.IsSuccessStatusCode)
 {
-    logger.LogWarning(&quot;Request failed with {StatusCode}; retries applied by Polly&quot;, result.StatusCode);
+    // Transient failures (5xx, 408, 429, network errors) were retried before this result came back
+    result.RequestContext.TryGetValue(&quot;RetryCount&quot;, out var retries);
+    logger.LogWarning(&quot;Request failed with {StatusCode} after {Retries} retries&quot;, result.StatusCode, retries ?? 0);
 }
 </code></pre>
 <h2>Concurrent calls scenario</h2>
@@ -166,9 +172,9 @@ var responses = await concurrent.ProcessRequestListAsync(requests, maxConcurrent
 </code></pre>
 <h2>Notes</h2>
 <ul>
-<li>Keep decorator order unchanged: base -&gt; cache -&gt; polly -&gt; telemetry.</li>
+<li>Pipeline order: telemetry -&gt; cache -&gt; base service -&gt; resilience handler -&gt; authentication -&gt; your handlers.</li>
 <li>Prefer one-line DI registration (<code>AddHttpClientUtility</code>) and opt in to features through options.</li>
-<li>Use automated tests when changing resilience settings to preserve compatibility.</li>
+<li>Test resilience settings through a real <code>HttpClient</code>: <code>UseFakeHttpResponseHandler</code> (Testing package) fakes only the network.</li>
 </ul>
 
       </article>
@@ -190,6 +196,8 @@ var responses = await concurrent.ProcessRequestListAsync(requests, maxConcurrent
         <ul class="footer-links">
           
           <li><a href="../../">Home</a></li>
+          
+          <li><a href="../../whats-new/">What&#39;s new</a></li>
           
           <li><a href="../../features/">Features</a></li>
           

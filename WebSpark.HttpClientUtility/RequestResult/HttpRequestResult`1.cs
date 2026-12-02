@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization.Metadata;
 using WebSpark.HttpClientUtility.Authentication;
 
 namespace WebSpark.HttpClientUtility.RequestResult;
@@ -84,6 +85,12 @@ public class HttpRequestResult<T> : HttpRequestResultBase
     /// Returns true if the status code is in the 2xx range (200-299).
     /// </remarks>
     public bool IsSuccessStatusCode => (int)StatusCode >= 200 && (int)StatusCode <= 299;
+
+    /// <summary>
+    /// JSON metadata supplied through the <see cref="HttpRequestResultServiceJsonExtensions"/>
+    /// overloads. When set, the library reads and caches the response with it instead of reflection.
+    /// </summary>
+    internal JsonTypeInfo<T>? ResponseTypeInfo { get; set; }
 
     /// <summary>
     /// Gets the elapsed time in milliseconds from when the request started to when it completed.

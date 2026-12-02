@@ -14,22 +14,24 @@ namespace WebSpark.HttpClientUtility.RequestResult;
 public class HttpRequestResultPollyOptions
 {
     /// <summary>
-    /// Gets or sets the maximum number of retry attempts.
+    /// Gets or sets the maximum number of retry attempts. Zero disables retries.
     /// </summary>
     public int MaxRetryAttempts { get; set; }
 
     /// <summary>
-    /// Gets or sets the delay between retry attempts.
+    /// Gets or sets the base delay before the first retry. Later retries back off exponentially,
+    /// with jitter.
     /// </summary>
     public TimeSpan RetryDelay { get; set; }
 
     /// <summary>
-    /// Gets or sets the threshold for circuit breaker.
+    /// Gets or sets how many requests in a 30-second window must all fail before the circuit
+    /// opens. Values below 2 are treated as 2.
     /// </summary>
     public int CircuitBreakerThreshold { get; set; }
 
     /// <summary>
-    /// Gets or sets the duration of circuit breaker.
+    /// Gets or sets how long the circuit stays open. Values below 500 ms are treated as 500 ms.
     /// </summary>
     public TimeSpan CircuitBreakerDuration { get; set; }
 }

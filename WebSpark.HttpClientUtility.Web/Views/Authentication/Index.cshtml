@@ -45,215 +45,114 @@
 <section class="section-gap" aria-labelledby="examples-title">
     <p class="eyebrow">In your code</p>
     <h2 id="examples-title" class="section-title">One provider per scheme</h2>
+    <p>
+        Set <code>AuthenticationProvider</code> on a request. An authentication handler inside the library's
+        <code>HttpClient</code> applies it on <strong>every attempt</strong>, after the resilience handler, so a retry
+        carries a refreshed token. The provider name is part of the cache key, so cached responses are never
+        shared between credentials.
+    </p>
 
     <h3 class="h6">1. API key</h3>
     <pre class="code-block"><code>using WebSpark.HttpClientUtility.Authentication;
 using WebSpark.HttpClientUtility.RequestResult;
 
-// Create an API key provider
-var apiKeyProvider = new ApiKeyAuthenticationProvider("your-api-key-here");
+var apiKeyProvider = new ApiKeyAuthenticationProvider(
+    apiKey: configuration["ApiSettings:ApiKey"]!,
+    headerName: "X-API-Key",
+    logger: loggerFactory.CreateLogger&lt;ApiKeyAuthenticationProvider&gt;());
 
-// Option 1: register globally in DI (recommended)
-builder.Services.AddSingleton&lt;IAuthenticationProvider&gt;(apiKeyProvider);
-
-// Option 2: use it per request
 var request = new HttpRequestResult&lt;MyData&gt;
 {
     RequestPath = "https://api.example.com/data",
     RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = apiKeyProvider  // Per-request auth
+    AuthenticationProvider = apiKeyProvider
 };
 
 var result = await _requestService.HttpSendRequestResultAsync(request);
 
-// The provider adds the header for you:
-// X-API-Key: your-api-key-here</code></pre>
+// On the wire:
+// X-API-Key: your-api-key</code></pre>
 
-    <h3 class="h6 mt-4">2. Bearer token</h3>
-    <pre class="code-block"><code>// For OAuth 2.0 and JWT tokens
-var bearerProvider = new BearerTokenAuthenticationProvider("eyJhbGciOiJIUzI1NiIs...");
+    <h3 class="h6 mt-4">2. Bearer token, with refresh</h3>
+    <pre class="code-block"><code>// A fixed token
+var bearerProvider = new BearerTokenAuthenticationProvider(
+    "eyJhbGciOiJIUzI1NiIs...",
+    loggerFactory.CreateLogger&lt;BearerTokenAuthenticationProvider&gt;());
 
-var request = new HttpRequestResult&lt;MyData&gt;
-{
-    RequestPath = "https://api.example.com/protected",
-    RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = bearerProvider
-};
+// Or a token that refreshes itself before it expires
+var refreshingProvider = new BearerTokenAuthenticationProvider(
+    tokenRefreshCallback: async ct =&gt; await tokenClient.GetAccessTokenAsync(ct),
+    logger: loggerFactory.CreateLogger&lt;BearerTokenAuthenticationProvider&gt;(),
+    tokenExpiryDuration: TimeSpan.FromMinutes(55));
 
-// Adds:
-// Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
-
-// Refresh token support
-var tokenProvider = new RefreshableBearerTokenProvider(
-    getAccessToken: async () => await GetAccessTokenAsync(),
-    refreshToken: async () => await RefreshAccessTokenAsync(),
-    tokenLifetime: TimeSpan.FromHours(1)
-);</code></pre>
+// On the wire:
+// Authorization: Bearer eyJhbGciOiJIUzI1NiIs...</code></pre>
 
     <h3 class="h6 mt-4">3. Basic authentication</h3>
-    <pre class="code-block"><code>// Username and password
-var basicAuthProvider = new BasicAuthenticationProvider("username", "password");
+    <pre class="code-block"><code>var basicAuthProvider = new BasicAuthenticationProvider(
+    "username",
+    "password",
+    loggerFactory.CreateLogger&lt;BasicAuthenticationProvider&gt;());
 
-var request = new HttpRequestResult&lt;MyData&gt;
-{
-    RequestPath = "https://api.example.com/secure",
-    RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = basicAuthProvider
-};
-
-// Adds:
+// On the wire:
 // Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=</code></pre>
 
     <h3 class="h6 mt-4">4. Custom provider</h3>
-    <pre class="code-block"><code>// Implement the IAuthenticationProvider interface
-public class CustomAuthProvider : IAuthenticationProvider
+    <pre class="code-block"><code>public sealed class CustomAuthProvider(string customToken) : IAuthenticationProvider
 {
-    private readonly string _customToken;
+    public string ProviderName =&gt; "Custom";
 
-    public CustomAuthProvider(string customToken)
+    public bool IsValid =&gt; !string.IsNullOrEmpty(customToken);
+
+    public Task AddAuthenticationAsync(Dictionary&lt;string, string&gt; headers, CancellationToken cancellationToken = default)
     {
-        _customToken = customToken;
+        headers["X-Custom-Auth"] = customToken;
+        return Task.CompletedTask;
     }
 
-    public Task&lt;Dictionary&lt;string, string&gt;&gt; GetAuthenticationHeadersAsync(
-        CancellationToken cancellationToken = default)
-    {
-        var headers = new Dictionary&lt;string, string&gt;
-        {
-            { "X-Custom-Auth", _customToken },
-            { "X-Request-Time", DateTime.UtcNow.ToString("O") },
-            { "X-Client-Id", "my-app-v1.0" }
-        };
+    public Task ValidateAsync(CancellationToken cancellationToken = default) =&gt; Task.CompletedTask;
 
-        return Task.FromResult(headers);
-    }
-}
-
-// Use it
-var customProvider = new CustomAuthProvider("custom-token-123");
-var request = new HttpRequestResult&lt;MyData&gt;
-{
-    RequestPath = "https://api.example.com/data",
-    RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = customProvider
-};</code></pre>
+    public Task RefreshAsync(CancellationToken cancellationToken = default) =&gt; Task.CompletedTask;
+}</code></pre>
 </section>
 
 <section class="section-gap" aria-labelledby="patterns-title">
     <p class="eyebrow">Configuration patterns</p>
-    <h2 id="patterns-title" class="section-title">Global, per service, or refreshed on demand</h2>
+    <h2 id="patterns-title" class="section-title">Per request, or on every request</h2>
 
-    <h3 class="h6">Global configuration (one API, one credential)</h3>
-    <pre class="code-block"><code>// In Program.cs
-// Read from configuration
-var apiKey = builder.Configuration["ApiSettings:ApiKey"];
-var apiKeyProvider = new ApiKeyAuthenticationProvider(apiKey);
-
-// Register as a singleton
-builder.Services.AddSingleton&lt;IAuthenticationProvider&gt;(apiKeyProvider);
-
-// Every request uses this provider
-builder.Services.AddScoped&lt;IHttpRequestResultService&gt;(provider =>
+    <h3 class="h6">Different credentials per API</h3>
+    <pre class="code-block"><code>public class PaymentService(
+    IHttpRequestResultService requestService,
+    [FromKeyedServices("payments")] IAuthenticationProvider paymentAuth)
 {
-    var service = provider.GetRequiredService&lt;HttpRequestResultService&gt;();
-    return new HttpRequestResultServiceTelemetry(
-        provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceTelemetry&gt;&gt;(),
-        service
-    );
-});</code></pre>
-
-    <h3 class="h6 mt-4">Per-service configuration (several APIs)</h3>
-    <pre class="code-block"><code>// Different credentials for different services
-public class PaymentService
-{
-    private readonly IHttpRequestResultService _requestService;
-    private readonly IAuthenticationProvider _paymentAuth;
-
-    public PaymentService(IHttpRequestResultService requestService)
-    {
-        _requestService = requestService;
-        // Credentials for the payment API
-        _paymentAuth = new ApiKeyAuthenticationProvider("payment-api-key");
-    }
-
-    public async Task&lt;Payment&gt; ProcessPaymentAsync(decimal amount)
+    public async Task&lt;Payment?&gt; ProcessPaymentAsync(decimal amount)
     {
         var request = new HttpRequestResult&lt;Payment&gt;
         {
-            RequestPath = "https://payment-api.com/process",
-            AuthenticationProvider = _paymentAuth  // Override the default
+            RequestPath = "https://payment-api.example.com/process",
+            RequestMethod = HttpMethod.Post,
+            AuthenticationProvider = paymentAuth
         };
 
-        var result = await _requestService.HttpSendRequestResultAsync(request);
-        return result.ResponseResults;
-    }
-}
-
-public class UserService
-{
-    private readonly IHttpRequestResultService _requestService;
-    private readonly IAuthenticationProvider _userAuth;
-
-    public UserService(IHttpRequestResultService requestService)
-    {
-        _requestService = requestService;
-        // Different credentials for the user API
-        _userAuth = new BearerTokenAuthenticationProvider("user-api-token");
-    }
-
-    public async Task&lt;User&gt; GetUserAsync(int userId)
-    {
-        var request = new HttpRequestResult&lt;User&gt;
-        {
-            RequestPath = $"https://user-api.com/users/{userId}",
-            AuthenticationProvider = _userAuth  // Different credentials
-        };
-
-        var result = await _requestService.HttpSendRequestResultAsync(request);
+        var result = await requestService.HttpSendRequestResultAsync(request);
         return result.ResponseResults;
     }
 }</code></pre>
 
-    <h3 class="h6 mt-4">Dynamic token management</h3>
-    <pre class="code-block"><code>// Refresh and cache tokens
-public class TokenManager
+    <h3 class="h6 mt-4">The same header on every request</h3>
+    <pre class="code-block"><code>// A provider only applies to requests that set it. For a header every request needs,
+// add your own handler to the library's HttpClient instead.
+builder.Services.AddTransient&lt;ApiKeyHandler&gt;();
+builder.Services.AddHttpClientUtility(
+    options =&gt; { },
+    client =&gt; client.AddHttpMessageHandler&lt;ApiKeyHandler&gt;());
+
+public sealed class ApiKeyHandler(IConfiguration configuration) : DelegatingHandler
 {
-    private string _cachedToken;
-    private DateTime _tokenExpiry;
-    private readonly SemaphoreSlim _lock = new(1);
-
-    public async Task&lt;string&gt; GetValidTokenAsync()
+    protected override Task&lt;HttpResponseMessage&gt; SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
-        await _lock.WaitAsync();
-        try
-        {
-            if (string.IsNullOrEmpty(_cachedToken) || DateTime.UtcNow >= _tokenExpiry)
-            {
-                // Fetch a new token
-                _cachedToken = await FetchNewTokenAsync();
-                _tokenExpiry = DateTime.UtcNow.AddHours(1);
-            }
-
-            return _cachedToken;
-        }
-        finally
-        {
-            _lock.Release();
-        }
-    }
-
-    private async Task&lt;string&gt; FetchNewTokenAsync()
-    {
-        // Your token acquisition logic
-        var tokenRequest = new HttpRequestResult&lt;TokenResponse&gt;
-        {
-            RequestPath = "https://auth.example.com/token",
-            RequestMethod = HttpMethod.Post,
-            // ... token request details
-        };
-
-        var result = await _requestService.HttpSendRequestResultAsync(tokenRequest);
-        return result.ResponseResults.AccessToken;
+        request.Headers.TryAddWithoutValidation("X-API-Key", configuration["ApiSettings:ApiKey"]);
+        return base.SendAsync(request, ct);
     }
 }</code></pre>
 </section>
@@ -344,7 +243,7 @@ public class TokenManager
             <p class="eyebrow">Why it helps</p>
             <ul>
                 <li><strong>Consistent:</strong> the same mechanism for every request.</li>
-                <li><strong>Flexible:</strong> set it globally or per request.</li>
+                <li><strong>Retry-safe:</strong> applied on every attempt, so a retry uses a refreshed token.</li>
                 <li><strong>Extensible:</strong> write a provider for any scheme.</li>
                 <li><strong>Safer:</strong> headers are added in one place, not scattered.</li>
                 <li><strong>Testable:</strong> mock the provider in unit tests.</li>

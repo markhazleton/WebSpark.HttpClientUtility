@@ -21,7 +21,8 @@ public class OpenTelemetryHttpClientService : IHttpClientService, IDisposable
 {
     private readonly IHttpClientService _innerService;
     private readonly ILogger<OpenTelemetryHttpClientService> _logger;
-    private readonly ActivitySource _activitySource;
+    // Static: an ActivitySource is meant to live for the process, not one per scoped instance.
+    private static readonly ActivitySource Source = new(ActivitySourceName);
 
     /// <summary>
     /// Activity source name for HTTP client telemetry.
@@ -39,7 +40,6 @@ public class OpenTelemetryHttpClientService : IHttpClientService, IDisposable
     {
         _innerService = innerService ?? throw new ArgumentNullException(nameof(innerService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _activitySource = new ActivitySource(ActivitySourceName);
     }
 
     /// <inheritdoc/>
@@ -122,7 +122,7 @@ public class OpenTelemetryHttpClientService : IHttpClientService, IDisposable
         Dictionary<string, string>? headers = null)
     {
         // Create a span for this HTTP client operation
-        using var activity = _activitySource.StartActivity($"http.client.{method.ToLowerInvariant()}");
+        using var activity = Source.StartActivity($"http.client.{method.ToLowerInvariant()}");
 
         if (activity != null)
         {
@@ -240,12 +240,10 @@ public class OpenTelemetryHttpClientService : IHttpClientService, IDisposable
     }
 
     /// <summary>
-    /// Disposes of the ActivitySource when the service is disposed.
+    /// Disposes the wrapped inner service.
     /// </summary>
     public void Dispose()
     {
-        _activitySource?.Dispose();
-
         if (_innerService is IDisposable disposableService)
         {
             disposableService.Dispose();

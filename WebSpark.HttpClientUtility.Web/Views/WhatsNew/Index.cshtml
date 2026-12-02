@@ -1,0 +1,209 @@
+@{
+    ViewData["Title"] = "What's new in v3";
+}
+
+<header class="page-header">
+    <p class="eyebrow">Release guide</p>
+    <h1>What's new in v3</h1>
+    <p class="lead">
+        Version 3 rebuilds the library's HTTP pipeline on current .NET 10 guidance for HttpClient. Most code compiles
+        unchanged: <code>HttpRequestResult&lt;T&gt;</code>, <code>IHttpRequestResultService</code> and the one-line
+        <code>AddHttpClientUtility(...)</code> registration keep their shape. What changed is <em>where</em> each
+        feature runs, and that change fixes five problems in 2.x.
+    </p>
+</header>
+
+<nav class="card shadow-sm mb-5" aria-label="On this page">
+    <div class="card-body">
+        <p class="eyebrow mb-2">On this page</p>
+        <ul class="mb-0">
+            <li><a href="#why">Why it changed</a></li>
+            <li><a href="#flow">How a request flows now</a></li>
+            <li><a href="#practices">.NET 10 practices the library now follows</a></li>
+            <li><a href="#upgrade">Upgrading from 2.x</a></li>
+            <li><a href="#unchanged">What did not change</a></li>
+        </ul>
+    </div>
+</nav>
+
+<section id="why" class="section-gap" aria-labelledby="why-title">
+    <p class="eyebrow">The what and the why</p>
+    <h2 id="why-title" class="section-title">Why it changed</h2>
+    <p>
+        We tested 2.x the way a consumer uses it: register the library, send real requests through a real
+        <code>HttpClient</code>, and fake only the network. Five tests failed, each for a reason that the existing
+        unit tests had hidden by mocking the inner service.
+    </p>
+    <div class="table-responsive">
+        <table class="table align-top">
+            <thead>
+                <tr><th scope="col">2.x problem</th><th scope="col">What actually happened</th><th scope="col">v3 fix</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Retries never ran</th>
+                    <td>The Polly decorator wrapped a service that turns failures into values instead of throwing. With resilience "enabled", a 503 came straight back.</td>
+                    <td>Retries run inside <code>HttpClient</code>, where the real status code is visible.</td>
+                </tr>
+                <tr>
+                    <th scope="row">The circuit breaker never opened</th>
+                    <td>The decorator chain was built per DI scope, so every web request got a new breaker.</td>
+                    <td>One resilience pipeline per named client, shared by the whole app.</td>
+                </tr>
+                <tr>
+                    <th scope="row">"Streaming" buffered everything</th>
+                    <td><code>SendAsync</code> read the whole body into memory before the streaming path ran, and responses were never disposed.</td>
+                    <td><code>HttpCompletionOption.ResponseHeadersRead</code>, stream deserialization, responses disposed.</td>
+                </tr>
+                <tr>
+                    <th scope="row">Authentication providers were ignored</th>
+                    <td><code>AuthenticationProvider</code> was documented but never called; requests went out without credentials.</td>
+                    <td>An authentication handler applies the provider on every attempt.</td>
+                </tr>
+                <tr>
+                    <th scope="row">The cache shared one object across callers</th>
+                    <td>Every cache hit returned the same mutable result, carrying the first caller's correlation ID; concurrent misses all hit the backend.</td>
+                    <td><code>HybridCache</code>: a private copy per caller and one backend call for concurrent misses.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section id="flow" class="section-gap" aria-labelledby="flow-title">
+    <p class="eyebrow">Architecture</p>
+    <h2 id="flow-title" class="section-title">How a request flows now</h2>
+    <pre class="code-block"><code>IHttpRequestResultService
+  Telemetry          result level, outermost: measures cache hits and retries too
+  Cache              result level, HybridCache: a hit never touches the network
+  Base service       builds the request, sends it, deserializes the response
+    HttpClient "WebSparkHttpClient" (IHttpClientFactory)
+      Resilience          retry + circuit breaker, sees every attempt
+      Authentication      applied on every attempt, so a retry uses a refreshed token
+      Your handlers       added through AddHttpClientUtility(options, client =&gt; ...)
+      Network</code></pre>
+    <div class="alert alert-info mt-3" role="note">
+        <strong>The rule behind it:</strong> result-level concerns wrap the service; transport concerns are handlers
+        inside <code>HttpClient</code>. A retry has to see real responses, so it belongs in the handler pipeline, not
+        around a service that has already turned a failure into a value.
+    </div>
+    <pre class="code-block"><code>builder.Services.AddHttpClientUtility(options =&gt;
+{
+    options.EnableResilience = true;   // retry + circuit breaker inside HttpClient
+    options.EnableCaching = true;      // HybridCache around the service
+    options.EnableTelemetry = true;
+},
+client =&gt; client.AddHttpMessageHandler&lt;MyHeaderHandler&gt;()); // your handlers compose</code></pre>
+</section>
+
+<section id="practices" class="section-gap" aria-labelledby="practices-title">
+    <p class="eyebrow">.NET 10 guidance</p>
+    <h2 id="practices-title" class="section-title">.NET 10 practices the library now follows</h2>
+    <div class="table-responsive">
+        <table class="table align-top">
+            <thead>
+                <tr><th scope="col">Practice</th><th scope="col">What v3 does</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Compose with <code>IHttpClientFactory</code> handlers</th>
+                    <td>One named client with <code>DelegatingHandler</code>s; registration is additive and idempotent, and <code>AddHttpClientUtility(options, configureClient)</code> exposes the <code>IHttpClientBuilder</code>.</td>
+                    <td>Handlers see every attempt and compose with yours. Replacing a registration silently drops someone else's features. (<a href="https://learn.microsoft.com/dotnet/core/extensions/httpclient-factory" target="_blank" rel="noopener">IHttpClientFactory</a>)</td>
+                </tr>
+                <tr>
+                    <th scope="row">Use <code>Microsoft.Extensions.Http.Resilience</code></th>
+                    <td>Retry (exponential backoff with jitter; 5xx, 408, 429 and network errors) and a ratio-based circuit breaker. <code>RequestContext["RetryCount"]</code> reports retries.</td>
+                    <td>The supported way to add Polly v8 strategies to <code>HttpClient</code>; pipelines are shared per client. (<a href="https://learn.microsoft.com/dotnet/core/resilience/http-resilience" target="_blank" rel="noopener">HTTP resilience</a>)</td>
+                </tr>
+                <tr>
+                    <th scope="row">Cache with <code>HybridCache</code></th>
+                    <td>Only 2xx results are cached, each caller gets a copy, concurrent misses share one call, and an <code>IDistributedCache</code> becomes a second tier.</td>
+                    <td>Stampede protection and a distributed tier without custom code. (<a href="https://learn.microsoft.com/aspnet/core/performance/caching/hybrid" target="_blank" rel="noopener">HybridCache</a>)</td>
+                </tr>
+                <tr>
+                    <th scope="row">Read responses as streams</th>
+                    <td><code>ResponseHeadersRead</code>, deserialize from the stream above <code>HttpClient:StreamingThreshold</code> (default 10 MB, now actually applied), dispose every response.</td>
+                    <td>Large bodies are not held in memory; connections return to the pool.</td>
+                </tr>
+                <tr>
+                    <th scope="row">Reuse <code>JsonSerializerOptions</code></th>
+                    <td>One static options instance for responses.</td>
+                    <td>System.Text.Json caches metadata per options instance (analyzer CA1869).</td>
+                </tr>
+                <tr>
+                    <th scope="row">Source-generated JSON for trimming and AOT</th>
+                    <td><code>HttpSendRequestResultAsync(request, AppJsonContext.Default.MyType)</code> reads <em>and caches</em> without reflection; curl capture uses a source-generated context.</td>
+                    <td>Reflection-based serialization fails in trimmed apps. We removed a suppression that claimed otherwise.</td>
+                </tr>
+                <tr>
+                    <th scope="row">Let the host own telemetry configuration</th>
+                    <td><code>AddWebSparkOpenTelemetry()</code> adds the library's sources and HttpClient instrumentation but no longer sets <code>service.name</code>. Activity sources are static.</td>
+                    <td>The resource describes the application, not a library. .NET 8+ also emits <code>System.Net.Http</code> metrics, and .NET 9+ emits HTTP activities, which your exporters pick up. (<a href="https://learn.microsoft.com/dotnet/fundamentals/networking/telemetry/tracing" target="_blank" rel="noopener">Networking telemetry</a>)</td>
+                </tr>
+                <tr>
+                    <th scope="row">Send honest headers</th>
+                    <td>User-Agent <code>WebSpark.HttpClientUtility/{version}</code> instead of a 2017 Chrome string; no forced <code>Accept-Language</code>.</td>
+                    <td>Servers block spoofed agents; content negotiation is the caller's choice.</td>
+                </tr>
+                <tr>
+                    <th scope="row">Test through a real <code>HttpClient</code></th>
+                    <td>Behavior tests replace only the primary handler. The Testing package gives you the same with <code>services.UseFakeHttpResponseHandler(fake)</code>.</td>
+                    <td>A test that mocks the behavior it claims to check is not evidence; that is how the 2.x retry bug shipped.</td>
+                </tr>
+                <tr>
+                    <th scope="row">Keep the build honest</th>
+                    <td>Central package management on the .NET 10 line, warnings as errors, package validation against the last release.</td>
+                    <td>Every intended break is recorded; anything else fails the build.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="mb-2">Trim-safe reads and caching with a source-generated context:</p>
+    <pre class="code-block"><code>[JsonSerializable(typeof(MyType))]
+internal partial class AppJsonContext : JsonSerializerContext { }
+
+var result = await service.HttpSendRequestResultAsync(
+    new HttpRequestResult&lt;MyType&gt; { RequestPath = url },
+    AppJsonContext.Default.MyType);</code></pre>
+</section>
+
+<section id="upgrade" class="section-gap" aria-labelledby="upgrade-title">
+    <p class="eyebrow">Migration</p>
+    <h2 id="upgrade-title" class="section-title">Upgrading from 2.x</h2>
+    <div class="table-responsive">
+        <table class="table align-top">
+            <thead>
+                <tr><th scope="col">Change</th><th scope="col">What to do</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>HttpRequestResultServicePolly</code> and the Polly dependency are removed.</td><td>Use <code>options.EnableResilience = true</code>. If you composed decorators by hand, call <code>AddHttpClientUtility</code> instead.</td></tr>
+                <tr><td><code>HttpRequestResultServiceCache</code> takes <code>HybridCache</code> instead of <code>IMemoryCache</code>.</td><td>Use <code>options.EnableCaching = true</code>, or register <code>services.AddHybridCache()</code>.</td></tr>
+                <tr><td>Only successful responses are cached; the key includes the response type.</td><td>Nothing, unless you relied on cached failures.</td></tr>
+                <tr><td><code>RequestContext</code> no longer has <code>MaxRetries</code>, <code>CircuitState</code>, <code>FinalCircuitState</code>.</td><td><code>RetryCount</code> remains; read circuit state from resilience telemetry.</td></tr>
+                <tr><td><code>CircuitBreakerThreshold</code> is failures in a 30-second window (minimum 2); <code>CircuitBreakerDuration</code> minimum is 500 ms.</td><td>Check very low thresholds or durations.</td></tr>
+                <tr><td>New default User-Agent; no <code>Accept-Language</code>.</td><td>Set them in <code>RequestHeaders</code> if an API needs them.</td></tr>
+                <tr><td><code>AddWebSparkOpenTelemetry()</code> no longer sets <code>service.name</code>.</td><td><code>services.AddOpenTelemetry().ConfigureResource(r =&gt; r.AddService("my-app"))</code>.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p>
+        The full list is in the
+        <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>.
+    </p>
+</section>
+
+<section id="unchanged" class="section-gap" aria-labelledby="unchanged-title">
+    <p class="eyebrow">Still true</p>
+    <h2 id="unchanged-title" class="section-title">What did not change</h2>
+    <ul>
+        <li><strong>Failures as values.</strong> <code>HttpRequestResult&lt;T&gt;</code> still reports failures through <code>StatusCode</code> and <code>ErrorList</code> instead of throwing.</li>
+        <li><strong>One-line setup.</strong> <code>AddHttpClientUtility()</code> and the presets still work; the client builder is now available as well.</li>
+        <li><strong>.NET 8 support.</strong> Microsoft support for .NET 8 ended in November 2026, but dropping a target framework breaks consumers, and the new dependencies still support it. The packages target .NET 8, 9 and 10.</li>
+        <li><strong>Newtonsoft.Json</strong> remains available through <code>UseNewtonsoftJson</code>.</li>
+    </ul>
+    <div class="d-flex flex-wrap gap-3 mt-4">
+        <a class="btn btn-primary" asp-controller="Resilience" asp-action="Index"><i class="bi bi-shield-check" aria-hidden="true"></i> See retries run</a>
+        <a class="btn btn-outline-primary" asp-controller="Caching" asp-action="Index"><i class="bi bi-lightning" aria-hidden="true"></i> See HybridCache</a>
+        <a class="btn btn-outline-primary" href="https://httpclientutility.makeboldspark.com/whats-new/" target="_blank" rel="noopener"><i class="bi bi-book" aria-hidden="true"></i> Read it in the docs</a>
+    </div>
+</section>

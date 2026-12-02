@@ -39,6 +39,11 @@
     </a>
 </div>
 
+<div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-3 mb-5" role="note">
+    <span><strong>New in v3:</strong> retries and authentication now run inside HttpClient, caching uses HybridCache, and responses stream.</span>
+    <a class="btn btn-sm btn-primary" asp-controller="WhatsNew" asp-action="Index">What changed and why <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+</div>
+
 <section class="section-gap" aria-labelledby="why-title">
     <div class="row g-5 align-items-start">
         <div class="col-lg-5">
@@ -52,7 +57,7 @@
             </p>
             <p class="mb-0">
                 You keep using the HttpClient patterns you know. The library adds the pieces production code needs:
-                Polly resilience, response caching, OpenTelemetry and correlation IDs.
+                resilience, response caching with HybridCache, OpenTelemetry and correlation IDs.
             </p>
         </div>
     </div>
@@ -107,7 +112,7 @@
             <div class="benefit">
                 <i class="bi bi-shield-check" aria-hidden="true"></i>
                 <h3>Resilience built in</h3>
-                <p>Retries and circuit breakers through Polly, configured rather than coded.</p>
+                <p>Retries and a circuit breaker inside HttpClient, configured rather than coded.</p>
             </div>
         </div>
         <div class="col-md-6 col-lg-4">

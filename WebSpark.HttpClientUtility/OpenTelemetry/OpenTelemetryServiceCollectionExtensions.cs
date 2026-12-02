@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using WebSpark.HttpClientUtility.ClientService;
 using WebSpark.HttpClientUtility.RequestResult;
@@ -25,18 +24,11 @@ public static class OpenTelemetryServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        // Add OpenTelemetry services
+        // The resource (service.name and friends) belongs to the host application, so the library
+        // only adds its own sources. Configure the resource in the application, for example
+        // services.AddOpenTelemetry().ConfigureResource(r => r.AddService("my-service")).
         services.AddOpenTelemetry()
-            .ConfigureResource(resourceBuilder =>
-            {
-                resourceBuilder
-                    .AddService("WebSpark.HttpClientUtility", "1.0.9")
-                    .AddAttributes(new[]
-                    {
-                        new KeyValuePair<string, object>("library.name", "WebSpark.HttpClientUtility"),
-                        new KeyValuePair<string, object>("library.version", "1.0.9")
-                    });
-            }).WithTracing(tracerBuilder =>
+            .WithTracing(tracerBuilder =>
             {
                 tracerBuilder
                     .AddSource(OpenTelemetryHttpRequestResultService.ActivitySourceName)

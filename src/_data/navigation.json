@@ -6,34 +6,39 @@
       "order": 1
     },
     {
+      "label": "What's new",
+      "url": "/whats-new/",
+      "order": 2
+    },
+    {
       "label": "Features",
       "url": "/features/",
-      "order": 2
+      "order": 3
     },
     {
       "label": "Getting started",
       "url": "/getting-started/",
-      "order": 3
+      "order": 4
     },
     {
       "label": "API reference",
       "url": "/api-reference/",
-      "order": 4
+      "order": 5
     },
     {
       "label": "Examples",
       "url": "/examples/",
-      "order": 5
+      "order": 6
     },
     {
       "label": "About",
       "url": "/about/",
-      "order": 6
+      "order": 7
     },
     {
       "label": "Live demo",
       "url": "https://httpclientdecorator.makeboldspark.com/",
-      "order": 7,
+      "order": 8,
       "external": true,
       "cta": true
     }

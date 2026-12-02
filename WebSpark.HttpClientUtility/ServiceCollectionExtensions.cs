@@ -1,9 +1,12 @@
-using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
+using Polly;
 using System.Globalization;
+using WebSpark.HttpClientUtility.Authentication;
 using WebSpark.HttpClientUtility.ClientService;
 using WebSpark.HttpClientUtility.BatchExecution;
 using WebSpark.HttpClientUtility.RequestResult;
@@ -22,7 +25,8 @@ public class HttpClientUtilityOptions
     public bool EnableCaching { get; set; } = false;
 
     /// <summary>
-    /// Enable Polly resilience policies (retry and circuit breaker). Default is false.
+    /// Adds a retry and circuit-breaker pipeline (Microsoft.Extensions.Http.Resilience) to the
+    /// library's <see cref="HttpClient"/>. Default is false.
  /// </summary>
     public bool EnableResilience { get; set; } = false;
 
@@ -32,7 +36,7 @@ public class HttpClientUtilityOptions
     public bool EnableTelemetry { get; set; } = true;
 
     /// <summary>
-    /// Polly options for resilience policies. Only used if EnableResilience is true.
+    /// Retry and circuit-breaker settings. Only used if EnableResilience is true.
   /// </summary>
     public HttpRequestResultPollyOptions ResilienceOptions { get; set; } = new()
     {
@@ -69,17 +73,30 @@ public static class ServiceCollectionExtensions
         return services.AddHttpClientUtility(options => { });
     }
 
-  /// <summary>
+    /// <summary>
+    /// The name of the <see cref="HttpClient"/> the library sends requests through. Call
+    /// <c>services.AddHttpClient(ServiceCollectionExtensions.HttpClientName)</c> to configure the same
+    /// client from elsewhere; configuration added that way composes with the library's own.
+    /// </summary>
+    public const string HttpClientName = "WebSparkHttpClient";
+
+    /// <summary>
+    /// The name of the resilience pipeline added to <see cref="HttpClientName"/> when
+    /// <see cref="HttpClientUtilityOptions.EnableResilience"/> is set.
+    /// </summary>
+    public const string ResiliencePipelineName = "WebSparkResilience";
+
+    /// <summary>
     /// Adds HttpClientUtility services with custom configuration.
     /// </summary>
     /// <param name="services">The service collection</param>
- /// <param name="configure">Configuration action for options</param>
+    /// <param name="configure">Configuration action for options</param>
     /// <returns>The service collection for chaining</returns>
     /// <example>
     /// <code>
     /// services.AddHttpClientUtility(options =>
     /// {
- ///     options.EnableCaching = true;
+    ///     options.EnableCaching = true;
     ///     options.EnableResilience = true;
     ///     options.ResilienceOptions.MaxRetryAttempts = 5;
     /// });
@@ -89,105 +106,122 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         Action<HttpClientUtilityOptions> configure)
     {
+        return services.AddHttpClientUtility(configure, configureClient: null);
+    }
+
+    /// <summary>
+    /// Adds HttpClientUtility services with custom configuration and access to the underlying
+    /// <see cref="IHttpClientBuilder"/>.
+    /// </summary>
+    /// <param name="services">The service collection</param>
+    /// <param name="configure">Configuration action for options</param>
+    /// <param name="configureClient">
+    /// Optional configuration of the library's <see cref="HttpClient"/> pipeline. Handlers added here
+    /// run inside the library's resilience and authentication handlers, once per attempt.
+    /// </param>
+    /// <returns>The service collection for chaining</returns>
+    /// <example>
+    /// <code>
+    /// services.AddHttpClientUtility(
+    ///     options => options.EnableResilience = true,
+    ///     client => client.AddHttpMessageHandler&lt;MyAuditHandler&gt;());
+    /// </code>
+    /// </example>
+    public static IServiceCollection AddHttpClientUtility(
+        this IServiceCollection services,
+        Action<HttpClientUtilityOptions> configure,
+        Action<IHttpClientBuilder>? configureClient)
+    {
         ArgumentNullException.ThrowIfNull(services);
-      ArgumentNullException.ThrowIfNull(configure);
+        ArgumentNullException.ThrowIfNull(configure);
 
         var options = new HttpClientUtilityOptions();
-                var configuration = TryGetExistingConfiguration(services);
+        var configuration = TryGetExistingConfiguration(services);
 
-                if (configuration is not null)
-                {
-                        ApplyResilienceOptionsFromConfiguration(configuration, options);
-                }
+        if (configuration is not null)
+        {
+            ApplyResilienceOptionsFromConfiguration(configuration, options);
+        }
 
-    configure(options);
+        configure(options);
 
         // Validate configuration options before proceeding
         ValidateOptions(options);
 
-       // Register HttpClient factory (if not already registered)
-           services.AddHttpClient();
+        // Expose the effective options (after configuration binding and the configure callback).
+        services.TryAddSingleton(options);
 
-           // Register named HttpClient for WebSpark to ensure proper isolation
-           // This prevents request interference when multiple requests share the same scope
-           services.AddHttpClient("WebSparkHttpClient", client =>
-           {
-               // Set default timeout (can be overridden per request)
-               client.Timeout = TimeSpan.FromSeconds(100);
+        services.AddHttpClient();
 
-               // Enable automatic decompression
-               // Note: HttpClient handles cookies and redirects by default
-           });
+        // The transport layer: cross-cutting HTTP behavior runs as handlers on the named client, so
+        // it sees every attempt and composes with handlers added by the application.
+        var clientBuilder = services.AddHttpClient(HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(100));
 
-           // Register IConfiguration if not present (for test scenarios)
-       services.TryAddSingleton<IConfiguration>(sp => new ConfigurationBuilder().Build());
-
-
-           // Register JSON converter
-         if (options.UseNewtonsoftJson)
-           {
-           services.TryAddSingleton<IStringConverter, NewtonsoftJsonStringConverter>();
-       }
-           else
-           {
-               services.TryAddSingleton<IStringConverter, SystemJsonStringConverter>();
-         }
-
-         // Register base services
-           services.TryAddScoped<IHttpClientService, HttpClientService>();
-
-           // Register HttpRequestResultService with factory that uses named HttpClient
-           // Using named client ensures proper isolation between concurrent requests
-       services.TryAddScoped<HttpRequestResultService>(sp =>
-   {
-               var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
-   var logger = sp.GetRequiredService<ILogger<HttpRequestResultService>>();
-         var configuration = sp.GetRequiredService<IConfiguration>();
-
-               // Create a named client instance for better isolation
-   var httpClient = httpClientFactory.CreateClient("WebSparkHttpClient");
-     return new HttpRequestResultService(logger, configuration, httpClient);
-           });
-
-     // Register caching infrastructure if enabled
-        if (options.EnableCaching)
+        // Add the library's handlers once, even if this method is called more than once.
+        if (!services.Any(static d => d.ServiceType == typeof(HttpClientPipelineMarker)))
         {
-      services.AddMemoryCache();
-      }
+            services.AddSingleton<HttpClientPipelineMarker>();
 
-        // Build the decorator chain
-        services.AddScoped<IHttpRequestResultService>(provider =>
-     {
-            // Start with the base service
-            IHttpRequestResultService service = provider.GetRequiredService<HttpRequestResultService>();
-
-   // Add caching decorator if enabled
-     if (options.EnableCaching)
-            {
-           service = new HttpRequestResultServiceCache(
-service,
-                provider.GetRequiredService<ILogger<HttpRequestResultServiceCache>>(),
-   provider.GetRequiredService<IMemoryCache>()
-);
- }
-
-        // Add resilience decorator if enabled
+            // Outermost: resilience (one pipeline per client name, shared across DI scopes).
             if (options.EnableResilience)
             {
-    service = new HttpRequestResultServicePolly(
-          provider.GetRequiredService<ILogger<HttpRequestResultServicePolly>>(),
-          service,
-  options.ResilienceOptions
-     );
+                AddResilience(clientBuilder, options.ResilienceOptions);
             }
 
-            // Add telemetry decorator if enabled (outermost layer)
-      if (options.EnableTelemetry)
-   {
-      service = new HttpRequestResultServiceTelemetry(
-    provider.GetRequiredService<ILogger<HttpRequestResultServiceTelemetry>>(),
-              service
-       );
+            // Inside resilience: applied again on every attempt, so retries carry current credentials.
+            clientBuilder.AddHttpMessageHandler(static () => new AuthenticationHandler());
+        }
+
+        configureClient?.Invoke(clientBuilder);
+
+        // Register IConfiguration if not present (for test scenarios)
+        services.TryAddSingleton<IConfiguration>(sp => new ConfigurationBuilder().Build());
+
+        // Register JSON converter
+        if (options.UseNewtonsoftJson)
+        {
+            services.TryAddSingleton<IStringConverter, NewtonsoftJsonStringConverter>();
+        }
+        else
+        {
+            services.TryAddSingleton<IStringConverter, SystemJsonStringConverter>();
+        }
+
+        // Register base services
+        services.TryAddScoped<IHttpClientService, HttpClientService>();
+
+        services.TryAddScoped<HttpRequestResultService>(sp =>
+        {
+            var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
+            var logger = sp.GetRequiredService<ILogger<HttpRequestResultService>>();
+            var configuration = sp.GetRequiredService<IConfiguration>();
+            return new HttpRequestResultService(logger, configuration, httpClientFactory.CreateClient(HttpClientName));
+        });
+
+        if (options.EnableCaching)
+        {
+            services.AddHybridCache();
+        }
+
+        // The result layer: request building and deserialization, wrapped by result-level features.
+        services.AddScoped<IHttpRequestResultService>(provider =>
+        {
+            IHttpRequestResultService service = provider.GetRequiredService<HttpRequestResultService>();
+
+            if (options.EnableCaching)
+            {
+                service = new HttpRequestResultServiceCache(
+                    service,
+                    provider.GetRequiredService<ILogger<HttpRequestResultServiceCache>>(),
+                    provider.GetRequiredService<HybridCache>());
+            }
+
+            // Outermost: total duration, including cache lookups and every resilience attempt.
+            if (options.EnableTelemetry)
+            {
+                service = new HttpRequestResultServiceTelemetry(
+                    provider.GetRequiredService<ILogger<HttpRequestResultServiceTelemetry>>(),
+                    service);
             }
 
             return service;
@@ -202,6 +236,61 @@ service,
 
         return services;
     }
+
+    /// <summary>
+    /// Adds a retry and circuit-breaker pipeline to the client, mapped from the 2.x option names.
+    /// </summary>
+    /// <remarks>
+    /// Retries use exponential backoff with jitter, starting at <c>RetryDelay</c>, and act on
+    /// transient status codes (408, 429, 5xx) as well as network errors and timeouts. The breaker
+    /// opens when every one of at least <c>CircuitBreakerThreshold</c> calls in a 30-second window
+    /// fails. The underlying strategy requires a threshold of at least 2 and a break of at least
+    /// 500 ms, so smaller values are raised to those minimums.
+    /// </remarks>
+    private static void AddResilience(IHttpClientBuilder clientBuilder, HttpRequestResultPollyOptions resilience)
+    {
+        var maxRetryAttempts = resilience.MaxRetryAttempts;
+        var retryDelay = resilience.RetryDelay;
+        var minimumThroughput = Math.Max(2, resilience.CircuitBreakerThreshold);
+        var breakDuration = resilience.CircuitBreakerDuration < TimeSpan.FromMilliseconds(500)
+            ? TimeSpan.FromMilliseconds(500)
+            : resilience.CircuitBreakerDuration;
+
+        clientBuilder.AddResilienceHandler(ResiliencePipelineName, pipeline =>
+        {
+            if (maxRetryAttempts > 0)
+            {
+                pipeline.AddRetry(new HttpRetryStrategyOptions
+                {
+                    MaxRetryAttempts = maxRetryAttempts,
+                    Delay = retryDelay,
+                    BackoffType = DelayBackoffType.Exponential,
+                    UseJitter = true,
+                    OnRetry = static args =>
+                    {
+                        // The same request message is sent again, so the count travels with it
+                        // back to the service, which reports it as RequestContext["RetryCount"].
+                        RetryTracking.RecordRetry(args.Context.GetRequestMessage());
+                        return default;
+                    },
+                });
+            }
+
+            pipeline.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
+            {
+                FailureRatio = 1.0,
+                MinimumThroughput = minimumThroughput,
+                SamplingDuration = TimeSpan.FromSeconds(30),
+                BreakDuration = breakDuration,
+            });
+        });
+    }
+
+    /// <summary>
+    /// Marks that the library's handlers are already on the client, so a second registration call
+    /// does not stack a second resilience handler.
+    /// </summary>
+    private sealed class HttpClientPipelineMarker;
 
     private static IConfiguration? TryGetExistingConfiguration(IServiceCollection services)
     {

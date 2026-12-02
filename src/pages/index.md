@@ -30,11 +30,13 @@ permalink: /
 
 <div class="container home-content">
 
+> **New in v3:** retries and authentication now run inside `HttpClient`, caching uses `HybridCache`, and responses stream. [What changed and why →]({{ '/whats-new/' | url }})
+
 ## Why use it
 
 - **One line to set up.** Call `AddHttpClientUtility()` and inject `IHttpRequestResultService`.
 - **Less code to own.** Serialization, headers, correlation IDs and error handling are done for you.
-- **Features you opt in to.** Caching, resilience and telemetry are decorators. Leave off what you don't need.
+- **Features you opt in to.** Caching, resilience and telemetry are switches. Leave off what you don't need, and add your own handlers to the same `HttpClient`.
 - **Tested on every target.** The full suite runs on .NET 8, 9 and 10, and builds fail on any warning.
 
 ## What you get
@@ -43,10 +45,10 @@ permalink: /
 No configuration classes to write. Call `services.AddHttpClientUtility()` and start sending requests.
 
 **Retries and circuit breakers.**
-Polly policies for retry, backoff, circuit breaking and timeouts, with sensible defaults.
+Retries with exponential backoff and jitter, plus a circuit breaker, running inside `HttpClient` (Microsoft.Extensions.Http.Resilience) so every attempt sees the real response.
 
 **Response caching.**
-Set a cache duration per request. Repeat calls are served from memory.
+Set a cache duration per request. Successful responses are kept in HybridCache, concurrent misses share one backend call, and a distributed tier is one registration away.
 
 **Telemetry and logging.**
 OpenTelemetry tracing and structured logs, with a correlation ID on every request.
@@ -73,7 +75,7 @@ var request = new HttpRequestResult<WeatherData>
     RequestPath = "https://api.example.com/weather",
     RequestMethod = HttpMethod.Get,
     CacheDurationMinutes = 10, // Optional caching
-    AuthenticationProvider = new BearerTokenAuthenticationProvider("your-token")
+    AuthenticationProvider = new BearerTokenAuthenticationProvider("your-token", loggerFactory.CreateLogger<BearerTokenAuthenticationProvider>())
 };
 
 var result = await _httpService.HttpSendRequestResultAsync(request);
@@ -88,24 +90,26 @@ if (result.IsSuccessStatusCode)
 ## What's in the package
 
 - **Core service:** `IHttpRequestResultService` for typed HTTP requests
-- **Caching:** response caching with an expiry you set
-- **Resilience:** Polly retry and circuit breaker policies
+- **Caching:** HybridCache response caching with an expiry you set
+- **Resilience:** retry and circuit breaker inside `HttpClient`
 - **Telemetry:** OpenTelemetry metrics and tracing
 - **Batch execution:** environment x user x request runs with progress and percentiles
 - **Authentication:** Bearer, Basic and API key providers
-- **Testing:** a mock service for unit tests
+- **Testing:** the `WebSpark.HttpClientUtility.Testing` package fakes the network while the real pipeline runs
 - **Web crawler:** in the separate `WebSpark.HttpClientUtility.Crawler` package
 
 ## How it fits together
 
-Features are composed with the **decorator pattern**. Each layer wraps the one inside it:
+Features are composed as a **pipeline**:
 
-1. **Base service:** core HTTP requests
-2. **Cache decorator:** adds caching (optional)
-3. **Resilience decorator:** adds Polly policies (optional)
-4. **Telemetry decorator:** adds metrics and tracing (optional)
+1. **Telemetry** (optional): wraps everything, so it measures cache hits and retries too
+2. **Cache** (optional): HybridCache around the typed result; a hit never touches the network
+3. **Base service:** builds the request, sends it and deserializes the response
+4. **Resilience handler** (optional): retry and circuit breaker inside `HttpClient`
+5. **Authentication handler:** applies the request's provider on every attempt
+6. **Your handlers:** add them through `AddHttpClientUtility(options, client => ...)`
 
-You get only the layers you turn on, and each one can be tested on its own.
+You get only the layers you turn on, and every behavior can be tested through a real `HttpClient`.
 
 ## Supported frameworks
 

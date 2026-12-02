@@ -35,20 +35,20 @@ services.AddHttpClientUtility(options => {
 });
 ```
 
-### Resilience with Polly integration
+### Resilience inside HttpClient
 
-Built-in retry policies and circuit breakers:
+Retries and a circuit breaker run as a handler inside the library's `HttpClient` (Microsoft.Extensions.Http.Resilience), so every attempt sees the real response:
 
-- **Automatic Retry**: Configurable retry attempts with exponential backoff
-- **Circuit Breaker**: Prevents cascading failures
-- **Timeout Handling**: Request-level timeout configuration
-- **Transient Fault Handling**: Automatic retry on network errors
+- **Automatic Retry**: transient failures (5xx, 408, 429, network errors) with exponential backoff and jitter
+- **Circuit Breaker**: opens when every request in a 30-second window fails; shared by the whole app, not reset per web request
+- **Retry count on the result**: `RequestContext["RetryCount"]` when a retry happened
+- **Bring your own**: leave `EnableResilience` off and add any handler, for example `AddStandardResilienceHandler()`, through `configureClient`
 
 Configuration options:
-- `MaxRetryAttempts` (default: 3)
-- `RetryDelay` (default: 1 second)
-- `CircuitBreakerThreshold` (default: 5 failures)
-- `CircuitBreakerDuration` (default: 30 seconds)
+- `MaxRetryAttempts` (default: 3; 0 disables retries)
+- `RetryDelay` (default: 1 second; base of the exponential backoff)
+- `CircuitBreakerThreshold` (default: 5 failures in 30 seconds; minimum 2)
+- `CircuitBreakerDuration` (default: 30 seconds; minimum 500 ms)
 
 ### Response caching
 
@@ -66,9 +66,11 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
 
 Features:
 - **Per-Request Configuration**: Set cache duration per request
-- **Automatic Invalidation**: Time-based cache expiration
-- **Memory Efficient**: Uses `IMemoryCache` from Microsoft.Extensions.Caching
-- **Cache Keys**: Based on request path for efficient lookup
+- **HybridCache**: in-memory, plus a distributed second tier when an `IDistributedCache` is registered
+- **Successful responses only**: failures are returned, never cached
+- **One call for many callers**: concurrent misses for the same key share one backend call
+- **Private copies**: every caller gets its own result, so one caller's changes never reach another
+- **Safe keys**: method, URL, authentication provider, headers (never `Authorization`) and response type
 
 ### Telemetry and observability
 
@@ -141,13 +143,13 @@ Multiple authentication providers built-in:
 
 ```csharp
 // Bearer Token
-var bearerAuth = new BearerTokenAuthenticationProvider("your-token");
+var bearerAuth = new BearerTokenAuthenticationProvider("your-token", loggerFactory.CreateLogger<BearerTokenAuthenticationProvider>());
 
 // Basic Auth
-var basicAuth = new BasicAuthenticationProvider("username", "password");
+var basicAuth = new BasicAuthenticationProvider("username", "password", loggerFactory.CreateLogger<BasicAuthenticationProvider>());
 
 // API Key
-var apiKeyAuth = new ApiKeyAuthenticationProvider("X-API-Key", "your-key");
+var apiKeyAuth = new ApiKeyAuthenticationProvider("your-key", "X-API-Key", loggerFactory.CreateLogger<ApiKeyAuthenticationProvider>());
 
 var request = new HttpRequestResult<Data>
 {
@@ -189,20 +191,20 @@ Support for streaming large files and real-time data.
 #### cURL command generation
 Save requests as cURL commands for debugging and sharing.
 
-## Decorator pattern architecture
+## Pipeline architecture
 
-The library uses a decorator pattern for composable features:
-
-1. **Base Layer**: `HttpRequestResultService` - Core HTTP functionality
-2. **Cache Layer**: `HttpRequestResultServiceCache` - Optional caching (wraps base)
-3. **Resilience Layer**: `HttpRequestResultServicePolly` - Optional Polly policies (wraps cache)
-4. **Telemetry Layer**: `HttpRequestResultServiceTelemetry` - Optional metrics (wraps resilience)
+1. **Telemetry** (`HttpRequestResultServiceTelemetry`): optional, outermost, measures everything inside it
+2. **Cache** (`HttpRequestResultServiceCache`): optional, HybridCache around the typed result
+3. **Base service** (`HttpRequestResultService`): builds the request, sends it, deserializes the response
+4. **Resilience handler**: optional retry and circuit breaker inside `HttpClient`
+5. **AuthenticationHandler**: applies the request's authentication provider on every attempt
+6. **Your handlers**: added with `AddHttpClientUtility(options, client => client.AddHttpMessageHandler<...>())`
 
 This design allows you to:
 - Enable only the features you need
-- Maintain clean separation of concerns
-- Test each layer on its own
-- Extend with custom decorators
+- Add your own handlers to the same `HttpClient`
+- Test behavior through a real `HttpClient` with only the network faked (`UseFakeHttpResponseHandler` in the Testing package)
+- Use `JsonTypeInfo<T>` overloads for trimmed and Native AOT apps
 
 ## Framework support
 

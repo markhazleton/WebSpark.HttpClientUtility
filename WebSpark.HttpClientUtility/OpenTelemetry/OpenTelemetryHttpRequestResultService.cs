@@ -22,7 +22,8 @@ public class OpenTelemetryHttpRequestResultService : IHttpRequestResultService, 
 {
     private readonly IHttpRequestResultService _innerService;
     private readonly ILogger<OpenTelemetryHttpRequestResultService> _logger;
-    private readonly ActivitySource _activitySource;
+    // Static: an ActivitySource is meant to live for the process, not one per scoped instance.
+    private static readonly ActivitySource Source = new(ActivitySourceName);
 
     /// <summary>
     /// Activity source name for HTTP request telemetry.
@@ -40,7 +41,6 @@ public class OpenTelemetryHttpRequestResultService : IHttpRequestResultService, 
     {
         _innerService = innerService ?? throw new ArgumentNullException(nameof(innerService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _activitySource = new ActivitySource(ActivitySourceName);
     }
 
     /// <summary>
@@ -65,7 +65,7 @@ public class OpenTelemetryHttpRequestResultService : IHttpRequestResultService, 
         ArgumentNullException.ThrowIfNull(httpSendResults);
 
         // Create a span for this HTTP request operation
-        using var activity = _activitySource.StartActivity("http.request");
+        using var activity = Source.StartActivity("http.request");
 
         if (activity != null)
         {
@@ -153,17 +153,10 @@ public class OpenTelemetryHttpRequestResultService : IHttpRequestResultService, 
     }
 
     /// <summary>
-    /// Disposes the ActivitySource and the wrapped inner service.
+    /// Disposes the wrapped inner service.
     /// </summary>
-    /// <remarks>
-    /// Each instance creates its own <see cref="ActivitySource"/>, which the runtime tracks in a
-    /// process-wide list until disposed, so this must run for every instance (the DI container
-    /// does this automatically for scoped registrations).
-    /// </remarks>
     public void Dispose()
     {
-        _activitySource?.Dispose();
-
         if (_innerService is IDisposable disposableService)
         {
             disposableService.Dispose();
@@ -173,14 +166,12 @@ public class OpenTelemetryHttpRequestResultService : IHttpRequestResultService, 
     }
 
     /// <summary>
-    /// Asynchronously disposes the ActivitySource and the wrapped inner service, preferring the
+    /// Asynchronously disposes the wrapped inner service, preferring the
     /// inner service's <see cref="IAsyncDisposable"/> implementation so its cleanup does not block.
     /// </summary>
     /// <returns>A task that completes when cleanup is finished.</returns>
     public async ValueTask DisposeAsync()
     {
-        _activitySource?.Dispose();
-
         if (_innerService is IAsyncDisposable asyncDisposableService)
         {
             await asyncDisposableService.DisposeAsync().ConfigureAwait(false);
