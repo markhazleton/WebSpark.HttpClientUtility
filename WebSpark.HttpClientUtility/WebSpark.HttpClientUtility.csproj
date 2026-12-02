@@ -102,28 +102,25 @@
 
 	<ItemGroup>
 		<!-- Core dependencies -->
-		<PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="10.0.8" />
-		<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.8" />
-		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.8" />
-		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="Microsoft.Extensions.Caching.Abstractions" />
+		<PackageReference Include="Microsoft.Extensions.Caching.Memory" />
+		<PackageReference Include="Microsoft.Extensions.Http" />
+		<PackageReference Include="Newtonsoft.Json" />
 
 		<!-- SDK-provided package override -->
-		<PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="10.0.8" />
+		<PackageReference Include="Microsoft.NET.ILLink.Tasks" />
 
 		<!-- OpenTelemetry -->
-		<PackageReference Include="OpenTelemetry" Version="1.15.3" />
-		<PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.15.1" />
-		<PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.15.3" />
-		<PackageReference Include="OpenTelemetry.Exporter.Console" Version="1.15.3" />
-		<PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.15.3" />
+		<PackageReference Include="OpenTelemetry" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+		<PackageReference Include="OpenTelemetry.Exporter.Console" />
+		<PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
 
 		<!-- Resilience -->
-		<PackageReference Include="Polly" Version="8.6.6" />
+		<PackageReference Include="Polly" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <PackageReference Update="Microsoft.SourceLink.GitHub" Version="10.0.404" />
-	</ItemGroup>
 
 
 </Project>

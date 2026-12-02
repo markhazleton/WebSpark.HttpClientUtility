@@ -54,7 +54,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Debug,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("Starting fire-and-forget operation: TestOperation")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Starting fire-and-forget operation: TestOperation")),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -63,7 +63,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Information,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("Fire-and-forget operation completed successfully")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Fire-and-forget operation completed successfully")),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -94,7 +94,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Error,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("Fire-and-Forget TestOperation")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Fire-and-Forget TestOperation")),
                 It.Is<Exception>(ex => ex == exception),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -120,7 +120,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Debug,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("Starting fire-and-forget operation: TestOperation")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Starting fire-and-forget operation: TestOperation")),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -140,7 +140,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Debug,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("Unnamed Operation")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Unnamed Operation")),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -179,7 +179,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Debug,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("result type String")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("result type String")),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -188,7 +188,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Information,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("with result of type String")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("with result of type String")),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -218,7 +218,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Information,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("with null result")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("with null result")),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -252,7 +252,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Error,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("Fire-and-Forget TestGenericError")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Fire-and-Forget TestGenericError")),
                 It.Is<Exception>(ex => ex == exception),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -274,7 +274,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Debug,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("result type String: TestGenericCancel")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("result type String: TestGenericCancel")),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -301,7 +301,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Debug,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("Operation1")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Operation1")),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);
@@ -310,7 +310,7 @@ public class FireAndForgetUtilityTests
             x => x.Log(
                 LogLevel.Debug,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("Operation2")),
+                It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Operation2")),
                 It.IsAny<Exception>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
             Times.Once);

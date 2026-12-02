@@ -87,18 +87,15 @@
 		<ProjectReference Include="..\WebSpark.HttpClientUtility\WebSpark.HttpClientUtility.csproj" />
 
 		<!-- SDK-provided package override -->
-		<PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="10.0.8" />
+		<PackageReference Include="Microsoft.NET.ILLink.Tasks" />
 
 		<!-- Crawler-Specific Dependencies -->
-		<PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
+		<PackageReference Include="HtmlAgilityPack" />
 
 		<!-- ASP.NET Core for SignalR -->
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <PackageReference Update="Microsoft.SourceLink.GitHub" Version="10.0.404" />
-	</ItemGroup>
 
 
 </Project>
