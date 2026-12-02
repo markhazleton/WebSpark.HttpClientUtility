@@ -13,15 +13,18 @@ public class JokeApiService
   private readonly IHttpClientService _httpClientService;
     private readonly IHttpRequestResultService _requestResultService;
     private readonly ILogger<JokeApiService> _logger;
+    private readonly HttpClientUtilityOptions _options;
     private const string _baseUrl = "https://v2.jokeapi.dev";
 
     public JokeApiService(
         IHttpClientService httpClientService,
         IHttpRequestResultService requestResultService,
+        HttpClientUtilityOptions options,
         ILogger<JokeApiService> logger)
  {
         _httpClientService = httpClientService;
         _requestResultService = requestResultService;
+        _options = options;
         _logger = logger;
     }
 
@@ -188,7 +191,7 @@ Metrics = new Dictionary<string, object>
     #region Caching Demos
 
     /// <summary>
-    /// Demo: Cached request (if caching decorator is enabled)
+    /// Demo: Cached request (caching is enabled in Program.cs)
     /// </summary>
     public async Task<DemoResultViewModel> GetJokeCachedAsync(string category = "Programming")
     {
@@ -243,14 +246,13 @@ CorrelationId = result.CorrelationId,
         };
 
         var result = await _requestResultService.HttpSendRequestResultAsync(request);
-
-        var retryCount = result.RequestContext.TryGetValue("RetryCount", out var retry) ? retry : 0;
+        var resilience = _options.ResilienceOptions;
 
         return new DemoResultViewModel
     {
             Success = result.IsSuccessStatusCode,
  Title = "Request with retry logic",
-   Description = "Automatic retries through Polly, when it is enabled.",
+   Description = "A 400 is a client error, so the resilience handler returns it without retrying. 5xx, 408, 429 and network failures are retried.",
             Data = result.ResponseResults,
             ErrorMessage = result.ErrorList.Any() ? string.Join(", ", result.ErrorList) : null,
      DurationMs = result.RequestDurationMilliseconds,
@@ -259,8 +261,11 @@ CorrelationId = result.CorrelationId,
  RequestUrl = request.RequestPath,
          Metrics = new Dictionary<string, object>
    {
-      ["RetryAttempts"] = retryCount,
-       ["PollyEnabled"] = "Check Program.cs configuration"
+      ["ResilienceEnabled"] = _options.EnableResilience,
+      ["RetriesMade"] = result.RequestContext.TryGetValue("RetryCount", out var retries) ? retries : 0,
+      ["MaxRetryAttempts"] = resilience.MaxRetryAttempts,
+      ["RetryBackoff"] = $"Exponential with jitter, from {resilience.RetryDelay.TotalSeconds:0.##}s",
+      ["CircuitBreaker"] = $"Opens after {resilience.CircuitBreakerThreshold} failures in 30s, for {resilience.CircuitBreakerDuration.TotalSeconds:0}s"
  },
             CodeSample = GetCodeSample("Retry")
   };
@@ -374,7 +379,9 @@ var request = new HttpRequestResult<JokeResponse>
 var result = await _requestResultService.HttpSendRequestResultAsync(request);",
 
     "Caching" => @"
-// Cached request (requires HttpRequestResultServiceCache decorator)
+// Cached request (needs options.EnableCaching = true in AddHttpClientUtility).
+// Only successful (2xx) responses are cached, in HybridCache. Every caller gets its own result,
+// and concurrent misses for the same request share one backend call.
 var request = new HttpRequestResult<JokeResponse>
 {
     RequestPath = ""https://v2.jokeapi.dev/joke/Programming?safe-mode"",
@@ -389,13 +396,14 @@ var isCacheHit = result.RequestContext.TryGetValue(""CacheHit"", out var hit) &&
 Console.WriteLine($""From cache: {isCacheHit}"");",
 
           "Retry" => @"
-// Request with automatic retry (requires HttpRequestResultServicePolly decorator)
+// Retries run inside HttpClient (Microsoft.Extensions.Http.Resilience).
 // Configure in Program.cs:
-// var pollyOptions = new HttpRequestResultPollyOptions
+// builder.Services.AddHttpClientUtility(options =>
 // {
-//     MaxRetryAttempts = 3,
-//     RetryDelay = TimeSpan.FromSeconds(1)
-// };
+//     options.EnableResilience = true;
+//     options.ResilienceOptions.MaxRetryAttempts = 3;
+//     options.ResilienceOptions.RetryDelay = TimeSpan.FromSeconds(1);
+// });
 
 var request = new HttpRequestResult<JokeResponse>
 {
@@ -404,7 +412,7 @@ var request = new HttpRequestResult<JokeResponse>
 };
 
 var result = await _requestResultService.HttpSendRequestResultAsync(request);
-// Automatically retries on transient failures!",
+// Transient failures (5xx, 408, 429, network errors) are retried before you see the result.",
 
      "Concurrent" => @"
 // Concurrent requests

@@ -1,29 +1,55 @@
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Net;
 using System.Runtime.CompilerServices;
 using System.Text;
-using Microsoft.Extensions.Caching.Memory;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Logging;
 using WebSpark.HttpClientUtility.Utilities.Logging;
 
 namespace WebSpark.HttpClientUtility.RequestResult;
 
 /// <summary>
-/// Implementation of IHttpRequestResultService that caches HTTP responses using IMemoryCache.
+/// Implementation of IHttpRequestResultService that caches successful responses using
+/// <see cref="HybridCache"/>.
 /// </summary>
 /// <remarks>
-/// This service implements standardized logging and error handling patterns
-/// to ensure consistent behavior across all HTTP requests that use caching.
+/// Only the response payload and status are cached. Every caller gets its own
+/// <see cref="HttpRequestResult{T}"/> (with its own correlation ID and context) and its own copy of
+/// the payload, so one caller's changes never reach another. Concurrent requests for the same key
+/// share a single backend call. When an <c>IDistributedCache</c> is registered, HybridCache also
+/// uses it as a second tier.
 /// Cache keys are generated from HTTP method, URL, and relevant headers to prevent data leakage.
 /// </remarks>
 public sealed class HttpRequestResultServiceCache(
     IHttpRequestResultService service,
     ILogger<HttpRequestResultServiceCache> logger,
-    IMemoryCache cache) : IHttpRequestResultService
+    HybridCache cache) : IHttpRequestResultService
 {
-    private readonly IMemoryCache _cache = cache ?? throw new ArgumentNullException(nameof(cache));
+    private readonly HybridCache _cache = cache ?? throw new ArgumentNullException(nameof(cache));
     private readonly ILogger<HttpRequestResultServiceCache> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     private readonly IHttpRequestResultService _service = service ?? throw new ArgumentNullException(nameof(service));
+
+    /// <summary>
+    /// The cached part of a successful response.
+    /// </summary>
+    /// <typeparam name="T">The response payload type.</typeparam>
+    /// <param name="Value">The deserialized payload.</param>
+    /// <param name="StatusCode">The response status code.</param>
+    /// <param name="CompletionDate">When the response that filled the cache completed (UTC).</param>
+    public sealed record CachedResponse<T>(T Value, HttpStatusCode StatusCode, DateTime CompletionDate);
+
+    /// <summary>
+    /// Thrown inside the cache factory so an unsuccessful response is returned to its callers
+    /// without being cached.
+    /// </summary>
+    private sealed class UncacheableResponseException<T>(HttpRequestResult<T> result) : Exception("The response was not cacheable.")
+    {
+        public HttpRequestResult<T> Result { get; } = result;
+    }
 
     /// <summary>
     /// Generates a unique cache key for a request based on method, URL, and relevant headers.
@@ -37,11 +63,12 @@ public sealed class HttpRequestResultServiceCache(
     /// - Request URL
     /// - Authentication provider name (if present)
     /// - Non-sensitive headers (Authorization excluded)
-    /// 
+    /// - The response type, so the same URL read as two types does not share an entry
+    ///
     /// This prevents cache collisions where different requests to the same URL
     /// would incorrectly share cached responses.
     /// </remarks>
-    private string GenerateCacheKey<T>(HttpRequestResult<T> request)
+    private static string GenerateCacheKey<T>(HttpRequestResult<T> request)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -67,7 +94,7 @@ public sealed class HttpRequestResultServiceCache(
         {
             var relevantHeaders = request.RequestHeaders
                 .Where(h => !h.Key.Equals("Authorization", StringComparison.OrdinalIgnoreCase))
-                .OrderBy(h => h.Key);
+                .OrderBy(h => h.Key, StringComparer.Ordinal);
 
             foreach (var header in relevantHeaders)
             {
@@ -76,6 +103,16 @@ public sealed class HttpRequestResultServiceCache(
                 keyBuilder.Append(':');
                 keyBuilder.Append(header.Value);
             }
+        }
+
+        keyBuilder.Append("|Type:");
+        keyBuilder.Append(typeof(T).FullName);
+
+        // Entries written with caller-supplied JSON metadata are stored as bytes, so they get their
+        // own key rather than colliding with the reflection-serialized entry for the same type.
+        if (request.ResponseTypeInfo is not null)
+        {
+            keyBuilder.Append("|Json:TypeInfo");
         }
 
         return keyBuilder.ToString();
@@ -102,20 +139,20 @@ public sealed class HttpRequestResultServiceCache(
     {
         ArgumentNullException.ThrowIfNull(statusCall);
 
+        if (statusCall.CacheDurationMinutes <= 0)
+        {
+            return await _service.HttpSendRequestResultAsync(statusCall, memberName, filePath, lineNumber, ct).ConfigureAwait(false);
+        }
+
         var stopwatch = Stopwatch.StartNew();
-
-        // Generate composite cache key to prevent collisions
         var cacheKey = GenerateCacheKey(statusCall);
-
-        // Store the operation name for consistent logging
-        string operationName = $"Cached HTTP {statusCall.RequestMethod.Method}";
-        string correlationId = statusCall.CorrelationId;
+        var correlationId = statusCall.CorrelationId;
+        var cacheDuration = TimeSpan.FromMinutes(statusCall.CacheDurationMinutes);
 
         // Warn about caching POST/PUT/PATCH requests - generally not recommended
-        if (statusCall.CacheDurationMinutes > 0 &&
-            (statusCall.RequestMethod == HttpMethod.Post ||
-             statusCall.RequestMethod == HttpMethod.Put ||
-             statusCall.RequestMethod == HttpMethod.Patch))
+        if (statusCall.RequestMethod == HttpMethod.Post ||
+            statusCall.RequestMethod == HttpMethod.Put ||
+            statusCall.RequestMethod == HttpMethod.Patch)
         {
             _logger.LogWarning(
                 "Caching {Method} requests is generally not recommended as they may have side effects [CorrelationId: {CorrelationId}]",
@@ -123,126 +160,133 @@ public sealed class HttpRequestResultServiceCache(
                 correlationId);
         }
 
-        // Log the beginning of the request processing
-        _logger.LogDebug(
-            "Processing {Operation} request, checking cache for {CacheKey} [CorrelationId: {CorrelationId}]",
-            operationName,
-            LoggingUtility.SanitizeUrl(cacheKey),
-            correlationId);
+        // Set only when this caller's request is the one that reaches the backend.
+        var fetchedByThisCaller = false;
 
-        // Check if we should try to use the cache
-        if (statusCall.CacheDurationMinutes > 0)
+        var entryOptions = new HybridCacheEntryOptions { Expiration = cacheDuration, LocalCacheExpiration = cacheDuration };
+
+        try
         {
-            try
+            async ValueTask<HttpRequestResult<T>> FetchAsync(CancellationToken cancel)
             {
-                if (_cache.TryGetValue(cacheKey, out HttpRequestResult<T>? cachedResult))
+                fetchedByThisCaller = true;
+                var fresh = await _service.HttpSendRequestResultAsync(statusCall, memberName, filePath, lineNumber, cancel).ConfigureAwait(false);
+
+                if (fresh.ResponseResults is null || !IsSuccess(fresh.StatusCode))
                 {
-                    if (cachedResult != null && cachedResult.ResponseResults != null)
-                    {
-                        stopwatch.Stop();
-
-                        // Add context to the cached result
-                        cachedResult.RequestContext["CacheHit"] = true;
-                        cachedResult.RequestContext["CacheAge"] = cachedResult.ResultAge;
-
-                        _logger.LogInformation(
-                            "Cache hit for {Operation} request {CacheKey}, returning cached response from {CacheAge} [CorrelationId: {CorrelationId}]",
-                            operationName,
-                            LoggingUtility.SanitizeUrl(cacheKey),
-                            cachedResult.ResultAge,
-                            correlationId);
-
-                        return cachedResult;
-                    }
+                    // Exceptions are not cached, so a failure is returned without being stored.
+                    throw new UncacheableResponseException<T>(fresh);
                 }
 
-                _logger.LogDebug(
-                    "Cache miss for {Operation} request {CacheKey}, proceeding with actual request [CorrelationId: {CorrelationId}]",
-                    operationName,
-                    LoggingUtility.SanitizeUrl(cacheKey),
-                    correlationId);
+                return fresh;
             }
-            catch (Exception ex)
+
+            CachedResponse<T> cached;
+            if (statusCall.ResponseTypeInfo is { } typeInfo)
             {
-                // Create context data for logging
-                var contextData = new Dictionary<string, object>
-                {
-                    ["CacheKey"] = LoggingUtility.SanitizeUrl(cacheKey),
-                    ["CacheDurationMinutes"] = statusCall.CacheDurationMinutes
-                };
-
-                // Log the error with rich context
-                ErrorHandlingUtility.LogException(
-                    ex,
-                    _logger,
-                    "Cache Read Operation",
-                    correlationId,
-                    contextData);
-
-                _logger.LogWarning(
-                    "Failed to read from cache, proceeding with actual request [CorrelationId: {CorrelationId}]",
-                    correlationId);
+                // HybridCache serializes byte[] without reflection; the payload is written and read
+                // with the caller's metadata, and every reader gets its own copy.
+                var bytes = await _cache.GetOrCreateAsync(
+                    cacheKey,
+                    async cancel => ToBytes(await FetchAsync(cancel).ConfigureAwait(false), typeInfo),
+                    entryOptions,
+                    cancellationToken: ct).ConfigureAwait(false);
+                cached = FromBytes(bytes, typeInfo);
             }
-        }
-
-        // If the result is not cached, make the actual HTTP request using the wrapped service
-        statusCall = await _service.HttpSendRequestResultAsync(
-            statusCall, memberName, filePath, lineNumber, ct).ConfigureAwait(false);
-
-        statusCall.CompletionDate = DateTime.UtcNow;
-
-        // If caching is enabled and the request was successful, cache the result
-        if (statusCall.CacheDurationMinutes > 0 && statusCall.ResponseResults != null)
-        {
-            try
+            else
             {
-                var cacheDuration = TimeSpan.FromMinutes(statusCall.CacheDurationMinutes);
+                cached = await GetOrCreateWithReflectionAsync(cacheKey, FetchAsync, entryOptions, ct).ConfigureAwait(false);
+            }
 
-                _cache.Set(cacheKey, statusCall, cacheDuration);
+            statusCall.ResponseResults = cached.Value;
+            statusCall.StatusCode = cached.StatusCode;
+            statusCall.RequestContext["CacheHit"] = !fetchedByThisCaller;
 
-                _logger.LogDebug(
-                    "Cached {Operation} response for {CacheKey} with duration {CacheDuration} minutes [CorrelationId: {CorrelationId}]",
-                    operationName,
-                    LoggingUtility.SanitizeUrl(cacheKey),
-                    statusCall.CacheDurationMinutes,
-                    correlationId);
-
-                // Add caching context to the result
+            if (fetchedByThisCaller)
+            {
                 statusCall.RequestContext["CacheStored"] = true;
                 statusCall.RequestContext["CacheDuration"] = cacheDuration;
             }
-            catch (Exception ex)
+            else
             {
-                // Create context data for logging
-                var contextData = new Dictionary<string, object>
-                {
-                    ["CacheKey"] = LoggingUtility.SanitizeUrl(cacheKey),
-                    ["CacheDurationMinutes"] = statusCall.CacheDurationMinutes,
-                    ["ResponseStatus"] = statusCall.StatusCode
-                };
+                statusCall.CompletionDate = DateTime.UtcNow;
+                statusCall.RequestContext["CacheAge"] = DateTime.UtcNow - cached.CompletionDate;
 
-                // Log the error with rich context
-                ErrorHandlingUtility.LogException(
-                    ex,
-                    _logger,
-                    "Cache Write Operation",
-                    correlationId,
-                    contextData);
-
-                _logger.LogWarning(
-                    "Failed to store result in cache, but returning the successful response [CorrelationId: {CorrelationId}]",
+                _logger.LogInformation(
+                    "Cache hit for {Method} request {CacheKey} [CorrelationId: {CorrelationId}]",
+                    statusCall.RequestMethod.Method,
+                    LoggingUtility.SanitizeUrl(cacheKey),
                     correlationId);
-
-                // Add caching context to the result
-                statusCall.RequestContext["CacheStored"] = false;
-                statusCall.RequestContext["CacheError"] = ex.Message;
             }
         }
+        catch (UncacheableResponseException<T> uncacheable)
+        {
+            // This caller's own request failed, or it was waiting on another caller's request that
+            // failed. Either way the outcome is copied onto this caller's own result object.
+            CopyOutcome(uncacheable.Result, statusCall);
+            statusCall.RequestContext["CacheHit"] = false;
+            statusCall.RequestContext["CacheStored"] = false;
+        }
 
-        // Record the total time spent in this cache wrapper
         stopwatch.Stop();
         statusCall.RequestContext["CacheLayerDurationMs"] = stopwatch.ElapsedMilliseconds;
-
         return statusCall;
+    }
+
+    private static bool IsSuccess(HttpStatusCode statusCode) => (int)statusCode is >= 200 and < 300;
+
+    // HybridCache's default serializer for CachedResponse<T> uses reflection-based System.Text.Json.
+    [RequiresUnreferencedCode("HybridCache serializes the cached response with reflection-based System.Text.Json.")]
+    [RequiresDynamicCode("HybridCache serializes the cached response with reflection-based System.Text.Json.")]
+    private async ValueTask<CachedResponse<T>> GetOrCreateWithReflectionAsync<T>(
+        string cacheKey,
+        Func<CancellationToken, ValueTask<HttpRequestResult<T>>> fetchAsync,
+        HybridCacheEntryOptions entryOptions,
+        CancellationToken ct)
+    {
+        return await _cache.GetOrCreateAsync(
+            cacheKey,
+            async cancel =>
+            {
+                var fresh = await fetchAsync(cancel).ConfigureAwait(false);
+                return new CachedResponse<T>(fresh.ResponseResults!, fresh.StatusCode, fresh.CompletionDate ?? DateTime.UtcNow);
+            },
+            entryOptions,
+            cancellationToken: ct).ConfigureAwait(false);
+    }
+
+    // Byte layout: status code (int32), completion date ticks (int64), then the JSON payload.
+    private const int HeaderLength = sizeof(int) + sizeof(long);
+
+    private static byte[] ToBytes<T>(HttpRequestResult<T> fresh, JsonTypeInfo<T> typeInfo)
+    {
+        var json = JsonSerializer.SerializeToUtf8Bytes(fresh.ResponseResults!, typeInfo);
+        var bytes = new byte[HeaderLength + json.Length];
+        BinaryPrimitives.WriteInt32LittleEndian(bytes, (int)fresh.StatusCode);
+        BinaryPrimitives.WriteInt64LittleEndian(bytes.AsSpan(sizeof(int)), (fresh.CompletionDate ?? DateTime.UtcNow).ToUniversalTime().Ticks);
+        json.CopyTo(bytes, HeaderLength);
+        return bytes;
+    }
+
+    private static CachedResponse<T> FromBytes<T>(byte[] bytes, JsonTypeInfo<T> typeInfo)
+    {
+        var statusCode = (HttpStatusCode)BinaryPrimitives.ReadInt32LittleEndian(bytes);
+        var completionDate = new DateTime(BinaryPrimitives.ReadInt64LittleEndian(bytes.AsSpan(sizeof(int))), DateTimeKind.Utc);
+        var value = JsonSerializer.Deserialize(bytes.AsSpan(HeaderLength), typeInfo)!;
+        return new CachedResponse<T>(value, statusCode, completionDate);
+    }
+
+    private static void CopyOutcome<T>(HttpRequestResult<T> source, HttpRequestResult<T> target)
+    {
+        if (ReferenceEquals(source, target))
+        {
+            return;
+        }
+
+        target.StatusCode = source.StatusCode;
+        target.ResponseResults = source.ResponseResults;
+        target.CompletionDate = source.CompletionDate;
+        target.ElapsedMilliseconds = source.ElapsedMilliseconds;
+        target.ErrorList.AddRange(source.ErrorList);
     }
 }

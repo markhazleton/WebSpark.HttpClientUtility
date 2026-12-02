@@ -209,7 +209,7 @@ var request = new HttpRequestResult<Data>
 {
     RequestPath = "https://api.example.com/secure/data",
     RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = new BearerTokenAuthenticationProvider("your-token")
+    AuthenticationProvider = new BearerTokenAuthenticationProvider("your-token", loggerFactory.CreateLogger<BearerTokenAuthenticationProvider>())
 };
 ```
 
@@ -227,7 +227,7 @@ if (result.IsSuccessStatusCode)
 }
 else
 {
-    Console.WriteLine($"Error {result.StatusCode}: {result.ResponseContent}");
+    Console.WriteLine($"Error {result.StatusCode}: {string.Join(", ", result.ErrorList)}");
 }
 ```
 
@@ -237,7 +237,7 @@ else
 var result = await _httpService.HttpSendRequestResultAsync(request);
 
 Console.WriteLine($"Status Code: {result.StatusCode}");
-Console.WriteLine($"Duration: {result.RequestDuration}ms");
+Console.WriteLine($"Duration: {result.RequestDurationMilliseconds}ms");
 Console.WriteLine($"Correlation ID: {result.CorrelationId}");
 Console.WriteLine($"Response Headers: {result.ResponseHeaders}");
 ```
@@ -321,7 +321,7 @@ var result2 = await _httpService.HttpSendRequestResultAsync(request);
 
 ```csharp
 var result = await _httpService.HttpSendRequestResultAsync(request);
-Console.WriteLine($"Request took {result.RequestDuration}ms");
+Console.WriteLine($"Request took {result.RequestDurationMilliseconds}ms");
 ```
 
 ### Track batch progress

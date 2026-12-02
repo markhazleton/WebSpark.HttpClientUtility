@@ -116,42 +116,36 @@
 <pre><code class="language-csharp">public interface IHttpRequestResultService
 {
     Task&lt;HttpRequestResult&lt;T&gt;&gt; HttpSendRequestResultAsync&lt;T&gt;(
-        HttpRequestResult&lt;T&gt; request,
-        CancellationToken cancellationToken = default);
+        HttpRequestResult&lt;T&gt; httpSendResults,
+        [CallerMemberName] string memberName = &quot;&quot;,
+        [CallerFilePath] string filePath = &quot;&quot;,
+        [CallerLineNumber] int lineNumber = 0,
+        CancellationToken ct = default);
 }
 </code></pre>
-<p><strong>Methods:</strong></p>
-<ul>
-<li><code>HttpSendRequestResultAsync&lt;T&gt;</code> - Sends an HTTP request and returns a typed result</li>
-</ul>
+<p>The method is annotated <code>[RequiresUnreferencedCode]</code>: responses are read with reflection-based System.Text.Json. For trimmed and Native AOT apps, use the <code>JsonTypeInfo&lt;T&gt;</code> overload below.</p>
+<h3>HttpRequestResultServiceJsonExtensions</h3>
+<pre><code class="language-csharp">public static class HttpRequestResultServiceJsonExtensions
+{
+    // Reads (and caches) the response with source-generated metadata instead of reflection
+    public static Task&lt;HttpRequestResult&lt;T&gt;&gt; HttpSendRequestResultAsync&lt;T&gt;(
+        this IHttpRequestResultService service,
+        HttpRequestResult&lt;T&gt; httpSendResults,
+        JsonTypeInfo&lt;T&gt; responseTypeInfo,
+        [CallerMemberName] string memberName = &quot;&quot;,
+        [CallerFilePath] string filePath = &quot;&quot;,
+        [CallerLineNumber] int lineNumber = 0,
+        CancellationToken ct = default);
+}
+</code></pre>
+<pre><code class="language-csharp">[JsonSerializable(typeof(WeatherData))]
+internal partial class AppJsonContext : JsonSerializerContext;
+
+var result = await http.HttpSendRequestResultAsync(request, AppJsonContext.Default.WeatherData);
+</code></pre>
 <h2>Core classes</h2>
 <h3>HttpRequestResult&lt;T&gt;</h3>
-<p>Represents an HTTP request and its response.</p>
-<pre><code class="language-csharp">public class HttpRequestResult&lt;T&gt;
-{
-    // Request Properties
-    public string RequestPath { get; set; }
-    public HttpMethod RequestMethod { get; set; }
-    public object? RequestBody { get; set; }
-    public Dictionary&lt;string, string&gt;? RequestHeaders { get; set; }
-    public string? CorrelationId { get; set; }
-    
-    // Caching
-    public int CacheDurationMinutes { get; set; }
-    
-    // Authentication
-    public IAuthenticationProvider? AuthenticationProvider { get; set; }
-    
-    // Response Properties (populated after request)
-    public T? ResponseResults { get; set; }
-    public string? ResponseContent { get; set; }
-    public HttpStatusCode StatusCode { get; set; }
-    public bool IsSuccessStatusCode { get; set; }
-    public long RequestDuration { get; set; }
-    public Dictionary&lt;string, IEnumerable&lt;string&gt;&gt;? ResponseHeaders { get; set; }
-}
-</code></pre>
-<p><strong>Key Properties:</strong></p>
+<p>Represents an HTTP request and, after it is sent, its outcome. Failures come back as values (<code>StatusCode</code>, <code>ErrorList</code>), not exceptions.</p>
 <table>
 <thead>
 <tr>
@@ -169,42 +163,42 @@
 <tr>
 <td><code>RequestMethod</code></td>
 <td><code>HttpMethod</code></td>
-<td>HTTP method (GET, POST, PUT, DELETE, etc.)</td>
+<td>HTTP method (default GET)</td>
 </tr>
 <tr>
 <td><code>RequestBody</code></td>
-<td><code>object?</code></td>
-<td>Request body object (serialized to JSON)</td>
+<td><code>StringContent?</code></td>
+<td>Request body</td>
 </tr>
 <tr>
 <td><code>RequestHeaders</code></td>
 <td><code>Dictionary&lt;string, string&gt;?</code></td>
-<td>Custom headers to include</td>
+<td>Extra headers</td>
 </tr>
 <tr>
 <td><code>CorrelationId</code></td>
-<td><code>string?</code></td>
-<td>Tracking ID (auto-generated if not provided)</td>
+<td><code>string</code></td>
+<td>Sent as <code>X-Correlation-ID</code>; generated if not set</td>
 </tr>
 <tr>
 <td><code>CacheDurationMinutes</code></td>
 <td><code>int</code></td>
-<td>Cache duration in minutes (0 = no cache)</td>
+<td>Cache duration when caching is enabled (default 1; 0 or less = not cached)</td>
 </tr>
 <tr>
 <td><code>AuthenticationProvider</code></td>
 <td><code>IAuthenticationProvider?</code></td>
-<td>Authentication provider</td>
+<td>Applied on the wire, on every attempt</td>
+</tr>
+<tr>
+<td><code>IsDebugEnabled</code></td>
+<td><code>bool</code></td>
+<td>Logs the request body at Debug level</td>
 </tr>
 <tr>
 <td><code>ResponseResults</code></td>
 <td><code>T?</code></td>
-<td>Deserialized response object</td>
-</tr>
-<tr>
-<td><code>ResponseContent</code></td>
-<td><code>string?</code></td>
-<td>Raw response content</td>
+<td>Deserialized response</td>
 </tr>
 <tr>
 <td><code>StatusCode</code></td>
@@ -214,58 +208,86 @@
 <tr>
 <td><code>IsSuccessStatusCode</code></td>
 <td><code>bool</code></td>
-<td>True if status code is 2xx</td>
+<td>True for 2xx</td>
 </tr>
 <tr>
-<td><code>RequestDuration</code></td>
+<td><code>ErrorList</code></td>
+<td><code>List&lt;string&gt;</code></td>
+<td>Errors collected while sending or deserializing</td>
+</tr>
+<tr>
+<td><code>ElapsedMilliseconds</code> / <code>RequestDurationMilliseconds</code></td>
 <td><code>long</code></td>
-<td>Request duration in milliseconds</td>
+<td>Request duration</td>
+</tr>
+<tr>
+<td><code>CompletionDate</code></td>
+<td><code>DateTime?</code></td>
+<td>When the request completed (UTC)</td>
+</tr>
+<tr>
+<td><code>RequestContext</code></td>
+<td><code>Dictionary&lt;string, object&gt;</code></td>
+<td>Diagnostics such as <code>CacheHit</code>, <code>CacheAge</code>, <code>RetryCount</code> (set only when a retry happened)</td>
 </tr>
 </tbody>
 </table>
 <h2>Service registration extensions</h2>
 <h3>ServiceCollectionExtensions</h3>
-<p>Extension methods for configuring services.</p>
 <pre><code class="language-csharp">public static class ServiceCollectionExtensions
 {
-    // Basic registration
-    public static IServiceCollection AddHttpClientUtility(
-        this IServiceCollection services);
+    public const string HttpClientName = &quot;WebSparkHttpClient&quot;;
+    public const string ResiliencePipelineName = &quot;WebSparkResilience&quot;;
 
-    // With configuration
+    public static IServiceCollection AddHttpClientUtility(this IServiceCollection services);
+
     public static IServiceCollection AddHttpClientUtility(
         this IServiceCollection services,
         Action&lt;HttpClientUtilityOptions&gt; configure);
 
-    // Quick setups
-    public static IServiceCollection AddHttpClientUtilityWithCaching(
-        this IServiceCollection services);
+    // Also configures the library's HttpClient (add handlers, change the timeout, ...)
+    public static IServiceCollection AddHttpClientUtility(
+        this IServiceCollection services,
+        Action&lt;HttpClientUtilityOptions&gt; configure,
+        Action&lt;IHttpClientBuilder&gt;? configureClient);
 
-    public static IServiceCollection AddHttpClientUtilityWithAllFeatures(
-        this IServiceCollection services);
+    // Quick setups
+    public static IServiceCollection AddHttpClientUtilityWithCaching(this IServiceCollection services);
+    public static IServiceCollection AddHttpClientUtilityWithResilience(
+        this IServiceCollection services, int maxRetries = 3, double retryDelaySeconds = 1);
+    public static IServiceCollection AddHttpClientUtilityWithAllFeatures(this IServiceCollection services);
 }
 </code></pre>
+<p>Registration is additive and idempotent: calling <code>AddHttpClientUtility</code> twice does not add a second resilience handler. The effective <code>HttpClientUtilityOptions</code> is registered as a singleton.</p>
 <h3>HttpClientUtilityOptions</h3>
-<p>Configuration options for the library.</p>
 <pre><code class="language-csharp">public class HttpClientUtilityOptions
 {
-    public bool EnableCaching { get; set; } = false;
-    public bool EnableResilience { get; set; } = false;
-    public bool EnableTelemetry { get; set; } = false;
+    public bool EnableCaching { get; set; } = false;      // HybridCache layer
+    public bool EnableResilience { get; set; } = false;   // retry + circuit breaker handler
+    public bool EnableTelemetry { get; set; } = true;     // timing and logging layer
+    public bool UseNewtonsoftJson { get; set; } = false;  // IStringConverter implementation
     public bool EnableBatchExecution { get; set; } = false;
     public HttpRequestResultPollyOptions ResilienceOptions { get; set; }
 }
 </code></pre>
 <h3>HttpRequestResultPollyOptions</h3>
-<p>Resilience configuration options.</p>
+<p>Resilience settings (the type and configuration section keep this name for compatibility). Values from the <code>HttpRequestResultPollyOptions</code> configuration section are applied first; the <code>configure</code> callback wins.</p>
 <pre><code class="language-csharp">public class HttpRequestResultPollyOptions
 {
-    public int MaxRetryAttempts { get; set; } = 3;
-    public TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(1);
-    public int CircuitBreakerThreshold { get; set; } = 5;
-    public TimeSpan CircuitBreakerDuration { get; set; } = TimeSpan.FromSeconds(30);
+    public int MaxRetryAttempts { get; set; }          // default 3; 0 disables retries
+    public TimeSpan RetryDelay { get; set; }           // default 1s; exponential backoff with jitter
+    public int CircuitBreakerThreshold { get; set; }   // default 5 failures in 30s; minimum 2
+    public TimeSpan CircuitBreakerDuration { get; set; } // default 30s; minimum 500 ms
 }
 </code></pre>
+<h2>Testing package</h2>
+<pre><code class="language-csharp">// WebSpark.HttpClientUtility.Testing
+public static IServiceCollection UseFakeHttpResponseHandler(
+    this IServiceCollection services,
+    FakeHttpResponseHandler handler,
+    string clientName = ServiceCollectionExtensions.HttpClientName);
+</code></pre>
+<p>Replaces only the network handler of the library's <code>HttpClient</code>; resilience, authentication, caching and your handlers still run.</p>
 <h2>Batch execution</h2>
 <h3>IBatchExecutionService</h3>
 <p>Main orchestrator interface for batch execution.</p>
@@ -513,7 +535,7 @@ var queryString = queryParams.ToQueryString(); // &quot;?page=1&amp;pageSize=50&
 <ul>
 <li><strong>Package name</strong>: <code>WebSpark.HttpClientUtility</code></li>
 <li><strong>Current version</strong>: 2.5.1</li>
-<li><strong>Downloads</strong>: 6.8K</li>
+<li><strong>Downloads</strong>: 6.9K</li>
 </ul>
 <h2>Source code</h2>
 <p>View the complete source code and contribute on <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility">GitHub</a>.</p>

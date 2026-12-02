@@ -7,11 +7,77 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Planned as **3.0.0**: the HTTP pipeline is rebuilt on `IHttpClientFactory` handlers,
+`Microsoft.Extensions.Http.Resilience` and `HybridCache`. Most code compiles unchanged; see
+"Upgrading from v2.x to v3.0" in the README.
+
+### Breaking
+
+Removed or changed public API (each entry is recorded in `CompatibilitySuppressions.xml`):
+
+- Removed `HttpRequestResultServicePolly` (CP0001) and the direct `Polly` package reference. The
+  decorator wrapped a service that returns failures as values, so it never saw anything to retry,
+  and it was rebuilt per DI scope, so its circuit breaker reset on every web request. Resilience now
+  runs inside the library's `HttpClient`; use `EnableResilience = true`.
+- `HttpRequestResultServiceCache` constructor takes `HybridCache` instead of `IMemoryCache` (CP0002).
+
+Behavior changes:
+
+- Only successful (2xx) responses with a body are cached. The cache key now includes the response
+  type, so one URL read as two types no longer shares an entry.
+- Cache hits return a separate result object per caller, with the caller's own correlation ID and
+  `RequestContext`, and a copy of the payload. Previously every caller shared one mutable object.
+- `RequestContext` keys `MaxRetries`, `CircuitState` and `FinalCircuitState` are no longer set.
+  `RetryCount` is kept and is present only when a retry happened.
+- The circuit breaker is ratio-based: `CircuitBreakerThreshold` is the number of requests in a
+  30-second window that must all fail (minimum 2); `CircuitBreakerDuration` minimum is 500 ms.
+- Retries use exponential backoff with jitter from `RetryDelay` (was a fixed delay).
+- The default `User-Agent` is `WebSpark.HttpClientUtility/{version}` (was a 2017 Chrome string), and
+  `Accept-Language: en-US` is no longer added.
+- `AddWebSparkOpenTelemetry()` no longer sets `service.name` (it set "WebSpark.HttpClientUtility"
+  with a hard-coded version "1.0.9"). The host application names itself.
+
+### Added
+
+- `AddHttpClientUtility(configure, configureClient)` overload exposing the library's
+  `IHttpClientBuilder` (client name `ServiceCollectionExtensions.HttpClientName`), so applications can
+  add their own handlers. Calling `AddHttpClientUtility` more than once does not stack handlers.
+- `AuthenticationHandler`, which applies `HttpRequestResult<T>.AuthenticationProvider` on every
+  attempt. Previously the provider was only used in the cache key and never added credentials.
+- `HttpRequestResultServiceJsonExtensions.HttpSendRequestResultAsync(request, JsonTypeInfo<T>)` and
+  a `StreamingHelper.ProcessResponseAsync` overload taking `JsonTypeInfo<T>`: responses are read and
+  cached with source-generated metadata instead of reflection.
+- Testing package: `services.UseFakeHttpResponseHandler(fake)` replaces only the network handler of
+  the library's client, so tests exercise the real retries, authentication and caching.
+
+### Changed
+
+- Resilience uses `Microsoft.Extensions.Http.Resilience` 10.11.1 (retry and circuit breaker on the
+  named client, shared across DI scopes).
+- Caching uses `Microsoft.Extensions.Caching.Hybrid` 10.11.1: concurrent misses for one key make a
+  single backend call, and a registered `IDistributedCache` becomes a second tier.
+- Responses are read with `HttpCompletionOption.ResponseHeadersRead` and disposed, so large bodies
+  are deserialized from the network stream instead of being buffered first.
+- One shared `JsonSerializerOptions` instance for responses; static `ActivitySource`s.
+- Request bodies are logged only when `IsDebugEnabled` is set, and are no longer rebuilt as
+  `StringContent` (which broke multipart, stream and binary bodies).
+- `CurlCommandSaver` serializes its records with a source-generated context (no reflection).
+- NuGet packages consolidated on the .NET 10 line with central package management
+  (`Directory.Packages.props`); OpenTelemetry stays on 1.20.x, the last line with net8.0 and net9.0
+  builds.
+
 ### Fixed
 
 - `AddHttpClientCrawler()` no longer replaces the application's `IHttpRequestResultService`. Previously it removed every existing registration, so apps that also called `AddHttpClientUtility()` silently lost caching, resilience and telemetry for all HTTP calls. `SiteCrawler` now uses its own pipeline, registered as a keyed service (`ServiceCollectionExtensions.SiteCrawlerServiceKey`) on the redirect-following `SiteCrawler` client. A default `IHttpRequestResultService` is still added when none is registered.
 - `AddHttpClientCrawler()` no longer writes diagnostic banners to the console on every DI scope.
 - Removed an unused crawler handler factory that disabled HTTPS certificate validation.
+- The crawler's `HttpClient` applies the request's `AuthenticationProvider`.
+- `HttpClient:StreamingThreshold` falls back to its documented 10 MB default when not set.
+  Previously a missing key meant 0, so every response took the streaming path.
+- Testing package: `ThenOnNextRequest()` sequences return responses in order (the second response
+  was an empty 200); each response gets its own copy of the configured content (a second call
+  failed once the first response was disposed); the fake is thread-safe. The package is now part
+  of the solution and built in CI.
 
 ## [2.5.1] - 2026-05-18
 

@@ -117,35 +117,42 @@
 <li><strong>Resilience:</strong> retries and circuit breakers built in</li>
 <li><strong>Caching:</strong> response caching with minimal configuration</li>
 <li><strong>Observability:</strong> telemetry and distributed tracing</li>
-<li><strong>Testing:</strong> a mock service for unit tests</li>
+<li><strong>Testing:</strong> the <code>WebSpark.HttpClientUtility.Testing</code> package fakes the network while the real pipeline runs</li>
 </ul>
 <h2>Architecture</h2>
-<p>The library uses a <strong>decorator pattern</strong> to compose features. This design allows you to:</p>
+<p>Features are composed as a <strong>pipeline</strong> with two kinds of layer:</p>
 <ul>
-<li>Enable only the features you need</li>
-<li>Maintain clean separation of concerns</li>
-<li>Extend with custom decorators</li>
-<li>Test each layer independently</li>
+<li><strong>Result-level layers</strong> (telemetry, caching) wrap <code>IHttpRequestResultService</code> and work with the typed result.</li>
+<li><strong>Transport layers</strong> (retries, circuit breaking, authentication) are handlers inside the library's <code>HttpClient</code>, so they see every attempt and every real status code.</li>
 </ul>
-<h3>Decorator chain</h3>
-<pre><code>User Code
+<p>This lets you enable only what you need, add your own handlers to the same client, and test each behavior through a real <code>HttpClient</code>.</p>
+<h3>Request pipeline</h3>
+<pre><code>User code
     ↓
-IHttpRequestResultService (Interface)
+IHttpRequestResultService
     ↓
-HttpRequestResultServiceTelemetry (Optional - Outermost)
+HttpRequestResultServiceTelemetry   result level (optional, outermost)
     ↓
-HttpRequestResultServicePolly (Optional - Resilience)
+HttpRequestResultServiceCache       result level, HybridCache (optional)
     ↓
-HttpRequestResultServiceCache (Optional - Caching)
+HttpRequestResultService            builds the request, sends it, deserializes
     ↓
-HttpRequestResultService (Base - Core HTTP)
+HttpClient &quot;WebSparkHttpClient&quot;     from IHttpClientFactory
+    ↓
+Resilience handler                  retry + circuit breaker (optional)
+    ↓
+AuthenticationHandler               applies the request's provider on every attempt
+    ↓
+Your handlers                       added through configureClient
+    ↓
+Network
 </code></pre>
-<p>Each decorator wraps the layer below it, adding functionality while maintaining the same interface.</p>
+<p>Why is resilience a handler and not a decorator? The base service returns failures as values instead of throwing them, so a retry wrapped around it would never see anything to retry.</p>
 <h2>Technology stack</h2>
 <ul>
 <li><strong>Frameworks</strong>: .NET 8, .NET 9, .NET 10</li>
-<li><strong>Resilience</strong>: Polly for retry and circuit breaker patterns</li>
-<li><strong>Caching</strong>: Microsoft.Extensions.Caching.Memory</li>
+<li><strong>Resilience</strong>: Microsoft.Extensions.Http.Resilience (retry and circuit breaker, built on Polly v8)</li>
+<li><strong>Caching</strong>: Microsoft.Extensions.Caching.Hybrid (HybridCache)</li>
 <li><strong>Telemetry</strong>: OpenTelemetry with OTLP support</li>
 <li><strong>Testing</strong>: MSTest with Moq for mocking</li>
 </ul>
@@ -248,9 +255,9 @@ copies or substantial portions of the Software.
 </ul>
 <h3>Built with</h3>
 <ul>
-<li><a href="https://github.com/App-vNext/Polly">Polly</a> - Resilience and transient-fault-handling library</li>
+<li><a href="https://learn.microsoft.com/dotnet/core/resilience/http-resilience">Microsoft.Extensions.Http.Resilience</a> - Resilience handlers for HttpClient, built on <a href="https://github.com/App-vNext/Polly">Polly</a></li>
 <li><a href="https://opentelemetry.io/">OpenTelemetry</a> - Observability framework</li>
-<li><a href="https://docs.microsoft.com/en-us/dotnet/core/extensions/caching">Microsoft.Extensions.Caching</a> - Caching abstractions</li>
+<li><a href="https://learn.microsoft.com/aspnet/core/performance/caching/hybrid">HybridCache</a> - In-memory and distributed caching with stampede protection</li>
 <li><a href="https://github.com/microsoft/testfx">MSTest</a> - Testing framework</li>
 </ul>
 <h2>Acknowledgments</h2>
@@ -274,7 +281,7 @@ copies or substantial portions of the Software.
 <h2>Statistics</h2>
 <ul>
 <li><strong>Version</strong>: 2.5.1</li>
-<li><strong>Total downloads</strong>: 6.8K</li>
+<li><strong>Total downloads</strong>: 6.9K</li>
 <li><strong>Target frameworks</strong>: .NET 8, .NET 9, .NET 10</li>
 <li><strong>Tests</strong>: automated suite on .NET 8, .NET 9 and .NET 10</li>
 <li><strong>License</strong>: MIT</li>

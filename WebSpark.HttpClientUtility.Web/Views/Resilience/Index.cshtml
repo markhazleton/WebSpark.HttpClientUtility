@@ -1,10 +1,10 @@
 @{
-    ViewData["Title"] = "Resilience with Polly";
+    ViewData["Title"] = "Resilience";
 }
 
 <header class="page-header">
     <p class="eyebrow">Reliability and speed</p>
-    <h1>Resilience with Polly</h1>
+    <h1>Resilience</h1>
     <p class="lead">
         Retries and circuit breakers keep a flaky dependency from becoming an outage. Configure them once and
         every request gets the same protection.
@@ -76,7 +76,7 @@
         <ul class="mb-0">
             <li><strong>No crash:</strong> errors come back as data, not unhandled exceptions.</li>
             <li><strong>Structured detail:</strong> failures land in <code>ErrorList</code> with a correlation ID.</li>
-            <li><strong>Retry behavior:</strong> see where retries apply when Polly is configured.</li>
+            <li><strong>Retry behavior:</strong> a 400 is returned at once; retrying would not change it.</li>
             <li><strong>Faster debugging:</strong> correlation IDs and error detail point straight at the cause.</li>
         </ul>
     </div>
@@ -90,12 +90,12 @@
             <div class="benefit">
                 <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
                 <h3>Retry policy</h3>
-                <p class="mb-2">Retries failed requests with a configurable delay and backoff.</p>
+                <p class="mb-2">Retries transient failures with exponential backoff.</p>
                 <ul>
                     <li>Exponential backoff</li>
                     <li>Jitter to avoid synchronized retries</li>
                     <li>A maximum attempt count</li>
-                    <li>Transient failures only: 5xx errors and timeouts</li>
+                    <li>Transient failures only: 5xx, 408, 429 and network errors</li>
                 </ul>
                 <p class="small mb-0">
                     <strong>Note:</strong> 400-series client errors are usually not retried, because sending the same
@@ -109,7 +109,7 @@
                 <h3>Circuit breaker</h3>
                 <p class="mb-2">Stops calling a failing service so the failure does not spread.</p>
                 <ul>
-                    <li>Opens after a failure threshold</li>
+                    <li>Opens when every request in a 30-second window fails</li>
                     <li>Recovers on its own</li>
                     <li>Configurable open duration</li>
                     <li>Protects downstream services</li>
@@ -126,74 +126,56 @@
 <section class="section-gap" aria-labelledby="config-title">
     <p class="eyebrow">In your code</p>
     <h2 id="config-title" class="section-title">Configure once in Program.cs</h2>
-    <pre class="code-block"><code>// Configure Polly options
-var pollyOptions = new HttpRequestResultPollyOptions
+    <p>
+        Resilience runs <strong>inside</strong> the library's <code>HttpClient</code>, as a handler from
+        <code>Microsoft.Extensions.Http.Resilience</code>. Each attempt sees the real response, so a 503 is
+        retried, and the circuit breaker is shared by every request that uses the client, not reset per web request.
+    </p>
+    <pre class="code-block"><code>builder.Services.AddHttpClientUtility(options =&gt;
 {
-    // Retry settings
-    MaxRetryAttempts = 3,
-    RetryDelay = TimeSpan.FromSeconds(1),
-    RetryStrategy = RetryStrategy.Exponential,  // Each retry waits longer
+    options.EnableResilience = true;
 
-    // Circuit breaker settings
-    EnableCircuitBreaker = true,
-    CircuitBreakerThreshold = 5,    // Open after 5 consecutive failures
-    CircuitBreakerDuration = TimeSpan.FromSeconds(30)  // Stay open for 30 seconds
-};
+    // Retry: exponential backoff with jitter, starting from RetryDelay
+    options.ResilienceOptions.MaxRetryAttempts = 3;
+    options.ResilienceOptions.RetryDelay = TimeSpan.FromSeconds(1);
 
-// Add the Polly decorator to the service chain
-builder.Services.AddScoped&lt;IHttpRequestResultService&gt;(provider =>
-{
-    IHttpRequestResultService service = provider.GetRequiredService&lt;HttpRequestResultService&gt;();
-
-    // Add the Polly decorator (usually after cache, before telemetry)
-    service = new HttpRequestResultServicePolly(
-        provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServicePolly&gt;&gt;(),
-        service,
-        pollyOptions
-    );
-
-    // Add telemetry (outermost layer)
-    service = new HttpRequestResultServiceTelemetry(
-        provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceTelemetry&gt;&gt;(),
-        service
-    );
-
-    return service;
+    // Circuit breaker: opens when this many requests in 30 seconds all fail (minimum 2)
+    options.ResilienceOptions.CircuitBreakerThreshold = 5;
+    options.ResilienceOptions.CircuitBreakerDuration = TimeSpan.FromSeconds(30); // minimum 0.5s
 });</code></pre>
 
+    <h3 class="h6 mt-4">Need a different pipeline? Use the client builder</h3>
+    <pre class="code-block"><code>// Leave EnableResilience off and add your own handlers to the library's client
+builder.Services.AddHttpClientUtility(
+    options =&gt; { },
+    client =&gt; client.AddStandardResilienceHandler());</code></pre>
+
     <h3 class="h6 mt-4">Your calling code does not change</h3>
-    <pre class="code-block"><code>// Use the service as normal; resilience is applied for you
-var request = new HttpRequestResult&lt;JokeResponse&gt;
+    <pre class="code-block"><code>var request = new HttpRequestResult&lt;JokeResponse&gt;
 {
     RequestPath = "https://v2.jokeapi.dev/joke/Programming?safe-mode",
     RequestMethod = HttpMethod.Get
 };
 
-// Polly handles retries and circuit breaking
+// Transient failures are retried before the result comes back
 var result = await _requestResultService.HttpSendRequestResultAsync(request);
 
 if (result.IsSuccessStatusCode)
 {
     var joke = result.ResponseResults;
+}
 
-    // Check whether any retries occurred
-    if (result.RequestContext.TryGetValue("RetryCount", out var retryCount))
-    {
-        Console.WriteLine($"Request succeeded after {retryCount} retries");
-    }
+// RequestContext["RetryCount"] is present when the pipeline retried
+if (result.RequestContext.TryGetValue("RetryCount", out var retryCount))
+{
+    Console.WriteLine($"Succeeded or gave up after {retryCount} retries");
 }
 else
 {
-    // Handle the failure
+    // Failures come back as values, after any retries
     Console.WriteLine($"Request failed: {result.StatusCode}");
     Console.WriteLine($"Errors: {string.Join(", ", result.ErrorList)}");
     Console.WriteLine($"Correlation ID: {result.CorrelationId}");
-
-    // Check the circuit breaker state
-    if (result.RequestContext.TryGetValue("CircuitState", out var state))
-    {
-        Console.WriteLine($"Circuit breaker state: {state}");
-    }
 }</code></pre>
 </section>
 

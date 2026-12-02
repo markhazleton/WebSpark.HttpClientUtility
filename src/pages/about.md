@@ -17,40 +17,48 @@ We built WebSpark.HttpClientUtility to handle the same `HttpClient` problems tha
 - **Resilience:** retries and circuit breakers built in
 - **Caching:** response caching with minimal configuration
 - **Observability:** telemetry and distributed tracing
-- **Testing:** a mock service for unit tests
+- **Testing:** the `WebSpark.HttpClientUtility.Testing` package fakes the network while the real pipeline runs
 
 ## Architecture
 
-The library uses a **decorator pattern** to compose features. This design allows you to:
+Features are composed as a **pipeline** with two kinds of layer:
 
-- Enable only the features you need
-- Maintain clean separation of concerns
-- Extend with custom decorators
-- Test each layer independently
+- **Result-level layers** (telemetry, caching) wrap `IHttpRequestResultService` and work with the typed result.
+- **Transport layers** (retries, circuit breaking, authentication) are handlers inside the library's `HttpClient`, so they see every attempt and every real status code.
 
-### Decorator chain
+This lets you enable only what you need, add your own handlers to the same client, and test each behavior through a real `HttpClient`.
+
+### Request pipeline
 
 ```
-User Code
+User code
     ↓
-IHttpRequestResultService (Interface)
+IHttpRequestResultService
     ↓
-HttpRequestResultServiceTelemetry (Optional - Outermost)
+HttpRequestResultServiceTelemetry   result level (optional, outermost)
     ↓
-HttpRequestResultServicePolly (Optional - Resilience)
+HttpRequestResultServiceCache       result level, HybridCache (optional)
     ↓
-HttpRequestResultServiceCache (Optional - Caching)
+HttpRequestResultService            builds the request, sends it, deserializes
     ↓
-HttpRequestResultService (Base - Core HTTP)
+HttpClient "WebSparkHttpClient"     from IHttpClientFactory
+    ↓
+Resilience handler                  retry + circuit breaker (optional)
+    ↓
+AuthenticationHandler               applies the request's provider on every attempt
+    ↓
+Your handlers                       added through configureClient
+    ↓
+Network
 ```
 
-Each decorator wraps the layer below it, adding functionality while maintaining the same interface.
+Why is resilience a handler and not a decorator? The base service returns failures as values instead of throwing them, so a retry wrapped around it would never see anything to retry.
 
 ## Technology stack
 
 - **Frameworks**: .NET 8, .NET 9, .NET 10
-- **Resilience**: Polly for retry and circuit breaker patterns
-- **Caching**: Microsoft.Extensions.Caching.Memory
+- **Resilience**: Microsoft.Extensions.Http.Resilience (retry and circuit breaker, built on Polly v8)
+- **Caching**: Microsoft.Extensions.Caching.Hybrid (HybridCache)
 - **Telemetry**: OpenTelemetry with OTLP support
 - **Testing**: MSTest with Moq for mocking
 
@@ -159,9 +167,9 @@ copies or substantial portions of the Software.
 
 ### Built with
 
-- [Polly](https://github.com/App-vNext/Polly) - Resilience and transient-fault-handling library
+- [Microsoft.Extensions.Http.Resilience](https://learn.microsoft.com/dotnet/core/resilience/http-resilience) - Resilience handlers for HttpClient, built on [Polly](https://github.com/App-vNext/Polly)
 - [OpenTelemetry](https://opentelemetry.io/) - Observability framework
-- [Microsoft.Extensions.Caching](https://docs.microsoft.com/en-us/dotnet/core/extensions/caching) - Caching abstractions
+- [HybridCache](https://learn.microsoft.com/aspnet/core/performance/caching/hybrid) - In-memory and distributed caching with stampede protection
 - [MSTest](https://github.com/microsoft/testfx) - Testing framework
 
 ## Acknowledgments

@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
-using System.Reflection;
 using WebSpark.HttpClientUtility.RequestResult;
 
 namespace WebSpark.HttpClientUtility.Test;
@@ -43,8 +42,8 @@ public class ServiceCollectionExtensionsTests
       Assert.IsNotNull(httpService, "IHttpRequestResultService should be registered");
         
         // Verify MemoryCache was registered
-    var memoryCache = serviceProvider.GetService<Microsoft.Extensions.Caching.Memory.IMemoryCache>();
-        Assert.IsNotNull(memoryCache, "IMemoryCache should be registered when caching is enabled");
+    var memoryCache = serviceProvider.GetService<Microsoft.Extensions.Caching.Hybrid.HybridCache>();
+        Assert.IsNotNull(memoryCache, "HybridCache should be registered when caching is enabled");
     }
 
     [TestMethod]
@@ -82,8 +81,8 @@ public class ServiceCollectionExtensionsTests
         var httpService = serviceProvider.GetService<IHttpRequestResultService>();
         Assert.IsNotNull(httpService, "IHttpRequestResultService should be registered");
         
-        var memoryCache = serviceProvider.GetService<Microsoft.Extensions.Caching.Memory.IMemoryCache>();
-        Assert.IsNotNull(memoryCache, "IMemoryCache should be registered");
+        var memoryCache = serviceProvider.GetService<Microsoft.Extensions.Caching.Hybrid.HybridCache>();
+        Assert.IsNotNull(memoryCache, "HybridCache should be registered");
     }
 
     [TestMethod]
@@ -117,8 +116,8 @@ var services = new ServiceCollection();
         var httpService = serviceProvider.GetService<IHttpRequestResultService>();
         Assert.IsNotNull(httpService, "IHttpRequestResultService should be registered");
         
-    var memoryCache = serviceProvider.GetService<Microsoft.Extensions.Caching.Memory.IMemoryCache>();
-   Assert.IsNotNull(memoryCache, "IMemoryCache should be registered");
+    var memoryCache = serviceProvider.GetService<Microsoft.Extensions.Caching.Hybrid.HybridCache>();
+   Assert.IsNotNull(memoryCache, "HybridCache should be registered");
     }
 
   [TestMethod]
@@ -188,10 +187,11 @@ var services = new ServiceCollection();
 
       var serviceProvider = services.BuildServiceProvider();
       var httpService = serviceProvider.GetRequiredService<IHttpRequestResultService>();
-      var pollyOptions = GetPollyOptions(httpService);
+      Assert.IsNotNull(httpService);
+      var pollyOptions = serviceProvider.GetRequiredService<HttpClientUtilityOptions>().ResilienceOptions;
 
       // Assert
-      Assert.IsNotNull(pollyOptions, "Polly options should be available from the resilience decorator.");
+      Assert.IsNotNull(pollyOptions, "The effective resilience options should be registered.");
       Assert.AreEqual(4, pollyOptions.MaxRetryAttempts);
       Assert.AreEqual(7, pollyOptions.CircuitBreakerThreshold);
       Assert.AreEqual(TimeSpan.FromSeconds(2), pollyOptions.RetryDelay);
@@ -225,35 +225,14 @@ var services = new ServiceCollection();
 
       var serviceProvider = services.BuildServiceProvider();
       var httpService = serviceProvider.GetRequiredService<IHttpRequestResultService>();
-      var pollyOptions = GetPollyOptions(httpService);
+      Assert.IsNotNull(httpService);
+      var pollyOptions = serviceProvider.GetRequiredService<HttpClientUtilityOptions>().ResilienceOptions;
 
       // Assert
-      Assert.IsNotNull(pollyOptions, "Polly options should be available from the resilience decorator.");
+      Assert.IsNotNull(pollyOptions, "The effective resilience options should be registered.");
       Assert.AreEqual(3, pollyOptions.MaxRetryAttempts);
       Assert.AreEqual(5, pollyOptions.CircuitBreakerThreshold);
       Assert.AreEqual(TimeSpan.FromSeconds(3), pollyOptions.RetryDelay);
       Assert.AreEqual(TimeSpan.FromSeconds(70), pollyOptions.CircuitBreakerDuration);
-    }
-
-    private static HttpRequestResultPollyOptions? GetPollyOptions(IHttpRequestResultService rootService)
-    {
-      object? current = rootService;
-
-      while (current is not null)
-      {
-        if (current is HttpRequestResultServicePolly)
-        {
-          var optionsField = current.GetType().GetField("_options", BindingFlags.Instance | BindingFlags.NonPublic);
-          return optionsField?.GetValue(current) as HttpRequestResultPollyOptions;
-        }
-
-        var nextServiceField = current.GetType()
-          .GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
-          .FirstOrDefault(f => typeof(IHttpRequestResultService).IsAssignableFrom(f.FieldType));
-
-        current = nextServiceField?.GetValue(current);
-      }
-
-      return null;
     }
 }

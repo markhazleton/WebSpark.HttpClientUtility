@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using WebSpark.HttpClientUtility.Authentication;
 using WebSpark.HttpClientUtility.RequestResult;
 using WebSpark.HttpClientUtility.StringConverter;
 
@@ -61,6 +62,8 @@ public static class ServiceCollectionExtensions
                 UseDefaultCredentials = false,
                 AutomaticDecompression = System.Net.DecompressionMethods.All
             })
+            // Applies a request's IAuthenticationProvider, as on the library's own client.
+            .AddHttpMessageHandler(static () => new AuthenticationHandler())
             .SetHandlerLifetime(TimeSpan.FromMinutes(5));
 
         // Register logging if not already registered

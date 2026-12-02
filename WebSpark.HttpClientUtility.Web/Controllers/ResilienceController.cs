@@ -4,7 +4,7 @@ using WebSpark.HttpClientUtility.Web.Services;
 namespace WebSpark.HttpClientUtility.Web.Controllers;
 
 /// <summary>
-/// Demonstrates resilience patterns with Polly
+/// Demonstrates the retry and circuit-breaker pipeline that runs inside the library's HttpClient
 /// </summary>
 public class ResilienceController : Controller
 {
@@ -19,7 +19,7 @@ public class ResilienceController : Controller
 
     public IActionResult Index()
     {
-        ViewData["Title"] = "Resilience & Polly Integration";
+        ViewData["Title"] = "Resilience";
         ViewData["Description"] = "Automatic retry policies and circuit breakers for fault-tolerant applications";
         return View();
     }

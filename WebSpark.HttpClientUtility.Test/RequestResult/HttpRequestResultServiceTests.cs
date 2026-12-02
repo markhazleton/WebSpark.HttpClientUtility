@@ -160,7 +160,8 @@ public class HttpRequestResultServiceTests
         Assert.IsTrue(httpRequest.Headers.Contains("X-Correlation-ID"));
         Assert.IsTrue(httpRequest.Headers.Contains("X-Test"));
         Assert.IsTrue(httpRequest.Headers.Contains("Accept"));
-        Assert.IsTrue(httpRequest.Headers.Contains("Accept-Language"));
+        Assert.IsFalse(httpRequest.Headers.Contains("Accept-Language"), "The library should not choose a language for the caller.");
+        StringAssert.StartsWith(httpRequest.Headers.UserAgent.ToString(), "WebSpark.HttpClientUtility/", "The default User-Agent should identify the library, not impersonate a browser.");
         Assert.IsNotNull(httpRequest.Content);
     }
 

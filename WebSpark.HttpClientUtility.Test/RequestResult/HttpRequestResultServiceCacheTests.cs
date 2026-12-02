@@ -1,5 +1,6 @@
 using System.Net;
-using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
 using WebSpark.HttpClientUtility.Authentication;
@@ -12,14 +13,14 @@ public class HttpRequestResultServiceCacheTests
 {
     private Mock<IHttpRequestResultService>? _inner;
     private Mock<ILogger<HttpRequestResultServiceCache>>? _logger;
-    private IMemoryCache? _cache;
+    private HybridCache? _cache;
 
     [TestInitialize]
     public void Setup()
     {
         _inner = new Mock<IHttpRequestResultService>(MockBehavior.Strict);
         _logger = new Mock<ILogger<HttpRequestResultServiceCache>>();
-        _cache = new Microsoft.Extensions.Caching.Memory.MemoryCache(new MemoryCacheOptions());
+        _cache = new ServiceCollection().AddHybridCache().Services.BuildServiceProvider().GetRequiredService<HybridCache>();
     }
 
     [TestMethod]

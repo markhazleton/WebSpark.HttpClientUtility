@@ -11,7 +11,7 @@ Copy-ready code for the jobs you are most likely to have.
 
 ## More scenarios
 
-- [HttpClient decorator pattern scenarios](/examples/httpclient-decorator-pattern-scenarios/)
+- [Resilience and concurrency scenarios](/examples/httpclient-decorator-pattern-scenarios/)
 - [Crawler scenarios](/examples/crawler-harvested-scenarios/)
 
 ## Basic HTTP requests
@@ -100,7 +100,7 @@ var request = new HttpRequestResult<SecureData>
 {
     RequestPath = "https://api.example.com/secure/data",
     RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = new BearerTokenAuthenticationProvider("eyJhbGciOiJIUzI1...")
+    AuthenticationProvider = new BearerTokenAuthenticationProvider("eyJhbGciOiJIUzI1...", loggerFactory.CreateLogger<BearerTokenAuthenticationProvider>())
 };
 
 var result = await _httpService.HttpSendRequestResultAsync(request);
@@ -113,7 +113,7 @@ var request = new HttpRequestResult<Data>
 {
     RequestPath = "https://api.example.com/data",
     RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = new BasicAuthenticationProvider("username", "password")
+    AuthenticationProvider = new BasicAuthenticationProvider("username", "password", loggerFactory.CreateLogger<BasicAuthenticationProvider>())
 };
 ```
 
@@ -124,7 +124,7 @@ var request = new HttpRequestResult<Data>
 {
     RequestPath = "https://api.example.com/data",
     RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = new ApiKeyAuthenticationProvider("X-API-Key", "your-api-key-here")
+    AuthenticationProvider = new ApiKeyAuthenticationProvider("your-api-key-here", "X-API-Key", loggerFactory.CreateLogger<ApiKeyAuthenticationProvider>())
 };
 ```
 
@@ -188,11 +188,11 @@ switch (result.StatusCode)
         break;
     
     case HttpStatusCode.BadRequest:
-        Console.WriteLine($"Bad request: {result.ResponseContent}");
+        Console.WriteLine($"Bad request: {string.Join(", ", result.ErrorList)}");
         break;
     
     default:
-        Console.WriteLine($"Error {result.StatusCode}: {result.ResponseContent}");
+        Console.WriteLine($"Error {result.StatusCode}: {string.Join(", ", result.ErrorList)}");
         break;
 }
 ```
@@ -493,7 +493,7 @@ public class WeatherController : ControllerBase
             return Ok(result.ResponseResults);
         }
 
-        return StatusCode((int)result.StatusCode, result.ResponseContent);
+        return StatusCode((int)result.StatusCode, string.Join(", ", result.ErrorList));
     }
 }
 ```

@@ -13,32 +13,33 @@ The project constitution at `.knowledge/governance/constitution.md` is the autho
 - If any guidance in this file conflicts with the constitution, follow the constitution.
 - Treat all architecture, process, and quality constraints as constitution-first.
 
-## Architecture Pattern: Decorator Chain
+## Architecture: Pipeline Composition
 
-The library uses a **decorator pattern** for composing features. Understanding this is critical:
+Read `.knowledge/architecture/http-pipeline.md` before changing request handling. In short:
 
-```csharp
-// In ServiceCollectionExtensions.cs, services are wrapped in layers:
-IHttpRequestResultService service = HttpRequestResultService; // Base
-→ HttpRequestResultServiceCache (if EnableCaching)           // Adds caching
-→ HttpRequestResultServicePolly (if EnableResilience)        // Adds retry/circuit breaker
-→ HttpRequestResultServiceTelemetry (if EnableTelemetry)     // Adds metrics (outermost)
+```text
+IHttpRequestResultService:  Telemetry -> Cache (HybridCache) -> HttpRequestResultService
+HttpClient "WebSparkHttpClient":  Resilience -> AuthenticationHandler -> app handlers -> network
 ```
 
-**Key Point**: Order matters. Telemetry wraps everything to track total duration. Cache happens before resilience to avoid caching failed retries.
+- **Result-level concerns** (telemetry, caching, deserialization) wrap or live in `IHttpRequestResultService`.
+- **Transport concerns** (retry, circuit breaker, authentication, anything per attempt) are `DelegatingHandler`s added to the `IHttpClientBuilder` in `AddHttpClientUtility`. Never add a decorator for a transport concern: the base service turns failures into values, so a decorator cannot see them.
+- **Registration is additive and idempotent.** Never replace or remove another registration of `IHttpRequestResultService`; the crawler uses a keyed service for its own pipeline.
+- **Behavior tests go through a real `HttpClient`**: register the library as a consumer does and replace only the primary handler (see `WebSpark.HttpClientUtility.Test/Pipeline/`). A mocked inner service is not evidence for transport behavior (constitution Principle VIII).
 
 ## Project Structure
 
 - `WebSpark.HttpClientUtility/` - Main library (publishable NuGet package)
     - `ServiceCollectionExtensions.cs` - **Entry point**: All DI registration happens here
-    - `RequestResult/` - Core HTTP request/response models and decorator implementations
+    - `RequestResult/` - Core HTTP request/response models, the base service and result-level decorators
     - `Authentication/` - Built-in auth providers (Bearer, Basic, ApiKey)
     - `Crawler/` - Web crawling with robots.txt support, SignalR progress updates
-    - `MemoryCache/` - Response caching infrastructure
+    - `MemoryCache/` - `IMemoryCacheManager` helper (response caching itself is `HybridCache` in `RequestResult/HttpRequestResultServiceCache.cs`)
     - `OpenTelemetry/` - Optional OTLP integration
     - `StringConverter/` - JSON serialization abstraction (System.Text.Json default, Newtonsoft opt-in)
 - `WebSpark.HttpClientUtility.Test/` - MSTest-based tests for the base package (the passing count must not decrease)
 - `WebSpark.HttpClientUtility.Crawler.Test/` - MSTest-based tests for the crawler package
+- `WebSpark.HttpClientUtility.Testing/` - Published test fakes (`FakeHttpResponseHandler`, `UseFakeHttpResponseHandler`); tested from the base test project
 - `WebSpark.HttpClientUtility.Web/` - Demo ASP.NET Core app
 
 ## Developer Workflows
@@ -99,7 +100,7 @@ services.AddHttpClientUtility(o => {
 });
 ```
 
-**If adding new features**, extend `HttpClientUtilityOptions` and wire up in `ServiceCollectionExtensions.AddHttpClientUtility()`. Follow existing decorator chain pattern.
+**If adding new features**, extend `HttpClientUtilityOptions` and wire up in `ServiceCollectionExtensions.AddHttpClientUtility()`: a transport concern becomes a handler on the client builder, a result-level concern a decorator around `IHttpRequestResultService`.
 
 ### 2. Request/Response Model
 
@@ -111,7 +112,7 @@ var request = new HttpRequestResult<WeatherData>
     RequestPath = "https://api.example.com/weather",
     RequestMethod = HttpMethod.Get,
     CacheDurationMinutes = 10,              // Optional caching
-    AuthenticationProvider = new BearerTokenAuthenticationProvider("token"), // Optional auth
+    AuthenticationProvider = new BearerTokenAuthenticationProvider("token", bearerLogger), // Optional; applied on every attempt
     RequestHeaders = new Dictionary<string, string> { ... }
 };
 
@@ -134,7 +135,8 @@ public async Task HttpSendRequestResultAsync_WithCaching_ReturnsCachedResult()
 {
     // Arrange
     var mockService = new Mock<IHttpRequestResultService>();
-    var cache = new MemoryCache(new MemoryCacheOptions());
+    var cache = new ServiceCollection().AddHybridCache().Services.BuildServiceProvider()
+        .GetRequiredService<HybridCache>();
     var service = new HttpRequestResultServiceCache(mockService.Object, logger, cache);
 
     // Act
@@ -183,14 +185,16 @@ public async Task<HttpRequestResult<T>> SendAsync<T>(HttpRequestResult<T> reques
 
 ## Integration Points
 
-### Polly Resilience
+### Resilience
 
-Used in `HttpRequestResultServicePolly`. Configuration via `HttpRequestResultPollyOptions`:
+`Microsoft.Extensions.Http.Resilience`, added in `ServiceCollectionExtensions.AddResilience` as the handler pipeline `WebSparkResilience` on the library client. Configured via `HttpRequestResultPollyOptions` (the name is kept for compatibility; configuration section of the same name):
 
-- `MaxRetryAttempts` (default: 3)
+- `MaxRetryAttempts` (default: 3; 0 disables retries) - exponential backoff with jitter from `RetryDelay`
 - `RetryDelay` (default: 1 second)
-- `CircuitBreakerThreshold` (default: 5 failures)
-- `CircuitBreakerDuration` (default: 30 seconds)
+- `CircuitBreakerThreshold` (default: 5) - failures in a 30-second window that open the circuit (minimum 2)
+- `CircuitBreakerDuration` (default: 30 seconds; minimum 500 ms)
+
+The retry strategy's `OnRetry` records `RequestContext["RetryCount"]` through `RetryTracking`.
 
 ### SignalR (Crawler Feature)
 
@@ -206,13 +210,17 @@ services.AddWebSparkOpenTelemetry(tracerBuilder => {
 });
 ```
 
-### Memory Cache
+### Caching
 
-Uses `Microsoft.Extensions.Caching.Memory.IMemoryCache`. Cache keys are request paths. Duration controlled by `CacheDurationMinutes` on request object.
+`HttpRequestResultServiceCache` uses `HybridCache` (`Microsoft.Extensions.Caching.Hybrid`). Only 2xx results are cached; each caller gets its own result and payload copy; concurrent misses share one backend call. Keys include method, URL, auth provider name, headers (not `Authorization`) and the response type. Duration comes from `CacheDurationMinutes` on the request.
+
+### Trimming
+
+Reflection-based JSON paths carry `[RequiresUnreferencedCode]`/`[RequiresDynamicCode]`. Trim-safe callers use the `JsonTypeInfo<T>` extension (`HttpRequestResultServiceJsonExtensions`). Do not add `[UnconditionalSuppressMessage]` to hide a reflection call; use a source-generated `JsonSerializerContext` instead.
 
 ## Common Pitfalls
 
-1. **Breaking decorator order**: Don't reorder decorators in `ServiceCollectionExtensions` - telemetry must be outermost.
+1. **Breaking composition order**: Telemetry stays the outermost decorator. Per-attempt handlers (authentication) go inside the resilience handler, which means they are added after it.
 2. **Forgetting tests**: Every new feature needs test coverage. Run `dotnet test` before committing.
 3. **Not multi-targeting**: Library code must compile for net8.0, net9.0, AND net10.0. Demo app (`WebSpark.HttpClientUtility.Web`) is net10.0 only — do not add multi-targeting to it.
 4. **Blocking async**: Never use `.Result` or `.Wait()`. Library code = async all the way.
@@ -233,7 +241,8 @@ Uses `Microsoft.Extensions.Caching.Memory.IMemoryCache`. Cache keys are request 
 - Request/response models: `RequestResult/HttpRequestResult<T>.cs`
 - Authentication: `Authentication/IAuthenticationProvider.cs` implementations
 - Caching logic: `RequestResult/HttpRequestResultServiceCache.cs`
-- Resilience: `RequestResult/HttpRequestResultServicePolly.cs`
+- Resilience: `ServiceCollectionExtensions.cs` (`AddResilience`)
+- Authentication on the wire: `Authentication/AuthenticationHandler.cs`
 - Crawling: `Crawler/SiteCrawler.cs`, `Crawler/CrawlerOptions.cs`
 
 ## Version History Context
@@ -250,7 +259,7 @@ See `CHANGELOG.md` for full history.
 
 ## Questions to Ask Before Implementing
 
-1. Does this fit the decorator pattern? (If adding to request pipeline)
+1. Is this a transport concern (a handler on `IHttpClientBuilder`) or a result-level concern (around `IHttpRequestResultService`)? (Constitution Principle VII)
 2. Should this be opt-in via `HttpClientUtilityOptions`?
 3. Does this need both interface and implementation? (Follow existing patterns)
 4. What's the backward compatibility impact? (This is a published library)
@@ -286,7 +295,7 @@ See `CHANGELOG.md` for full history.
 
 When working in the split architecture:
 
-1. Preserve decorator chain order (Base → Cache → Polly → Telemetry) - constitutional requirement.
+1. Follow constitution Principle VII (pipeline composition) as described in `.knowledge/architecture/http-pipeline.md`.
 2. Maintain lockstep versioning across base and crawler packages.
 3. Keep exact-version dependency from crawler package to base package.
 4. Keep CI/CD workflow atomic for build, test, pack, and publish of both packages.

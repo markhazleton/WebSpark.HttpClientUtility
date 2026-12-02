@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using WebSpark.HttpClientUtility.Authentication;
 using WebSpark.HttpClientUtility.Crawler;
 using WebSpark.HttpClientUtility.RequestResult;
 using WebSpark.HttpClientUtility.StringConverter;
@@ -62,6 +64,45 @@ public class CrawlerServiceCollectionExtensionsTests
         Action<CrawlerOptions>? configure = null;
         Assert.ThrowsExactly<ArgumentNullException>(() =>
             services.AddHttpClientCrawler(configure!));
+    }
+
+    [TestMethod]
+    public async Task AddHttpClientCrawler_CrawlerClient_AppliesTheRequestAuthenticationProvider()
+    {
+        // Arrange: only the crawler client's network handler is replaced.
+        var capture = new HeaderCaptureHandler();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddHttpClientCrawler();
+        services.AddHttpClient(WebSpark.HttpClientUtility.Crawler.ServiceCollectionExtensions.SiteCrawlerServiceKey)
+            .ConfigurePrimaryHttpMessageHandler(() => capture);
+        await using var provider = services.BuildServiceProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var crawlerService = scope.ServiceProvider
+            .GetRequiredKeyedService<IHttpRequestResultService>(WebSpark.HttpClientUtility.Crawler.ServiceCollectionExtensions.SiteCrawlerServiceKey);
+
+        // Act
+        await crawlerService.HttpSendRequestResultAsync(new HttpRequestResult<string>
+        {
+            RequestPath = "https://site.test.local/",
+            AuthenticationProvider = new BearerTokenAuthenticationProvider(
+                "crawl-token",
+                NullLogger<BearerTokenAuthenticationProvider>.Instance)
+        });
+
+        // Assert
+        Assert.AreEqual("Bearer crawl-token", capture.Authorization, "The crawler client must apply the request's authentication provider.");
+    }
+
+    private sealed class HeaderCaptureHandler : HttpMessageHandler
+    {
+        public string? Authorization { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Authorization = request.Headers.Authorization?.ToString();
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent("ok") });
+        }
     }
 
     [TestMethod]

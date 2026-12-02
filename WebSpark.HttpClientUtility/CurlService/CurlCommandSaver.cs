@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -74,7 +75,7 @@ public bool SanitizeSensitiveInfo { get; set; } = true;
 /// <summary>
 /// Provides functionality to generate and save cURL commands from HTTP requests for debugging and logging purposes.
 /// </summary>
-public class CurlCommandSaver : IDisposable, IAsyncDisposable
+public partial class CurlCommandSaver : IDisposable, IAsyncDisposable
 {
     // Static so writes from all instances to the same file are serialized. Because it is shared,
     // it must never be disposed by an individual instance.
@@ -391,16 +392,13 @@ try
         return records;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "CurlCommandRecord is a simple DTO with known properties, trim-safe")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "CurlCommandRecord is a simple DTO with known properties, AOT-compatible")]
+    // Source-generated metadata: no reflection, so capture also works in trimmed and AOT apps.
     private static string SerializeRecord(CurlCommandRecord record) =>
-        JsonSerializer.Serialize(record, RecordJsonOptions);
+        JsonSerializer.Serialize(record, CurlRecordJsonContext.Default.CurlCommandRecord);
 
-    private static readonly JsonSerializerOptions RecordJsonOptions = new()
-    {
-        WriteIndented = false,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-    };
+    [JsonSourceGenerationOptions(WriteIndented = false, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+    [JsonSerializable(typeof(CurlCommandRecord))]
+    private sealed partial class CurlRecordJsonContext : JsonSerializerContext;
 
     /// <summary>
     /// Writes any pending batched records synchronously. Used only by <see cref="Dispose(bool)"/>,

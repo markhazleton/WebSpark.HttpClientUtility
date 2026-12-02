@@ -8,6 +8,7 @@
     - OpenTelemetry: hold at 1.20.x. 1.21.0 dropped net8.0/net9.0 assets, so those TFMs fall
       back to netstandard2.0, which depends on Microsoft.Extensions.* 11.0.0.
     - SourceLink: latest 10.0.x (11.x ships with the .NET 11 SDK).
+    - Http.Resilience / Caching.Hybrid: latest 10.x (10.11.x); 11.x belongs to the .NET 11 line.
   -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
@@ -15,9 +16,11 @@
 
   <ItemGroup Label="Microsoft.Extensions (.NET 10 line)">
     <PackageVersion Include="Microsoft.Extensions.Caching.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="10.11.1" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
   </ItemGroup>
 
   <ItemGroup Label="SDK / build tooling">
@@ -37,7 +40,6 @@
   <ItemGroup Label="Third-party runtime">
     <PackageVersion Include="HtmlAgilityPack" Version="1.13.1" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageVersion Include="Polly" Version="8.9.1" />
   </ItemGroup>
 
   <ItemGroup Label="Testing">

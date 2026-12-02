@@ -7,7 +7,7 @@
     <h1>Configuration and logging</h1>
     <p class="lead">
         Everything you can set, in one place: appsettings.json, dependency injection, logging levels, cURL
-        capture, OpenTelemetry and the decorator order that ties them together.
+        capture, OpenTelemetry and the request pipeline that ties them together.
     </p>
 </header>
 
@@ -27,7 +27,7 @@
                 <div class="col-md-6">
                     <ul class="mb-0">
                         <li><a href="#telemetry">OpenTelemetry</a></li>
-                        <li><a href="#decorators">The decorator chain</a></li>
+                        <li><a href="#decorators">The request pipeline</a></li>
                         <li><a href="#environment">Per-environment settings</a></li>
                         <li><a href="#best-practices">Good practice</a></li>
                     </ul>
@@ -75,37 +75,25 @@
     ]
   },
 
-  // HTTP Client Configuration
+  // HttpRequestResultService: responses with a Content-Length above this many bytes
+  // are deserialized straight from the network stream
   "HttpClient": {
-    "Timeout": "00:00:30",  // 30 seconds
- "MaxRetries": 3,
-    "RetryDelayMs": 1000
+    "StreamingThreshold": 10485760  // 10 MB
   },
-  
-  // Polly Resilience Configuration
-  "PollyOptions": {
+
+  // Resilience settings, used when EnableResilience is true
+  "HttpRequestResultPollyOptions": {
     "MaxRetryAttempts": 3,
-    "RetryDelaySeconds": 1,
-    "RetryStrategy": "Exponential",
-    "EnableCircuitBreaker": true,
-    "CircuitBreakerThreshold": 5,
-    "CircuitBreakerDurationSeconds": 30
+    "RetryDelay": "00:00:01",              // base delay; exponential backoff with jitter
+    "CircuitBreakerThreshold": 5,          // failures in 30s that open the circuit (minimum 2)
+    "CircuitBreakerDuration": "00:00:30"   // how long it stays open (minimum 0.5s)
   },
-  
-  // Cache Configuration
-  "CacheOptions": {
-    "DefaultDurationMinutes": 5,
-    "MaxCacheSizeMB": 100
-  },
-  
-  // OpenTelemetry Configuration
+
+  // Application settings read by the OpenTelemetry sample below
   "OpenTelemetry": {
     "ServiceName": "WebSpark.HttpClientUtility.Demo",
     "ServiceVersion": "1.3.0",
-    "ConsoleExporter": true,
-    "JaegerExporter": false,
-    "JaegerEndpoint": "http://localhost:14268",
-    "OtlpExporter": false,
+    "Enabled": true,
     "OtlpEndpoint": "http://localhost:4317"
   }
 }</code></pre>
@@ -123,132 +111,54 @@
                 </div>
  <div class="card-body">
    <p>A full Program.cs with every feature turned on:</p>
-   <pre class="code-block"><code>using Microsoft.Extensions.Caching.Memory;
-using WebSpark.HttpClientUtility.ClientService;
-using WebSpark.HttpClientUtility.RequestResult;
-using WebSpark.HttpClientUtility.StringConverter;
-using WebSpark.HttpClientUtility.CurlService;
-using OpenTelemetry.Resources;
-using OpenTelemetry.Trace;
+   <pre class="code-block"><code>using WebSpark.HttpClientUtility;
+using WebSpark.HttpClientUtility.OpenTelemetry;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// === Core Services ===
-builder.Services.AddHttpClient();
-builder.Services.AddMemoryCache();
 builder.Services.AddControllersWithViews();
 
-// === JSON Serialization ===
-builder.Services.AddSingleton&lt;IStringConverter, SystemJsonStringConverter&gt;();
-// Or use Newtonsoft.Json:
-// builder.Services.AddSingleton&lt;IStringConverter, NewtonsoftJsonStringConverter&gt;();
-
-// === Basic HTTP Client Service ===
-builder.Services.AddScoped&lt;IHttpClientService, HttpClientService&gt;();
-
-// === HttpRequestResult Service with Full Decorator Chain ===
-builder.Services.AddScoped&lt;HttpRequestResultService&gt;(); // Base service
-
-builder.Services.AddScoped&lt;IHttpRequestResultService&gt;(provider =&gt;
-{
-    // Start with base service
-    IHttpRequestResultService service = 
-        provider.GetRequiredService&lt;HttpRequestResultService&gt;();
-    
-    // Layer 1: Add Caching (optional)
-    if (builder.Configuration.GetValue&lt;bool&gt;("Features:EnableCaching", true))
+// === One registration builds the whole pipeline ===
+// ResilienceOptions start from the "HttpRequestResultPollyOptions" section; values set below win.
+builder.Services.AddHttpClientUtility(
+    options =&gt;
     {
-    service = new HttpRequestResultServiceCache(
-          provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceCache&gt;&gt;(),
-         service,
-            provider.GetRequiredService&lt;IMemoryCache&gt;()
-        );
-    }
-    
-    // Layer 2: Add Polly Resilience (optional)
-    if (builder.Configuration.GetValue&lt;bool&gt;("Features:EnablePolly", true))
-    {
-        var pollyOptions = new HttpRequestResultPollyOptions
-      {
-            MaxRetryAttempts = builder.Configuration.GetValue&lt;int&gt;("PollyOptions:MaxRetryAttempts", 3),
-            RetryDelay = TimeSpan.FromSeconds(
-              builder.Configuration.GetValue&lt;int&gt;("PollyOptions:RetryDelaySeconds", 1)),
-            EnableCircuitBreaker = builder.Configuration.GetValue&lt;bool&gt;(
-                "PollyOptions:EnableCircuitBreaker", true),
-  CircuitBreakerThreshold = builder.Configuration.GetValue&lt;int&gt;(
-      "PollyOptions:CircuitBreakerThreshold", 5),
-       CircuitBreakerDuration = TimeSpan.FromSeconds(
-      builder.Configuration.GetValue&lt;int&gt;("PollyOptions:CircuitBreakerDurationSeconds", 30))
-        };
-        
-     service = new HttpRequestResultServicePolly(
-        provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServicePolly&gt;&gt;(),
-       service,
-     pollyOptions
-        );
-}
-    
-    // Layer 3: Add Telemetry (outermost layer - always enabled)
-    service = new HttpRequestResultServiceTelemetry(
-        provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceTelemetry&gt;&gt;(),
-        service
-    );
-    
-    return service;
-});
+        options.EnableResilience = true;   // retry + circuit breaker inside HttpClient
+        options.EnableCaching = true;      // HybridCache layer around IHttpRequestResultService
+        options.EnableTelemetry = true;    // timing and logging layer (the default)
+        options.UseNewtonsoftJson = false; // System.Text.Json (the default)
+    },
+    // Optional: add your own handlers to the library's HttpClient
+    client =&gt; client.AddHttpMessageHandler&lt;MyApiKeyHandler&gt;());
 
-// === cURL Command Logging (optional) ===
-if (!string.IsNullOrWhiteSpace(builder.Configuration["CsvOutputFolder"]))
-{
-    builder.Services.AddSingleton&lt;CurlCommandSaver&gt;(provider =&gt;
-        new CurlCommandSaver(
-        provider.GetRequiredService&lt;ILogger&lt;CurlCommandSaver&gt;&gt;(),
-            builder.Configuration
- )
-    );
-}
+builder.Services.AddTransient&lt;MyApiKeyHandler&gt;();
+
+// === cURL command capture ===
+// On whenever CsvOutputFolder is set; configured with the CurlCommandSaver section.
 
 // === OpenTelemetry (optional) ===
 if (builder.Configuration.GetValue&lt;bool&gt;("OpenTelemetry:Enabled", false))
 {
     builder.Services.AddOpenTelemetry()
-        .WithTracing(tracerBuilder =&gt;
+        // The application names itself; the library never sets service.name
+        .ConfigureResource(resource =&gt; resource.AddService(
+            builder.Configuration["OpenTelemetry:ServiceName"] ?? "MyApp",
+            serviceVersion: builder.Configuration["OpenTelemetry:ServiceVersion"] ?? "1.0.0"));
+
+    // Adds the library's activity sources and HttpClient instrumentation
+    builder.Services.AddWebSparkOpenTelemetry(tracing =&gt;
+    {
+        tracing.AddAspNetCoreInstrumentation();
+
+        var otlpEndpoint = builder.Configuration["OpenTelemetry:OtlpEndpoint"];
+        if (!string.IsNullOrEmpty(otlpEndpoint))
         {
-    tracerBuilder
-  .SetResourceBuilder(ResourceBuilder.CreateDefault()
-        .AddService(
-         builder.Configuration["OpenTelemetry:ServiceName"] ?? "MyApp",
-     builder.Configuration["OpenTelemetry:ServiceVersion"] ?? "1.0.0"))
-     .AddSource("WebSpark.HttpClientUtility")
-  .AddHttpClientInstrumentation()
-     .AddAspNetCoreInstrumentation();
- 
-            if (builder.Configuration.GetValue&lt;bool&gt;("OpenTelemetry:ConsoleExporter", false))
-  {
-        tracerBuilder.AddConsoleExporter();
-  }
- 
-      if (builder.Configuration.GetValue&lt;bool&gt;("OpenTelemetry:JaegerExporter", false))
-  {
-         tracerBuilder.AddJaegerExporter(options =&gt;
-         {
-  options.AgentHost = builder.Configuration["OpenTelemetry:JaegerHost"] ?? "localhost";
-       options.AgentPort = builder.Configuration.GetValue&lt;int&gt;("OpenTelemetry:JaegerPort", 6831);
+            tracing.AddOtlpExporter(o =&gt; o.Endpoint = new Uri(otlpEndpoint));
+        }
     });
-            }
-  });
 }
 
-var app = builder.Build();
-
-// Configure middleware...
-app.UseHttpsRedirection();
-app.UseStaticFiles();
-app.UseRouting();
-app.UseAuthorization();
-app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
-
-app.Run();</code></pre>
+var app = builder.Build();</code></pre>
           </div>
       </div>
         </div>
@@ -510,114 +420,96 @@ http_requests.csv  &lt;- New file starts</code></pre>
        <pre class="code-block"><code>// Install required packages:
 // dotnet add package OpenTelemetry.Extensions.Hosting
 // dotnet add package OpenTelemetry.Instrumentation.AspNetCore
-// dotnet add package OpenTelemetry.Instrumentation.Http
-// dotnet add package OpenTelemetry.Exporter.Console     // For console output
-// dotnet add package OpenTelemetry.Exporter.Jaeger   // For Jaeger
-// dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol  // For OTLP
+// dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol  // OTLP: Jaeger, Grafana, Aspire and others
 
+// The resource (service.name) belongs to your application
 builder.Services.AddOpenTelemetry()
-  .WithTracing(tracerBuilder =&gt;
-  {
-        tracerBuilder
-// Set service information
-            .SetResourceBuilder(ResourceBuilder.CreateDefault()
-                .AddService("MyApplication", "1.0.0"))
-            
-            // Add instrumentation
-            .AddSource("WebSpark.HttpClientUtility")
-        .AddHttpClientInstrumentation(options =&gt;
-{
-            // Enrich with additional data
-           options.EnrichWithHttpRequestMessage = (activity, request) =&gt;
-    {
-        activity.SetTag("http.request.header.correlation_id", 
-         request.Headers.GetValues("X-Correlation-ID").FirstOrDefault());
-             };
-          options.EnrichWithHttpResponseMessage = (activity, response) =&gt;
-                {
-            activity.SetTag("http.response.status_code", (int)response.StatusCode);
-           };
-       })
- .AddAspNetCoreInstrumentation()
-            
-            // Choose exporters
-            .AddConsoleExporter()  // Development
-      .AddJaegerExporter(options =&gt;  // Production
-   {
-options.AgentHost = "localhost";
-     options.AgentPort = 6831;
-})
-            .AddOtlpExporter(options =&gt;  // OTLP-compatible backends (Grafana, etc.)
-            {
-                options.Endpoint = new Uri("http://localhost:4317");
-   });
-    });</code></pre>
+    .ConfigureResource(resource =&gt; resource.AddService("MyApplication", serviceVersion: "1.0.0"));
+
+// The library adds its own sources, HttpClient instrumentation and correlation-ID tags
+builder.Services.AddWebSparkOpenTelemetry(tracing =&gt; tracing
+    .AddAspNetCoreInstrumentation()
+    .AddOtlpExporter(options =&gt; options.Endpoint = new Uri("http://localhost:4317")));
+
+// On .NET 9 and later, HttpClient also emits its own activities and metrics
+// (System.Net.Http), which these exporters pick up as well.</code></pre>
 </div>
        </div>
         </div>
     </div>
 
-  <!-- Decorator Chain -->
+  <!-- Request Pipeline -->
     <div class="row mt-4" id="decorators">
         <div class="col-lg-12">
             <div class="card shadow-sm">
                 <div class="card-header">
-  <h2 class="h4 mb-0">The decorator chain</h2>
-       </div>
-     <div class="card-body">
-   <p>Each feature wraps the one inside it, so you add capability without touching the core service.</p>
-   <div class="mb-4">
-        <ol class="decorator-flow" aria-label="Decorator chain, innermost to outermost">
-            <li><span class="decorator-step">1</span>Base service</li>
-            <li><span class="decorator-step">2</span>Cache</li>
-            <li><span class="decorator-step">3</span>Polly</li>
-            <li><span class="decorator-step">4</span>Telemetry</li>
-        </ol>
-       </div>
+                    <h2 class="h4 mb-0">The request pipeline</h2>
+                </div>
+                <div class="card-body">
+                    <p>
+                        A request passes through two layers. <strong>Result-level</strong> concerns wrap
+                        <code>IHttpRequestResultService</code>; <strong>transport</strong> concerns are handlers inside the
+                        library's <code>HttpClient</code>, where they see every attempt and every real response.
+                    </p>
+                    <div class="mb-4">
+                        <ol class="decorator-flow" aria-label="Request pipeline, outermost to innermost">
+                            <li><span class="decorator-step">1</span>Telemetry</li>
+                            <li><span class="decorator-step">2</span>Cache</li>
+                            <li><span class="decorator-step">3</span>Base service</li>
+                            <li><span class="decorator-step">4</span>Resilience</li>
+                            <li><span class="decorator-step">5</span>Authentication</li>
+                            <li><span class="decorator-step">6</span>Your handlers</li>
+                        </ol>
+                    </div>
 
-               <h3 class="h5">Order matters</h3>
-    <p>The recommended order is: <strong>Base → Cache → Polly → Telemetry</strong></p>
-           <table class="table table-bordered">
-  <thead>
-             <tr>
-                 <th>Layer</th>
-   <th>Purpose</th>
-        <th>Position</th>
-        <th>Why this order</th>
-          </tr>
-      </thead>
-   <tbody>
-   <tr>
-       <td><strong>Base Service</strong></td>
-          <td>Core HTTP functionality</td>
-       <td>Innermost (1st)</td>
-         <td>The foundation that actually makes HTTP calls</td>
-             </tr>
-     <tr>
-  <td><strong>Cache</strong></td>
-          <td>Response caching</td>
-<td>2nd</td>
-             <td>Check cache before retrying or measuring</td>
-     </tr>
-      <tr>
-   <td><strong>Polly</strong></td>
-        <td>Retries and circuit breaker</td>
-       <td>3rd</td>
-        <td>Retry failed requests, but use cache if available</td>
-  </tr>
-              <tr>
-    <td><strong>Telemetry</strong></td>
-            <td>Monitoring and tracing</td>
-       <td>Outermost (4th)</td>
-       <td>Measure total time including retries and caching</td>
-    </tr>
-          </tbody>
-  </table>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Layer</th>
+                                <th>Kind</th>
+                                <th>Why it sits here</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Telemetry</strong></td>
+                                <td>Service decorator</td>
+                                <td>Outermost, so it measures cache hits, retries and failures alike</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Cache</strong></td>
+                                <td>Service decorator (HybridCache)</td>
+                                <td>Caches the typed result, so a hit skips the network and retries entirely</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Base service</strong></td>
+                                <td>Service</td>
+                                <td>Builds the request, sends it and turns the response into an <code>HttpRequestResult&lt;T&gt;</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Resilience</strong></td>
+                                <td>HttpClient handler</td>
+                                <td>Sees real status codes before they become values, so a 503 can be retried; shared per client</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Authentication</strong></td>
+                                <td>HttpClient handler</td>
+                                <td>Inside resilience, so every retry carries current credentials</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Your handlers</strong></td>
+                                <td>HttpClient handlers</td>
+                                <td>Added through the <code>configureClient</code> argument of <code>AddHttpClientUtility</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
 
- <div class="alert alert-warning">
-     <strong>Common mistake:</strong> placing telemetry inside the cache means cache hits are not measured correctly.
-      </div>
-</div>
+                    <div class="alert alert-warning">
+                        <strong>Why not a retry decorator?</strong> The base service turns failures into values instead of
+                        throwing, so a retry wrapped around it never sees anything to retry. That is why retries moved
+                        into the <code>HttpClient</code>.
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -652,8 +544,8 @@ appsettings.Production.json           &lt;- Production overrides</code></pre>
     "SanitizeSensitiveInfo": false            // Full data in development
   },
   "OpenTelemetry": {
-    "ConsoleExporter": true,      // Console output for easy viewing
-    "JaegerExporter": false
+    "Enabled": true,
+    "OtlpEndpoint": "http://localhost:4317"   // a local collector or the Aspire dashboard
   }
 }</code></pre>
 
@@ -672,9 +564,8 @@ appsettings.Production.json           &lt;- Production overrides</code></pre>
     "SanitizeSensitiveInfo": true        // Always sanitize in production!
   },
   "OpenTelemetry": {
-    "ConsoleExporter": false,
-    "JaegerExporter": true,  // Send to Jaeger/Grafana
-    "OtlpExporter": true
+    "Enabled": true,
+    "OtlpEndpoint": "https://otel-collector.internal:4317"   // your collector
   }
 }</code></pre>
          </div>

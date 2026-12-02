@@ -1,11 +1,13 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Runtime.CompilerServices;
-using System.Text;
+using System.Reflection;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using WebSpark.HttpClientUtility.Authentication;
 using WebSpark.HttpClientUtility.CurlService;
 using WebSpark.HttpClientUtility.Streaming;
 using WebSpark.HttpClientUtility.Utilities.Logging;
@@ -25,13 +27,38 @@ public class HttpRequestResultService(
     IConfiguration _configuration,
     HttpClient httpClient) : IHttpRequestResultService, IDisposable, IAsyncDisposable
 {
+    // One options instance for every response: System.Text.Json caches type metadata per instance.
+    private static readonly JsonSerializerOptions ResponseJsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString,
+        IgnoreReadOnlyFields = true,
+        AllowTrailingCommas = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        MaxDepth = 32,
+    };
+
+    // Identifies the library honestly, e.g. "WebSpark.HttpClientUtility/3.0.0".
+    private static readonly string DefaultUserAgent = BuildDefaultUserAgent();
+
     private bool _disposed;
     private readonly HttpClient _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
     private readonly ILogger<HttpRequestResultService> _logger = _logger ?? throw new ArgumentNullException(nameof(_logger));
     private readonly CurlCommandSaver _curlCommandSaver = new(_logger, _configuration);
-    // Streaming configuration - GetValue<T> for primitive types is trim-safe
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "GetValue<long> is safe for primitive types - no reflection needed")]
-    private readonly long _streamingThreshold = _configuration?.GetValue<long>("HttpClient:StreamingThreshold") ?? 10 * 1024 * 1024; // 10 MB default
+    // Responses with a Content-Length above this are deserialized from the network stream.
+    private readonly long _streamingThreshold = ReadStreamingThreshold(_configuration);
+
+    /// <summary>
+    /// Reads <c>HttpClient:StreamingThreshold</c> (bytes). A missing, invalid or negative value
+    /// means <see cref="StreamingHelper.DefaultStreamingThreshold"/>.
+    /// </summary>
+    private static long ReadStreamingThreshold(IConfiguration? configuration)
+    {
+        var configured = configuration?["HttpClient:StreamingThreshold"];
+        return long.TryParse(configured, NumberStyles.Integer, CultureInfo.InvariantCulture, out var threshold) && threshold >= 0
+            ? threshold
+            : StreamingHelper.DefaultStreamingThreshold;
+    }
 
     [RequiresUnreferencedCode("JSON serialization uses reflection. For AOT scenarios, use System.Text.Json source generators.")]
     [RequiresDynamicCode("JSON serialization may require runtime code generation. For AOT scenarios, use System.Text.Json source generators.")]
@@ -58,24 +85,22 @@ public class HttpRequestResultService(
             httpSendResults.CorrelationId);        // Use StreamingHelper for efficient processing of large responses
         try
         {
-            var jsonOptions = new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-                NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString,
-                IgnoreReadOnlyFields = true,
-                AllowTrailingCommas = true,
-                ReadCommentHandling = JsonCommentHandling.Skip,
-                MaxDepth = 32,
-            };
-
-            // Use StreamingHelper to process the response efficiently
-            httpSendResults.ResponseResults = await StreamingHelper.ProcessResponseAsync<T>(
-                response,
-                _streamingThreshold,
-                jsonOptions,
-                _logger,
-                httpSendResults.CorrelationId,
-                ct).ConfigureAwait(false);
+            // With caller-supplied metadata (the JsonTypeInfo overloads) no reflection is used.
+            httpSendResults.ResponseResults = httpSendResults.ResponseTypeInfo is { } typeInfo
+                ? await StreamingHelper.ProcessResponseAsync(
+                    response,
+                    _streamingThreshold,
+                    typeInfo,
+                    _logger,
+                    httpSendResults.CorrelationId,
+                    ct).ConfigureAwait(false)
+                : await StreamingHelper.ProcessResponseAsync<T>(
+                    response,
+                    _streamingThreshold,
+                    ResponseJsonOptions,
+                    _logger,
+                    httpSendResults.CorrelationId,
+                    ct).ConfigureAwait(false);
 
             if (httpSendResults.ResponseResults == null)
             {
@@ -105,6 +130,18 @@ public class HttpRequestResultService(
         }
 
         return httpSendResults;
+    }
+
+    private static string BuildDefaultUserAgent()
+    {
+        var assembly = typeof(HttpRequestResultService).Assembly;
+        var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+            ?? assembly.GetName().Version?.ToString()
+            ?? "0.0.0";
+
+        // Drop source-link build metadata ("3.0.0+abc123") from the advertised version.
+        var plus = version.IndexOf('+', StringComparison.Ordinal);
+        return $"WebSpark.HttpClientUtility/{(plus >= 0 ? version[..plus] : version)}";
     }
 
     private static void ValidateHttpSendResults(HttpRequestResultBase httpSendResults)
@@ -144,12 +181,13 @@ public class HttpRequestResultService(
 
         if (request.Headers.UserAgent.Count == 0)
         {
-            request.Headers.TryAddWithoutValidation("User-Agent",
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3");
+            request.Headers.TryAddWithoutValidation("User-Agent", DefaultUserAgent);
         }
 
-        request.Headers.Add("Accept", "application/json");
-        request.Headers.Add("Accept-Language", "en-US,en;q=0.9");
+        if (request.Headers.Accept.Count == 0)
+        {
+            request.Headers.Add("Accept", "application/json");
+        }
 
         if (httpSendResults.RequestBody != null)
         {
@@ -191,6 +229,9 @@ public class HttpRequestResultService(
         // Start timing the operation
         var stopwatch = Stopwatch.StartNew();
 
+        // Kept outside the try block so a failed request can still report its retries.
+        HttpRequestMessage? sentRequest = null;
+
         try
         {
             // Log the beginning of the request
@@ -210,6 +251,7 @@ public class HttpRequestResultService(
 
             // Step 2: Create the HTTP request with JSON content
             using var request = CreateHttpRequest(httpSendResults);
+            sentRequest = request;
 
             // Ensure JSON content type
             if (request.Content != null && request.Content.Headers.ContentType?.MediaType != "application/json")
@@ -217,54 +259,21 @@ public class HttpRequestResultService(
                 request.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
             }
 
-            // Step 3: Build the curl command for debugging
-            var curlCommand = new StringBuilder();
-            curlCommand.Append("curl -X ");
-            curlCommand.Append(request.Method.Method);
-            curlCommand.Append(" '").Append(request.RequestUri).Append("'");
-
-            // Add headers to the curl command
-            foreach (var header in request.Headers)
+            // The request body is StringContent, which is buffered and can be read again, so
+            // logging it does not consume what will be sent.
+            if (request.Content != null && httpSendResults.IsDebugEnabled)
             {
-                // Skip correlation ID in the curl command for brevity
-                if (header.Key.Equals("X-Correlation-ID", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                curlCommand.Append(" -H '").Append(header.Key).Append(": ").Append(string.Join(",", header.Value)).Append("'");
+                var contentString = await request.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+                _logger.LogDebug(
+                    "Request Content [CorrelationId: {CorrelationId}]: {Content}",
+                    httpSendResults.CorrelationId,
+                    contentString);
             }
 
-            // Add content type header for JSON in curl
-            curlCommand.Append(" -H 'Content-Type: application/json'");
-
-            // Add request body to the curl command if it's a POST, PUT, or PATCH request
-            if (request.Content != null)
+            // The authentication handler on the client applies this provider on every attempt.
+            if (httpSendResults.AuthenticationProvider is not null)
             {
-                // Read content string ONCE and preserve original for the actual request
-                var contentString = await request.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-
-                // Recreate the content so it can be sent with the actual HTTP request
-                // This prevents the "stream already consumed" issue
-                var originalContentType = request.Content.Headers.ContentType;
-                var encoding = originalContentType?.CharSet != null 
-                    ? Encoding.GetEncoding(originalContentType.CharSet) 
-                    : Encoding.UTF8;
-
-                request.Content = new StringContent(
-                    contentString,
-                    encoding,
-                    originalContentType?.MediaType ?? "application/json");
-
-                curlCommand.Append(" -d '").Append(contentString.Replace("'", "\\'")).Append("'");
-
-                if (httpSendResults.IsDebugEnabled)
-                {
-                    _logger.LogDebug(
-                        "Request Content [CorrelationId: {CorrelationId}]: {Content}",
-                        httpSendResults.CorrelationId,
-                        contentString);
-                }
+                request.Options.Set(AuthenticationHandler.ProviderOption, httpSendResults.AuthenticationProvider);
             }
 
             // Save the curl command for debugging
@@ -277,15 +286,19 @@ public class HttpRequestResultService(
                 LoggingUtility.SanitizeUrl(request.RequestUri?.ToString() ?? string.Empty),
                 httpSendResults.CorrelationId);
 
-            HttpResponseMessage? response = await _httpClient.SendAsync(request, ct).ConfigureAwait(false);
+            // ResponseHeadersRead returns as soon as headers arrive, so a large body can be
+            // deserialized from the network stream instead of being buffered in full first.
+            using HttpResponseMessage response = await _httpClient
+                .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct)
+                .ConfigureAwait(false);
 
             // Step 5: Handle response - HttpClient automatically follows redirects when AllowAutoRedirect=true
             // The final response after following redirects is what we receive here
             // If we still get a redirect status, log it for diagnostic purposes
-            if (response?.StatusCode == HttpStatusCode.MovedPermanently || 
-                response?.StatusCode == HttpStatusCode.Redirect ||
-                response?.StatusCode == HttpStatusCode.RedirectKeepVerb ||
-                response?.StatusCode == HttpStatusCode.RedirectMethod)
+            if (response.StatusCode == HttpStatusCode.MovedPermanently || 
+                response.StatusCode == HttpStatusCode.Redirect ||
+                response.StatusCode == HttpStatusCode.RedirectKeepVerb ||
+                response.StatusCode == HttpStatusCode.RedirectMethod)
             {
                 // This should rarely happen if AllowAutoRedirect is enabled
                 // Log as informational since HttpClient should have followed it
@@ -299,6 +312,8 @@ public class HttpRequestResultService(
                 // Don't treat as error - HttpClient handles redirects automatically
                 httpSendResults.StatusCode = response.StatusCode;
             }
+
+            RetryTracking.CopyTo(request, httpSendResults.RequestContext);
 
             // Step 6: Process the response
             var result = await ProcessHttpResponseAsync(response, httpSendResults, ct).ConfigureAwait(false);
@@ -316,6 +331,7 @@ public class HttpRequestResultService(
             stopwatch.Stop();
             httpSendResults.ElapsedMilliseconds = stopwatch.ElapsedMilliseconds;
             httpSendResults.CompletionDate = DateTime.UtcNow;
+            RetryTracking.CopyTo(sentRequest, httpSendResults.RequestContext);
 
             // Handle exception based on its type
             return await HandleExceptionAsync<T>(ex, httpSendResults, ct).ConfigureAwait(false);

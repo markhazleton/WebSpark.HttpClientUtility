@@ -1,6 +1,6 @@
 # WebSpark.HttpClientUtility
 
-**Drop-in HttpClient wrapper with Polly resilience, response caching, and OpenTelemetry for .NET 8-10 LTS APIs—configured in one line**
+**Drop-in HttpClient wrapper with built-in resilience, HybridCache response caching, and OpenTelemetry for .NET 8, 9 and 10—configured in one line**
 
 [![NuGet Version](https://img.shields.io/nuget/v/WebSpark.HttpClientUtility.svg)](https://www.nuget.org/packages/WebSpark.HttpClientUtility/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/WebSpark.HttpClientUtility.svg)](https://www.nuget.org/packages/WebSpark.HttpClientUtility/)
@@ -17,7 +17,7 @@
 
 ## About
 
-WebSpark.HttpClientUtility demonstrates enterprise-grade HTTP client patterns for .NET — resilience with Polly, intelligent response caching, structured logging with correlation IDs, and OpenTelemetry tracing, all configured in a single `AddHttpClientUtility()` call.
+WebSpark.HttpClientUtility demonstrates enterprise-grade HTTP client patterns for .NET — retries and circuit breaking inside `HttpClient` (Microsoft.Extensions.Http.Resilience), response caching with `HybridCache`, structured logging with correlation IDs, and OpenTelemetry tracing, all configured in a single `AddHttpClientUtility()` call.
 
 **This repository produces three primary deliverables:**
 
@@ -43,8 +43,8 @@ Stop writing 50+ lines of HttpClient setup. Get enterprise-grade resilience (ret
 | Feature | WebSpark.HttpClientUtility | Raw HttpClient | RestSharp | Refit |
 |---------|---------------------------|----------------|-----------|-------|
 | Setup Complexity | ⭐ One line | ⭐⭐⭐ 50+ lines manual | ⭐⭐ Low | ⭐⭐ Low |
-| Built-in Retry/Circuit Breaker | ✅ Polly integrated | ❌ Manual Polly setup | ❌ Manual | ❌ Manual |
-| Response Caching | ✅ Configurable, in-memory | ❌ Manual | ❌ Manual | ❌ Manual |
+| Built-in Retry/Circuit Breaker | ✅ Inside HttpClient (Microsoft.Extensions.Http.Resilience) | ❌ Manual handler setup | ❌ Manual | ❌ Manual |
+| Response Caching | ✅ HybridCache, optional distributed tier | ❌ Manual | ❌ Manual | ❌ Manual |
 | Correlation IDs | ✅ Automatic | ❌ Manual middleware | ❌ Manual | ❌ Manual |
 | OpenTelemetry | ✅ Built-in | ❌ Manual ActivitySource | ❌ Manual | ❌ Manual |
 | Structured Logging | ✅ Rich context | ❌ Manual ILogger | ⭐⭐ Basic | ⭐⭐ Basic |
@@ -54,7 +54,7 @@ Stop writing 50+ lines of HttpClient setup. Get enterprise-grade resilience (ret
 **When to use WebSpark:**
 
 - ✅ Building microservices with distributed tracing requirements
-- ✅ Need resilience patterns without writing Polly boilerplate
+- ✅ Need resilience patterns without wiring resilience pipelines by hand
 - ✅ Want intelligent caching for API rate-limit compliance
 - ✅ Building web scrapers or crawlers (with Crawler package)
 
@@ -72,13 +72,13 @@ Stop writing 50+ lines of HttpClient setup. Get enterprise-grade resilience (ret
 
 - ✅ **Comprehensive automated test coverage** across .NET 8, 9, and 10
 - ✅ **Source Link enabled** - step-through debugging with symbol packages (.snupkg)
-- ✅ **Trimming & AOT ready** - annotated for Native AOT and IL trimming compatibility
+- ✅ **Trimming & AOT ready** - annotated for IL trimming, with `JsonTypeInfo<T>` overloads that avoid reflection
 - ✅ **Package validation** - baseline validation ensures no breaking changes
-- ✅ **Zero-warning builds** - strict code quality (`TreatWarningsAsErrors=false`; warnings must be fixed before commit)
+- ✅ **Zero-warning builds** - `TreatWarningsAsErrors=true` across every project
 - ✅ **Continuous Integration** via GitHub Actions - every commit tested
 - ✅ **Semantic Versioning** - predictable, safe upgrades
 - ✅ **Zero breaking changes** within major versions - backward compatibility guaranteed
-- ✅ **Framework Support:** .NET 8 LTS (until Nov 2026), .NET 9, .NET 10 LTS (until May 2028) — library packages multi-target all three; demo app targets .NET 10 only
+- ✅ **Framework Support:** .NET 8 (Microsoft support ended Nov 2026; still targeted so consumers are not broken), .NET 9, .NET 10 LTS (until Nov 2028) — library packages multi-target all three; demo app targets .NET 10 only
 - ✅ **MIT Licensed** - free for commercial use
 
 **Support & Maintenance**
@@ -98,16 +98,34 @@ We follow semantic versioning strictly:
 
 ---
 
-## 📦 v2.5.0 - Two Focused Packages, Modern Feature Set
+## 📦 Packages
 
-The library is delivered as two focused packages:
+The library is delivered as focused packages:
 
 | Package | Purpose | Size | Use When |
 |---------|---------|------|----------|
 | **[WebSpark.HttpClientUtility](https://www.nuget.org/packages/WebSpark.HttpClientUtility/)** | Core HTTP features | 163 KB | You need HTTP client utilities (authentication, caching, resilience, telemetry) |
 | **[WebSpark.HttpClientUtility.Crawler](https://www.nuget.org/packages/WebSpark.HttpClientUtility.Crawler/)** | Web crawling extension | 75 KB | You need web crawling, robots.txt parsing, sitemap generation |
+| **[WebSpark.HttpClientUtility.Testing](https://www.nuget.org/packages/WebSpark.HttpClientUtility.Testing/)** | Test fakes | small | You want to test code that uses the library without the network |
 
-**Upgrading from v1.x?** Most users need no code changes! See [Migration Guide](#-upgrading-from-v1x).
+**Upgrading from v2.x?** Most code compiles unchanged; a few behaviors changed. See [Upgrading from v2.x to v3.0](#-upgrading-from-v2x-to-v30).
+
+## 🧭 How a Request Flows (v3)
+
+```text
+IHttpRequestResultService
+  Telemetry  ->  Cache (HybridCache)  ->  HttpRequestResultService
+                                              |
+                                              v  HttpClient "WebSparkHttpClient"
+                                   Resilience (retry + circuit breaker)
+                                     -> Authentication
+                                       -> your handlers
+                                         -> network
+```
+
+- **Result-level concerns** (telemetry, caching) wrap `IHttpRequestResultService`. A cache hit never touches the network.
+- **Transport concerns** (retries, circuit breaking, authentication) are `DelegatingHandler`s inside the library's named `HttpClient`, so they see every attempt and every real status code. The circuit breaker is shared by the whole app, not reset per web request.
+- **Registration is additive.** `AddHttpClientUtility(options, client => ...)` exposes the `IHttpClientBuilder`, so you can add your own handlers to the same client.
 
 ## 📚 Documentation
 
@@ -206,7 +224,7 @@ public class WeatherService
             _logger.LogError(
                 "Weather API failed: {StatusCode} - {Error}",
                 result.StatusCode,
-                result.ErrorDetails
+                string.Join("; ", result.ErrorList)
             );
             return null;
         }
@@ -223,14 +241,16 @@ public class WeatherService
 
 ```csharp
 // Program.cs - Advanced configuration
-builder.Services.AddHttpClientUtility(options =>
-{
-    options.EnableCaching = true;
-    options.EnableResilience = true;
-    options.ResilienceOptions.MaxRetryAttempts = 3;
-    options.ResilienceOptions.RetryDelay = TimeSpan.FromSeconds(2);
-    options.DefaultTimeout = TimeSpan.FromSeconds(30);
-});
+builder.Services.AddHttpClientUtility(
+    options =>
+    {
+        options.EnableCaching = true;
+        options.EnableResilience = true;
+        options.ResilienceOptions.MaxRetryAttempts = 3;
+        options.ResilienceOptions.RetryDelay = TimeSpan.FromSeconds(2);
+    },
+    // The library's HttpClient is yours to configure (default timeout: 100 seconds)
+    client => client.ConfigureHttpClient(c => c.Timeout = TimeSpan.FromSeconds(30)));
 
 // WeatherService.cs - Advanced usage
 public async Task<WeatherData?> GetWeatherWithAuthAsync(string city, string apiKey)
@@ -240,10 +260,9 @@ public async Task<WeatherData?> GetWeatherWithAuthAsync(string city, string apiK
         RequestPath = $"https://api.weather.com/forecast?city={city}",
         RequestMethod = HttpMethod.Get,
         CacheDurationMinutes = 10,
-        Headers = new Dictionary<string, string>
+        RequestHeaders = new Dictionary<string, string>
         {
-            ["X-API-Key"] = apiKey,
-            ["Accept"] = "application/json"
+            ["X-API-Key"] = apiKey
         }
     };
 
@@ -252,7 +271,7 @@ public async Task<WeatherData?> GetWeatherWithAuthAsync(string city, string apiK
     // Correlation ID is automatically logged and propagated
     _logger.LogInformation(
         "Weather request completed in {Duration}ms with correlation {CorrelationId}",
-        result.RequestDuration,
+        result.RequestDurationMilliseconds,
         result.CorrelationId
     );
 
@@ -290,7 +309,7 @@ public class SiteAnalyzer
     
     public SiteAnalyzer(ISiteCrawler crawler) => _crawler = crawler;
 
-    public async Task<CrawlResult> AnalyzeSiteAsync(string url)
+    public async Task<CrawlDomainViewModel> AnalyzeSiteAsync(string url)
     {
         var options = new CrawlerOptions
         {
@@ -315,8 +334,10 @@ public class SiteAnalyzer
 - **Telemetry** - Request timing and performance metrics
 - **Error Handling** - Standardized exception processing
 - **Type-Safe** - Strongly-typed request and response models
-- **Caching** - In-memory response caching (optional)
-- **Resilience** - Polly retry and circuit breaker policies (optional)
+- **Caching** - `HybridCache` response caching: only successful responses, one backend call for concurrent misses, a private copy per caller, optional distributed tier (optional)
+- **Resilience** - Retries with exponential backoff and jitter, plus a circuit breaker, inside `HttpClient` via Microsoft.Extensions.Http.Resilience (optional)
+- **Extensible Pipeline** - Add your own `DelegatingHandler`s to the library's `HttpClient`
+- **AOT-friendly JSON** - `JsonTypeInfo<T>` overloads read and cache responses without reflection
 - **Concurrent Requests** - Parallel request processing
 - **Fire-and-Forget** - Background request execution
 - **Streaming** - Efficient handling of large responses
@@ -324,7 +345,7 @@ public class SiteAnalyzer
 - **Batch Execution** - Environment x user x request orchestration with progress and statistics (optional)
 - **CURL Export** - Generate CURL commands for debugging
 - **Source Link** - Step-through debugging with symbol packages
-- **Trimming/AOT Ready** - Compatible with Native AOT and IL trimming
+- **Trimming/AOT Ready** - Trimming annotations throughout; use the `JsonTypeInfo<T>` overloads in trimmed apps
 - **Package Validation** - Baseline validation ensures stability
 
 ### Crawler Package Features
@@ -356,20 +377,26 @@ var request = new HttpRequestResult<Product>
 };
 ```
 
+Only successful (2xx) responses are cached. Each caller gets its own copy of the result, and concurrent requests for the same key share one call to the API. Register an `IDistributedCache` (for example Redis) and `HybridCache` uses it as a second tier automatically. `result.RequestContext["CacheHit"]` tells you where a response came from.
+
 ### Add Resilience (Retry + Circuit Breaker)
 
 ```csharp
 builder.Services.AddHttpClientUtility(options =>
 {
     options.EnableResilience = true;
-  options.ResilienceOptions.MaxRetryAttempts = 3;
-    options.ResilienceOptions.RetryDelay = TimeSpan.FromSeconds(2);
+    options.ResilienceOptions.MaxRetryAttempts = 3;                  // 0 disables retries
+    options.ResilienceOptions.RetryDelay = TimeSpan.FromSeconds(2);  // base delay, exponential with jitter
+    options.ResilienceOptions.CircuitBreakerThreshold = 5;           // failures in 30s that open the circuit (min 2)
+    options.ResilienceOptions.CircuitBreakerDuration = TimeSpan.FromSeconds(30); // min 0.5s
 });
 ```
 
+Transient failures (5xx, 408, 429 and network errors) are retried; other 4xx responses come straight back. When a request was retried, `result.RequestContext["RetryCount"]` holds the number of retries. Prefer a different strategy? Leave `EnableResilience` off and add your own, for example `client => client.AddStandardResilienceHandler()`.
+
 #### Configuration Binding (TimeSpan and Seconds Aliases)
 
-Both configuration styles are supported under `HttpRequestResultPollyOptions`:
+Both configuration styles are supported under `HttpRequestResultPollyOptions` (the section name is unchanged in v3). Values set in the `AddHttpClientUtility` callback win over configuration:
 
 ```json
 {
@@ -433,11 +460,61 @@ var batchService = serviceProvider.GetRequiredService<IBatchExecutionService>();
 var result = await batchService.ExecuteAsync(configuration);
 ```
 
+### Extend the HttpClient Pipeline
+
+```csharp
+builder.Services.AddTransient<ApiKeyHandler>();
+builder.Services.AddHttpClientUtility(
+    options => options.EnableResilience = true,
+    client => client.AddHttpMessageHandler<ApiKeyHandler>()); // runs inside resilience, on every attempt
+```
+
+### Trimmed and Native AOT Apps
+
+```csharp
+[JsonSerializable(typeof(Product))]
+internal partial class AppJsonContext : JsonSerializerContext;
+
+// Reads (and caches) the response with source-generated metadata instead of reflection
+var result = await http.HttpSendRequestResultAsync(request, AppJsonContext.Default.Product);
+```
+
+### Test Through the Real Pipeline
+
+```csharp
+// WebSpark.HttpClientUtility.Testing: only the network is fake; retries, auth and caching still run
+var fake = new FakeHttpResponseHandler();
+fake.ForRequest("/api/products")
+    .RespondWith(HttpStatusCode.ServiceUnavailable)
+    .ThenOnNextRequest()
+    .RespondWith(HttpStatusCode.OK, new Product("Widget"));
+
+services.AddHttpClientUtility(options => options.EnableResilience = true);
+services.UseFakeHttpResponseHandler(fake);
+```
+
 ### All Features Enabled
 
 ```csharp
 builder.Services.AddHttpClientUtilityWithAllFeatures();
 ```
+
+## 🔄 Upgrading from v2.x to v3.0
+
+Most code compiles unchanged: `HttpRequestResult<T>`, `IHttpRequestResultService` and `AddHttpClientUtility(...)` keep their shape. What changed, and why:
+
+| Change | What to do |
+|---|---|
+| `HttpRequestResultServicePolly` and the direct Polly dependency are removed. Resilience now runs inside `HttpClient`, where it sees real failures (the old decorator sat outside a layer that turns failures into values, so it never retried). | Use `EnableResilience = true`. If you composed decorators by hand, call `AddHttpClientUtility` instead. |
+| `HttpRequestResultServiceCache` takes `HybridCache` instead of `IMemoryCache`. | Use `EnableCaching = true`, or pass `HybridCache` (`services.AddHybridCache()`). |
+| Only successful (2xx) responses are cached; the cache key includes the response type. | Nothing, unless you relied on cached failures. |
+| `RequestContext` keys `MaxRetries`, `CircuitState` and `FinalCircuitState` are gone. `RetryCount` remains (present only when a retry happened). | Read circuit state from resilience telemetry instead. |
+| The circuit breaker is ratio-based: `CircuitBreakerThreshold` is the number of failures in a 30-second window (minimum 2); `CircuitBreakerDuration` minimum is 500 ms. | Check thresholds of 1 or very short durations. |
+| The default `User-Agent` is `WebSpark.HttpClientUtility/{version}` (was a 2017 Chrome string); `Accept-Language: en-US` is no longer sent. | Set either header in `RequestHeaders` if an API needs it. |
+| `AddWebSparkOpenTelemetry()` no longer sets `service.name`. | Name your service: `services.AddOpenTelemetry().ConfigureResource(r => r.AddService("my-app"))`. |
+| `HttpClient:StreamingThreshold` now defaults to 10 MB when not set (it was effectively 0). | Nothing; set the key to change it. |
+
+See [CHANGELOG.md](CHANGELOG.md) for the full list.
 
 ## 🔄 Upgrading from v1.x
 
@@ -496,7 +573,7 @@ Explore the live demo at [httpclientdecorator.makeboldspark.com](https://httpcli
 
 - Simple GET/POST requests with correlation ID tracking
 - Response caching with configurable duration
-- Retry and circuit breaker patterns with Polly
+- Retry and circuit breaker patterns inside HttpClient
 - Concurrent parallel request processing
 - Web crawler with robots.txt compliance
 - Batch execution with environment/user orchestration

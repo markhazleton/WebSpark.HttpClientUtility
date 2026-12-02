@@ -112,7 +112,7 @@
 <p>Copy-ready code for the jobs you are most likely to have.</p>
 <h2>More scenarios</h2>
 <ul>
-<li><a href="/examples/httpclient-decorator-pattern-scenarios/">HttpClient decorator pattern scenarios</a></li>
+<li><a href="/examples/httpclient-decorator-pattern-scenarios/">Resilience and concurrency scenarios</a></li>
 <li><a href="/examples/crawler-harvested-scenarios/">Crawler scenarios</a></li>
 </ul>
 <h2>Basic HTTP requests</h2>
@@ -185,7 +185,7 @@ if (result.IsSuccessStatusCode)
 {
     RequestPath = &quot;https://api.example.com/secure/data&quot;,
     RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = new BearerTokenAuthenticationProvider(&quot;eyJhbGciOiJIUzI1...&quot;)
+    AuthenticationProvider = new BearerTokenAuthenticationProvider(&quot;eyJhbGciOiJIUzI1...&quot;, loggerFactory.CreateLogger&lt;BearerTokenAuthenticationProvider&gt;())
 };
 
 var result = await _httpService.HttpSendRequestResultAsync(request);
@@ -195,7 +195,7 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
 {
     RequestPath = &quot;https://api.example.com/data&quot;,
     RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = new BasicAuthenticationProvider(&quot;username&quot;, &quot;password&quot;)
+    AuthenticationProvider = new BasicAuthenticationProvider(&quot;username&quot;, &quot;password&quot;, loggerFactory.CreateLogger&lt;BasicAuthenticationProvider&gt;())
 };
 </code></pre>
 <h3>API key authentication</h3>
@@ -203,7 +203,7 @@ var result = await _httpService.HttpSendRequestResultAsync(request);
 {
     RequestPath = &quot;https://api.example.com/data&quot;,
     RequestMethod = HttpMethod.Get,
-    AuthenticationProvider = new ApiKeyAuthenticationProvider(&quot;X-API-Key&quot;, &quot;your-api-key-here&quot;)
+    AuthenticationProvider = new ApiKeyAuthenticationProvider(&quot;your-api-key-here&quot;, &quot;X-API-Key&quot;, loggerFactory.CreateLogger&lt;ApiKeyAuthenticationProvider&gt;())
 };
 </code></pre>
 <h2>Caching examples</h2>
@@ -256,11 +256,11 @@ switch (result.StatusCode)
         break;
     
     case HttpStatusCode.BadRequest:
-        Console.WriteLine($&quot;Bad request: {result.ResponseContent}&quot;);
+        Console.WriteLine($&quot;Bad request: {string.Join(&quot;, &quot;, result.ErrorList)}&quot;);
         break;
     
     default:
-        Console.WriteLine($&quot;Error {result.StatusCode}: {result.ResponseContent}&quot;);
+        Console.WriteLine($&quot;Error {result.StatusCode}: {string.Join(&quot;, &quot;, result.ErrorList)}&quot;);
         break;
 }
 </code></pre>
@@ -520,7 +520,7 @@ public class WeatherController : ControllerBase
             return Ok(result.ResponseResults);
         }
 
-        return StatusCode((int)result.StatusCode, result.ResponseContent);
+        return StatusCode((int)result.StatusCode, string.Join(&quot;, &quot;, result.ErrorList));
     }
 }
 </code></pre>

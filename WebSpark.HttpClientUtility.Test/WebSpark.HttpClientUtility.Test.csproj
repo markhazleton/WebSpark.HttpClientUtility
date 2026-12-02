@@ -39,6 +39,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\WebSpark.HttpClientUtility\WebSpark.HttpClientUtility.csproj" />
+    <ProjectReference Include="..\WebSpark.HttpClientUtility.Testing\WebSpark.HttpClientUtility.Testing.csproj" />
     <ProjectReference
       Include="..\WebSpark.HttpClientUtility.Web\WebSpark.HttpClientUtility.Web.csproj"
       Condition="'$(TargetFramework)' == 'net10.0'" />

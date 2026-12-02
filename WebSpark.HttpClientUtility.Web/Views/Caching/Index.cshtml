@@ -6,8 +6,8 @@
     <p class="eyebrow">Reliability and speed</p>
     <h1>Response caching</h1>
     <p class="lead">
-        Cache HTTP responses in memory for as long as you choose. Repeat calls return in milliseconds and your
-        upstream API sees fewer requests.
+        Cache successful HTTP responses in <code>HybridCache</code> for as long as you choose. Repeat calls return
+        in milliseconds and your upstream API sees fewer requests.
     </p>
 </header>
 
@@ -43,13 +43,19 @@
 
 <section class="section-gap" aria-labelledby="how-title">
     <p class="eyebrow">How it works</p>
-    <h2 id="how-title" class="section-title">Five steps, handled for you</h2>
+    <h2 id="how-title" class="section-title">Six steps, handled for you</h2>
     <ol class="prose">
-        <li><strong>First request:</strong> the response is fetched from the API and stored in memory.</li>
-        <li><strong>Cache key:</strong> a unique key is built from the request URL and method.</li>
-        <li><strong>Repeat requests:</strong> calls with the same key return straight from the cache.</li>
+        <li><strong>Cache key:</strong> built from the method, URL, authentication provider, headers (never
+            <code>Authorization</code>) and the response type.</li>
+        <li><strong>First request:</strong> the response is fetched from the API. Only a successful (2xx) response
+            with a body is stored; failures are returned but never cached.</li>
+        <li><strong>One call for many callers:</strong> requests that miss the same key at the same time share one
+            call to the API.</li>
+        <li><strong>Repeat requests:</strong> every caller gets its own result object, with its own correlation ID,
+            so one caller's changes never reach another.</li>
         <li><strong>Expiry:</strong> after the duration you set, for example five minutes, the entry expires.</li>
-        <li><strong>Refresh:</strong> the next request after expiry fetches fresh data and caches it again.</li>
+        <li><strong>Second tier (optional):</strong> register an <code>IDistributedCache</code> such as Redis and
+            HybridCache uses it too, so instances share entries.</li>
     </ol>
 </section>
 
@@ -58,23 +64,11 @@
     <h2 id="code-title" class="section-title">Register the cache, then set a duration</h2>
 
     <h3 class="h6">Program.cs</h3>
-    <pre class="code-block"><code>// Add the memory cache
-builder.Services.AddMemoryCache();
+    <pre class="code-block"><code>// Registers HybridCache and the caching layer around IHttpRequestResultService
+builder.Services.AddHttpClientUtility(options =&gt; options.EnableCaching = true);
 
-// Add the caching decorator to the service chain
-builder.Services.AddScoped&lt;IHttpRequestResultService&gt;(provider =>
-{
-    IHttpRequestResultService service = provider.GetRequiredService&lt;HttpRequestResultService&gt;();
-
-    // Wrap with the caching decorator
-    service = new HttpRequestResultServiceCache(
-        provider.GetRequiredService&lt;ILogger&lt;HttpRequestResultServiceCache&gt;&gt;(),
-        service,
-        provider.GetRequiredService&lt;IMemoryCache&gt;()
-    );
-
-    return service;
-});</code></pre>
+// Optional: a distributed second tier shared by every instance
+// builder.Services.AddStackExchangeRedisCache(o =&gt; o.Configuration = "localhost:6379");</code></pre>
 
     <h3 class="h6 mt-4">Application code</h3>
     <pre class="code-block"><code>// Create a request with caching enabled
