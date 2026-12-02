@@ -77,7 +77,7 @@ namespace WebSpark.HttpClientUtility.Test.CurlService
      _mockLogger.Verify(x => x.Log(
      LogLevel.Warning,
                 It.IsAny<EventId>(),
-       It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("CsvOutputFolder is not configured")),
+       It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("CsvOutputFolder is not configured")),
  It.IsAny<Exception?>(),
                 It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
 
@@ -85,7 +85,7 @@ namespace WebSpark.HttpClientUtility.Test.CurlService
   _mockLogger.Verify(x => x.Log(
         LogLevel.Information,
      It.IsAny<EventId>(),
-            It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("CurlCommandSaver initialized")),
+            It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("CurlCommandSaver initialized")),
        It.IsAny<Exception?>(),
        It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
         }
@@ -109,7 +109,7 @@ namespace WebSpark.HttpClientUtility.Test.CurlService
             _mockLogger.Verify(x => x.Log(
        LogLevel.Information,
      It.IsAny<EventId>(),
-          It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("Created curl command")),
+          It.Is<It.IsAnyType>((v, t) => v!.ToString()!.Contains("Created curl command")),
      It.IsAny<Exception?>(),
    It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.AtLeastOnce);
         }

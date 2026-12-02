@@ -1,0 +1,50 @@
+<Project>
+  <!--
+    Central Package Management: every NuGet version for the solution lives here.
+    Projects reference packages without a Version attribute.
+
+    Version policy (stay on the .NET 10 line while multi-targeting net8.0/net9.0/net10.0):
+    - Microsoft.Extensions.* / ILLink: latest 10.0.x patch. 11.x belongs to the .NET 11 line.
+    - OpenTelemetry: hold at 1.20.x. 1.21.0 dropped net8.0/net9.0 assets, so those TFMs fall
+      back to netstandard2.0, which depends on Microsoft.Extensions.* 11.0.0.
+    - SourceLink: latest 10.0.x (11.x ships with the .NET 11 SDK).
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup Label="Microsoft.Extensions (.NET 10 line)">
+    <PackageVersion Include="Microsoft.Extensions.Caching.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup Label="SDK / build tooling">
+    <PackageVersion Include="Microsoft.NET.ILLink.Tasks" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.404" />
+  </ItemGroup>
+
+  <ItemGroup Label="OpenTelemetry (hold at 1.20.x for net8.0/net9.0 support)">
+    <PackageVersion Include="OpenTelemetry" Version="1.20.1" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
+    <PackageVersion Include="OpenTelemetry.Exporter.Console" Version="1.20.1" />
+    <PackageVersion Include="OpenTelemetry.Exporter.InMemory" Version="1.20.1" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.20.1" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.20.2" />
+  </ItemGroup>
+
+  <ItemGroup Label="Third-party runtime">
+    <PackageVersion Include="HtmlAgilityPack" Version="1.13.1" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="Polly" Version="8.9.1" />
+  </ItemGroup>
+
+  <ItemGroup Label="Testing">
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Moq" Version="4.21.0" />
+    <PackageVersion Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
+  </ItemGroup>
+</Project>
