@@ -30,8 +30,7 @@ WebSpark.HttpClientUtility.Web/
 ├── node_modules/          # NPM packages (Bootstrap, Vite, etc.) - NOT committed
 ├── wwwroot/
 │   └── dist/              # Vite build output - NOT committed
-│       ├── .vite/
-│       │   └── manifest.json  # Asset mapping
+│       ├── vite-manifest.json  # Asset mapping
 │       ├── css/
 │       │   └── site.[hash].css
 │       └── js/

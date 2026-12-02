@@ -122,7 +122,7 @@ The build output in `wwwroot/dist` is served by ASP.NET Core:
 - JavaScript: `wwwroot/dist/js/`
 - CSS: `wwwroot/dist/css/`
 - Assets: `wwwroot/dist/assets/`
-- Manifest: `wwwroot/dist/.vite/manifest.json`
+- Manifest: `wwwroot/dist/vite-manifest.json`
 
 ## Troubleshooting
 

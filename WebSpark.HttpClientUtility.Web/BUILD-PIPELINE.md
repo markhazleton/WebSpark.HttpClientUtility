@@ -22,8 +22,7 @@ WebSpark.HttpClientUtility.Web/
 │   └── public/                # Static assets to copy
 ├── wwwroot/
 │   └── dist/                  # Vite build output (served to browser)
-│       ├── .vite/
-│       │   └── manifest.json  # Asset mapping with hashes
+│       ├── vite-manifest.json  # Asset mapping with hashes
 │       ├── css/
 │       │   └── site.[hash].css
 │       └── js/
@@ -183,7 +182,7 @@ The application uses a custom `ViteAssetTagHelper` to load assets:
 ```
 
 This:
-1. Reads `wwwroot/dist/.vite/manifest.json`
+1. Reads `wwwroot/dist/vite-manifest.json`
 2. Resolves `site.css` → `css/site.[hash].css`
 3. Generates proper `<link>` or `<script>` tags
 
@@ -260,7 +259,7 @@ Compared to LibMan approach:
 
 3. Check manifest file exists:
    ```powershell
-   cat wwwroot/dist/.vite/manifest.json
+   cat wwwroot/dist/vite-manifest.json
    ```
 
 ### Old Bootstrap/jQuery Still Loading
@@ -332,7 +331,7 @@ To verify migration:
 npm run build
 
 # Check manifest exists
-ls wwwroot/dist/.vite/manifest.json
+ls wwwroot/dist/vite-manifest.json
 
 # Test the app
 dotnet run

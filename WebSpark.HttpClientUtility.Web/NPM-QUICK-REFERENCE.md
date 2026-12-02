@@ -30,8 +30,7 @@ npm install
 
 ```
 wwwroot/dist/
-├── .vite/
-│   └── manifest.json       # Asset manifest
+├── vite-manifest.json      # Asset manifest
 ├── js/
 │   ├── main.[hash].js      # Application bundle
 │   └── vendor.[hash].js    # Third-party libraries
