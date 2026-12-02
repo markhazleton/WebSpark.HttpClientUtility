@@ -161,6 +161,13 @@ Network
 <li><strong>Testing</strong>: MSTest with Moq for mocking</li>
 </ul>
 <h2>Version history</h2>
+<h3>v3.0.0</h3>
+<ul>
+<li>The HTTP pipeline is rebuilt on <code>IHttpClientFactory</code> handlers: retries and the circuit breaker run inside <code>HttpClient</code>, and authentication providers apply on every attempt</li>
+<li>Caching uses <code>HybridCache</code>: only successful GET and HEAD responses, a copy per caller, and caching is opt-in per request</li>
+<li>Responses stream above the configured threshold; source-generated JSON support for trimmed and Native AOT apps</li>
+<li>Breaking changes: see <a href="/whats-new/">What's new in v3</a></li>
+</ul>
 <h3>v2.5.1</h3>
 <ul>
 <li>Dependency maintenance: bumped Microsoft.Extensions.* and ILLink.Tasks to 10.0.8, SourceLink to 10.0.300</li>
@@ -284,7 +291,7 @@ copies or substantial portions of the Software.
 </ul>
 <h2>Statistics</h2>
 <ul>
-<li><strong>Version</strong>: 2.5.1</li>
+<li><strong>Version</strong>: 3.0.0</li>
 <li><strong>Total downloads</strong>: 6.9K</li>
 <li><strong>Target frameworks</strong>: .NET 8, .NET 9, .NET 10</li>
 <li><strong>Tests</strong>: automated suite on .NET 8, .NET 9 and .NET 10</li>
@@ -306,7 +313,7 @@ copies or substantial portions of the Software.
     <div class="footer-content">
       <div class="footer-section footer-brand">
         <img src="../assets/images/makebold-mark.svg" alt="" width="44" height="22">
-        <p>WebSpark.HttpClientUtility is a .NET library for HTTP calls with resilience, caching and telemetry built in. Version 2.5.1.</p>
+        <p>WebSpark.HttpClientUtility is a .NET library for HTTP calls with resilience, caching and telemetry built in. Version 3.0.0.</p>
         
       </div>
 

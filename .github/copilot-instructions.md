@@ -247,6 +247,7 @@ Reflection-based JSON paths carry `[RequiresUnreferencedCode]`/`[RequiresDynamic
 
 ## Version History Context
 
+- **v3.0.0**: HTTP pipeline rebuilt on IHttpClientFactory handlers (resilience, authentication), HybridCache, streaming; Polly decorator removed
 - **v2.5.1**: Dependency updates
 - **v2.5.0**: Lockstep version bump; demo app pinned to net10.0 only; Vite manifest moved out of hidden dir
 - **v2.0.0**: Package split — base package + Crawler extension package; atomic CI/CD publishing

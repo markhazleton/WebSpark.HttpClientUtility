@@ -30,6 +30,16 @@
 			support trimmed and Native AOT apps. Supports .NET 8, .NET 9, and .NET 10. For web crawling features,
 			see WebSpark.HttpClientUtility.Crawler package.</Description>
 		<PackageReleaseNotes>
+			3.0.0 - MAJOR: the HTTP pipeline is rebuilt on IHttpClientFactory handlers. Retries and the
+			circuit breaker now run inside HttpClient (Microsoft.Extensions.Http.Resilience), so they see
+			real failures; in 2.x they never retried and the breaker reset per request. Authentication
+			providers are applied on every attempt. Caching uses HybridCache: only successful GET/HEAD
+			responses, a private copy per caller, one backend call for concurrent misses, and
+			CacheDurationMinutes now defaults to 0 (opt in per request). Responses stream above
+			HttpClient:StreamingThreshold and are disposed. New JsonTypeInfo overload for trimmed and
+			Native AOT apps. Honest User-Agent; the host owns OpenTelemetry service.name. Breaking:
+			HttpRequestResultServicePolly and the Polly dependency are removed; the cache takes HybridCache.
+			See "Upgrading from v2.x to v3.0" in the README.
 			2.5.1 - Dependency maintenance: bumped Microsoft.Extensions.* and ILLink.Tasks to 10.0.8,
 			Microsoft.SourceLink.GitHub to 10.0.300. Removed unused CsvHelper and Markdig packages from
 			Crawler project. Removed unused xunit.abstractions from Testing project. No API changes.
@@ -80,7 +90,7 @@
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<!-- Package Validation (Re-enabled for v2.2+ after intentional v2.0.0 breaking changes) -->
 		<EnablePackageValidation>true</EnablePackageValidation>
-		<PackageValidationBaselineVersion>2.5.0</PackageValidationBaselineVersion>
+		<PackageValidationBaselineVersion>2.5.1</PackageValidationBaselineVersion>
 		<!-- Source Link: Enables debugging the source through the NuGet Package -->
 		<ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
 		<SignAssembly>true</SignAssembly>

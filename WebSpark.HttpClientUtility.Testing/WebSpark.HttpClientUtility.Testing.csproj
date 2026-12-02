@@ -17,9 +17,12 @@
 		<Authors>Mark Hazleton</Authors>
 		<Company>WebSpark</Company>
 		<Summary>Test helpers for WebSpark.HttpClientUtility: a fake HTTP handler with a fluent response builder, request verification, and a one-line way to run the library's real pipeline against it.</Summary>
-		<Description>Test helpers for WebSpark.HttpClientUtility. FakeHttpResponseHandler answers requests from a fluent configuration (sequential responses, delays, headers) and verifies what was sent. UseFakeHttpResponseHandler swaps only the network handler of the library's HttpClient, so tests exercise the real retries, authentication and caching. Works with any test framework. Supports .NET 8, .NET 9, and .NET 10. Requires WebSpark.HttpClientUtility base package [2.5.0].</Description>
+		<Description>Test helpers for WebSpark.HttpClientUtility. FakeHttpResponseHandler answers requests from a fluent configuration (sequential responses, delays, headers) and verifies what was sent. UseFakeHttpResponseHandler swaps only the network handler of the library's HttpClient, so tests exercise the real retries, authentication and caching. Works with any test framework. Supports .NET 8, .NET 9, and .NET 10. Requires WebSpark.HttpClientUtility base package [3.0.0].</Description>
 		<PackageTags>httpclient;testing;mocking;fake;unit-testing;test-helpers;test-doubles;http-testing;integration-testing;dotnet;aspnetcore;net8;net9;net10</PackageTags>
 		<PackageReleaseNotes>
+			3.0.0 - FakeHttpResponseHandler is thread-safe and gives each response its own content.
+			New UseFakeHttpResponseHandler swaps only the primary handler of the library's HttpClient, so
+			tests run the real retries, authentication and caching. Requires base package [3.0.0].
 			2.5.1 - Removed unused xunit.abstractions dependency. Bumped Microsoft.Extensions.*
 			and ILLink.Tasks to 10.0.8. Requires base package [2.5.1]. No API changes.
 			2.5.0 - Lockstep version bump with base package. Requires base package [2.5.0].

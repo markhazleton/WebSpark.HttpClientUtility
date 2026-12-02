@@ -1,0 +1,208 @@
+{
+  "archive_root": ".archive/2026-12-02",
+  "items": [
+    {
+      "archived": ".archive/2026-12-02/audit/2026-11-30_results.md",
+      "files": [
+        {
+          "path": "2026-11-30_results.md",
+          "sha256": "4050caf81fc58829fa6abf9e66dd3b7107703cd0f883c5727b69986f7372637f"
+        }
+      ],
+      "in_release_window": true,
+      "is_file": true,
+      "kind": "work-product",
+      "last_commit": "b8b19d3475ac7d307be28eaaaf3003979d247eb2",
+      "original": ".devspark.work/audit/2026-11-30_results.md"
+    },
+    {
+      "archived": ".archive/2026-12-02/audit/2026-12-01_results.md",
+      "files": [
+        {
+          "path": "2026-12-01_results.md",
+          "sha256": "c76bd226d8a353c7a012df6fa2ea946096b0018fc334c45c34a24d9d1fd9dd57"
+        }
+      ],
+      "in_release_window": true,
+      "is_file": true,
+      "kind": "work-product",
+      "last_commit": "a8f259afe8f87b425fcc11bc2b0d6251dc151787",
+      "original": ".devspark.work/audit/2026-12-01_results.md"
+    },
+    {
+      "archived": ".archive/2026-12-02/audit/2026-12-02_results.md",
+      "files": [
+        {
+          "path": "2026-12-02_results.md",
+          "sha256": "3b5cb649df290abd4ce35bb7dd025d4db1cf43bada11a6c9b8107c3870b8d73e"
+        }
+      ],
+      "in_release_window": true,
+      "is_file": true,
+      "kind": "work-product",
+      "last_commit": "c3c8a9401caa4bfcc0a4b780b420ff3c79822384",
+      "original": ".devspark.work/audit/2026-12-02_results.md"
+    },
+    {
+      "archived": ".archive/2026-12-02/copilot/session-2026-12-02/v3-modernization-article-notes.md",
+      "files": [
+        {
+          "path": "v3-modernization-article-notes.md",
+          "sha256": "6a940008d29459fc2245cdc38b6ccf70d95c633f28eade5856d5aeecdc3d97aa"
+        }
+      ],
+      "in_release_window": true,
+      "is_file": true,
+      "kind": "work-product",
+      "last_commit": "9eda9fbfa1ef07deb754e03d99aae7392fdfb792",
+      "original": ".devspark.work/copilot/session-2026-12-02/v3-modernization-article-notes.md"
+    },
+    {
+      "archived": ".archive/2026-12-02/pr-review/pr-21.md",
+      "files": [
+        {
+          "path": "pr-21.md",
+          "sha256": "ced00a36be06c9ad52b74afbac041022227f08c65a4f9a0a7b909b1b5da99c41"
+        }
+      ],
+      "in_release_window": true,
+      "is_file": true,
+      "kind": "work-product",
+      "last_commit": "72f724a447ef8ce0d63fe42c3fe0102bdf26f861",
+      "original": ".devspark.work/pr-review/pr-21.md"
+    },
+    {
+      "archived": ".archive/2026-12-02/quickfixes/004-fix-crawler-di-decorator-chain.md",
+      "files": [
+        {
+          "path": "004-fix-crawler-di-decorator-chain.md",
+          "sha256": "49ecc84dcee1279a928caa7f044446920be4bb347044e56952f2c3f4b722688f"
+        }
+      ],
+      "in_release_window": true,
+      "is_file": true,
+      "kind": "quickfix",
+      "last_commit": "a3896d386674fc486f105589b4f3894575597f1b",
+      "original": ".devspark.work/quickfixes/004-fix-crawler-di-decorator-chain.md"
+    },
+    {
+      "archived": ".archive/2026-12-02/specs/001-static-docs-site",
+      "files": [
+        {
+          "path": "checklists/requirements.md",
+          "sha256": "d1eb0fff5bd59ee61bea30cd5394a4a9e73ca993eab42a83bf646324d23f2960"
+        },
+        {
+          "path": "contracts/eleventy-config.md",
+          "sha256": "6bd5ca615149b1326c309b28db7857edbfeb3d52abab34b54a3c5a23f76a38a4"
+        },
+        {
+          "path": "contracts/nuget-api-schema.md",
+          "sha256": "ffed25e54cc3f0e55dfd1318353e49d98194d75d57c96e3e9cc941fda73e6983"
+        },
+        {
+          "path": "contracts/package-json.md",
+          "sha256": "a37bd8e1028b898ea9114828c491c24c0dad1b788efa67ab512d39d7cc3c9d47"
+        },
+        {
+          "path": "data-model.md",
+          "sha256": "04ab3e7553b9d4459ab4f445d1b4ccc3c02dec25a37770b44446cb5dbaa73ea0"
+        },
+        {
+          "path": "plan.md",
+          "sha256": "b94e221dc1fc992cc99606ac2df33994bfe787d208b512d9022744ea53259d6b"
+        },
+        {
+          "path": "quickstart.md",
+          "sha256": "484f26f3d1e89b27fa4815e349b5f9d01852fdd5ce2ec11c52c7218a14d21b95"
+        },
+        {
+          "path": "research.md",
+          "sha256": "5109fd3e38dab3a13d3a60583c07d9283da76d4fdffdcd0ce8f9bd2c1856de6c"
+        },
+        {
+          "path": "spec.md",
+          "sha256": "450642b7c89f6394b50e11c7b3d1f80ef728036123f249ca9d3c62b8deb6b383"
+        },
+        {
+          "path": "tasks.md",
+          "sha256": "dd29a9030d91da86afc15fbb1b610f5b240aabbba3e2db2a8b79682dcd006282"
+        }
+      ],
+      "in_release_window": true,
+      "is_file": false,
+      "kind": "spec",
+      "last_commit": "832538474269ac323dc559e4a5cea62f12166d3b",
+      "original": ".devspark.work/specs/001-static-docs-site"
+    },
+    {
+      "archived": ".archive/2026-12-02/specs/002-clean-compiler-warnings",
+      "files": [
+        {
+          "path": "checklists/requirements.md",
+          "sha256": "89f72ea0500fcea4e297f3ff1cc2df637ec41c85d1ed5328bbdee51496060cc1"
+        },
+        {
+          "path": "data-model.md",
+          "sha256": "c629a554f7f541eb13889a86e2caea7f13a1f8fb5239ae646af1783b34feb1e4"
+        },
+        {
+          "path": "plan.md",
+          "sha256": "f795488af00c54e5517d3aa4b039411b3de682528c362cc29ac49be32cb200b3"
+        },
+        {
+          "path": "quickstart.md",
+          "sha256": "705d07f722ae66c00cdd93f096427faccda2b11e34466f288e6683a28c7d4576"
+        },
+        {
+          "path": "research.md",
+          "sha256": "ddc3661c13a137d3877177826b27fb1a251c691fac949c9eebdc1a5c7e542bc0"
+        },
+        {
+          "path": "spec.md",
+          "sha256": "2417553d493a12e4b1b142c4e723272d1736e3adf5a6cef330b44b0b3257ac93"
+        },
+        {
+          "path": "tasks.md",
+          "sha256": "4137ad57bd32e15d750e2f8b5dbbf3052fc6eb7175accd829e8a6ec0eb291834"
+        }
+      ],
+      "in_release_window": true,
+      "is_file": false,
+      "kind": "spec",
+      "last_commit": "832538474269ac323dc559e4a5cea62f12166d3b",
+      "original": ".devspark.work/specs/002-clean-compiler-warnings"
+    },
+    {
+      "archived": ".archive/2026-12-02/specs/003-work-apply-make-bold-branding",
+      "files": [
+        {
+          "path": "work.md",
+          "sha256": "ad4302ceb7fe5f18227245f273daa93c55a20c4efb99231df7495be4cfb7c24f"
+        }
+      ],
+      "in_release_window": true,
+      "is_file": false,
+      "kind": "spec",
+      "last_commit": "c185a0bb70b50f15c13bbe39d8865729616b03f6",
+      "original": ".devspark.work/specs/003-work-apply-make-bold-branding"
+    },
+    {
+      "archived": ".archive/2026-12-02/specs/005-work-modernize-for-net10",
+      "files": [
+        {
+          "path": "work.md",
+          "sha256": "13ecb51610c4ea186b7a3dc21aacd0f8d5a1bfe479b29e979078df15ec6d72b2"
+        }
+      ],
+      "in_release_window": true,
+      "is_file": false,
+      "kind": "spec",
+      "last_commit": "9eda9fbfa1ef07deb754e03d99aae7392fdfb792",
+      "original": ".devspark.work/specs/005-work-modernize-for-net10"
+    }
+  ],
+  "release": "3.0.0",
+  "release_from": "v2.5.1",
+  "schema": 1
+}
