@@ -30,6 +30,8 @@ permalink: /
 
 <div class="container home-content">
 
+> **New in v3:** retries and authentication now run inside `HttpClient`, caching uses `HybridCache`, and responses stream. [What changed and why →]({{ '/whats-new/' | url }})
+
 ## Why use it
 
 - **One line to set up.** Call `AddHttpClientUtility()` and inject `IHttpRequestResultService`.

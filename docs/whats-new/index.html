@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What&#39;s new in v3 | WebSpark.HttpClientUtility by Make Bold Spark</title>
+  <meta name="description" content="What changed in WebSpark.HttpClientUtility v3, why it changed, and the .NET 10 HttpClient practices the library now follows.">
+  <meta name="theme-color" content="#982407">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="What&#39;s new in v3">
+  <meta property="og:description" content="What changed in WebSpark.HttpClientUtility v3, why it changed, and the .NET 10 HttpClient practices the library now follows.">
+  <meta property="og:url" content="https://httpclientutility.makeboldspark.com/whats-new/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WebSpark.HttpClientUtility by Make Bold Spark">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="What&#39;s new in v3">
+  <meta name="twitter:description" content="What changed in WebSpark.HttpClientUtility v3, why it changed, and the .NET 10 HttpClient practices the library now follows.">
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://httpclientutility.makeboldspark.com/whats-new/">
+
+  <!-- Fonts: preload the two faces every page uses first -->
+  <link rel="preload" href="../assets/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/BeVietnamPro-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../assets/css/prism-tomorrow.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/makebold-mark.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="../icon.png">
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RY77Z11S9E"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-RY77Z11S9E');
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+  <div class="container">
+    <div class="header-content">
+      <a class="brand-lockup" href="../" aria-label="WebSpark.HttpClientUtility documentation home">
+        <img src="../assets/images/makebold-mark.svg" alt="" width="40" height="20">
+        <span class="brand-lockup-text">
+          <span class="brand-lockup-name">HttpClientUtility</span>
+          <span class="brand-lockup-sub">Make Bold Spark</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
+        <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+        <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </label>
+
+        <ul class="nav-menu">
+          
+          <li class="nav-item">
+            <a href="../">Home</a>
+          </li>
+          
+          <li class="nav-item active">
+            <a href="../whats-new/" aria-current="page">What&#39;s new</a>
+          </li>
+          
+          <li class="nav-item">
+            <a href="../features/">Features</a>
+          </li>
+          
+          <li class="nav-item">
+            <a href="../getting-started/">Getting started</a>
+          </li>
+          
+          <li class="nav-item">
+            <a href="../api-reference/">API reference</a>
+          </li>
+          
+          <li class="nav-item">
+            <a href="../examples/">Examples</a>
+          </li>
+          
+          <li class="nav-item">
+            <a href="../about/">About</a>
+          </li>
+          
+          <li class="nav-item nav-cta">
+            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live demo</a>
+          </li>
+          
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+
+  
+  <main id="main" class="main-content">
+    <div class="container">
+      <article class="page">
+        <h1>What's new in v3</h1>
+<p>Version 3 rebuilds the library's HTTP pipeline on current .NET 10 guidance for <code>HttpClient</code>. Most code compiles unchanged: <code>HttpRequestResult&lt;T&gt;</code>, <code>IHttpRequestResultService</code> and the one-line <code>AddHttpClientUtility(...)</code> registration keep their shape. What changed is <em>where</em> each feature runs, and that change fixes five problems in 2.x.</p>
+<h2>Why it changed</h2>
+<p>We tested 2.x the way a consumer uses it: register the library, send real requests through a real <code>HttpClient</code>, and fake only the network. Five tests failed, each for a reason that the existing unit tests had hidden by mocking the inner service.</p>
+<table>
+<thead>
+<tr>
+<th>2.x problem</th>
+<th>What actually happened</th>
+<th>v3 fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Retries never ran</td>
+<td>The Polly decorator wrapped a service that turns failures into values instead of throwing. With resilience &quot;enabled&quot;, a 503 came straight back.</td>
+<td>Retries run inside <code>HttpClient</code>, where the real status code is visible.</td>
+</tr>
+<tr>
+<td>The circuit breaker never opened</td>
+<td>The decorator chain was built per DI scope, so every web request got a new breaker.</td>
+<td>One resilience pipeline per named client, shared by the whole app.</td>
+</tr>
+<tr>
+<td>&quot;Streaming&quot; buffered everything</td>
+<td><code>SendAsync</code> read the whole body into memory before the streaming path ran, and responses were never disposed.</td>
+<td><code>HttpCompletionOption.ResponseHeadersRead</code>, stream deserialization, responses disposed.</td>
+</tr>
+<tr>
+<td>Authentication providers were ignored</td>
+<td><code>AuthenticationProvider</code> was documented but never called; requests went out without credentials.</td>
+<td>An authentication handler applies the provider on every attempt.</td>
+</tr>
+<tr>
+<td>The cache shared one object across callers</td>
+<td>Every cache hit returned the same mutable result, carrying the first caller's correlation ID; concurrent misses all hit the backend.</td>
+<td><code>HybridCache</code>: a private copy per caller and one backend call for concurrent misses.</td>
+</tr>
+</tbody>
+</table>
+<h2>How a request flows now</h2>
+<pre><code class="language-text">IHttpRequestResultService
+  Telemetry          result level, outermost: measures cache hits and retries too
+  Cache              result level, HybridCache: a hit never touches the network
+  Base service       builds the request, sends it, deserializes the response
+    HttpClient &quot;WebSparkHttpClient&quot; (IHttpClientFactory)
+      Resilience          retry + circuit breaker, sees every attempt
+      Authentication      applied on every attempt, so a retry uses a refreshed token
+      Your handlers       added through AddHttpClientUtility(options, client =&gt; ...)
+      Network
+</code></pre>
+<p>The rule behind it: <strong>result-level concerns wrap the service; transport concerns are handlers inside <code>HttpClient</code>.</strong> A retry has to see real responses, so it belongs in the handler pipeline, not around a service that has already turned a failure into a value.</p>
+<h2>.NET 10 practices the library now follows</h2>
+<table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>What v3 does</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compose with <code>IHttpClientFactory</code> handlers</td>
+<td>One named client with <code>DelegatingHandler</code>s; registration is additive and idempotent, and <code>AddHttpClientUtility(options, configureClient)</code> exposes the <code>IHttpClientBuilder</code>.</td>
+<td>Handlers see every attempt and compose with yours. Replacing a registration silently drops someone else's features. (<a href="https://learn.microsoft.com/dotnet/core/extensions/httpclient-factory">IHttpClientFactory</a>)</td>
+</tr>
+<tr>
+<td>Use <code>Microsoft.Extensions.Http.Resilience</code></td>
+<td>Retry (exponential backoff with jitter; 5xx, 408, 429 and network errors) and a ratio-based circuit breaker. <code>RequestContext[&quot;RetryCount&quot;]</code> reports retries.</td>
+<td>The supported way to add Polly v8 strategies to <code>HttpClient</code>; pipelines are shared per client. (<a href="https://learn.microsoft.com/dotnet/core/resilience/http-resilience">HTTP resilience</a>)</td>
+</tr>
+<tr>
+<td>Cache with <code>HybridCache</code></td>
+<td>Only 2xx results are cached, each caller gets a copy, concurrent misses share one call, and an <code>IDistributedCache</code> becomes a second tier.</td>
+<td>Stampede protection and a distributed tier without custom code. (<a href="https://learn.microsoft.com/aspnet/core/performance/caching/hybrid">HybridCache</a>)</td>
+</tr>
+<tr>
+<td>Read responses as streams</td>
+<td><code>ResponseHeadersRead</code>, deserialize from the stream above <code>HttpClient:StreamingThreshold</code> (default 10 MB, now actually applied), dispose every response.</td>
+<td>Large bodies are not held in memory; connections return to the pool.</td>
+</tr>
+<tr>
+<td>Reuse <code>JsonSerializerOptions</code></td>
+<td>One static options instance for responses.</td>
+<td>System.Text.Json caches metadata per options instance (analyzer CA1869).</td>
+</tr>
+<tr>
+<td>Source-generated JSON for trimming and AOT</td>
+<td><code>HttpSendRequestResultAsync(request, AppJsonContext.Default.MyType)</code> reads <em>and caches</em> without reflection; curl capture uses a source-generated context.</td>
+<td>Reflection-based serialization fails in trimmed apps. We removed a suppression that claimed otherwise.</td>
+</tr>
+<tr>
+<td>Let the host own telemetry configuration</td>
+<td><code>AddWebSparkOpenTelemetry()</code> adds the library's sources and HttpClient instrumentation but no longer sets <code>service.name</code>. Activity sources are static.</td>
+<td>The resource describes the application, not a library. .NET 8+ also emits <code>System.Net.Http</code> metrics, and .NET 9+ emits HTTP activities, which your exporters pick up. (<a href="https://learn.microsoft.com/dotnet/fundamentals/networking/telemetry/tracing">Networking telemetry</a>)</td>
+</tr>
+<tr>
+<td>Send honest headers</td>
+<td>User-Agent <code>WebSpark.HttpClientUtility/{version}</code> instead of a 2017 Chrome string; no forced <code>Accept-Language</code>.</td>
+<td>Servers block spoofed agents; content negotiation is the caller's choice.</td>
+</tr>
+<tr>
+<td>Test through a real <code>HttpClient</code></td>
+<td>Behavior tests replace only the primary handler. The Testing package gives you the same with <code>services.UseFakeHttpResponseHandler(fake)</code>.</td>
+<td>A test that mocks the behavior it claims to check is not evidence; that is how the 2.x retry bug shipped.</td>
+</tr>
+<tr>
+<td>Keep the build honest</td>
+<td>Central package management on the .NET 10 line, warnings as errors, package validation against the last release.</td>
+<td>Every intended break is recorded; anything else fails the build.</td>
+</tr>
+</tbody>
+</table>
+<h2>Upgrading from 2.x</h2>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HttpRequestResultServicePolly</code> and the Polly dependency are removed.</td>
+<td>Use <code>options.EnableResilience = true</code>. If you composed decorators by hand, call <code>AddHttpClientUtility</code> instead.</td>
+</tr>
+<tr>
+<td><code>HttpRequestResultServiceCache</code> takes <code>HybridCache</code> instead of <code>IMemoryCache</code>.</td>
+<td>Use <code>options.EnableCaching = true</code>, or register <code>services.AddHybridCache()</code>.</td>
+</tr>
+<tr>
+<td>Only successful responses are cached; the key includes the response type.</td>
+<td>Nothing, unless you relied on cached failures.</td>
+</tr>
+<tr>
+<td><code>RequestContext</code> no longer has <code>MaxRetries</code>, <code>CircuitState</code>, <code>FinalCircuitState</code>.</td>
+<td><code>RetryCount</code> remains; read circuit state from resilience telemetry.</td>
+</tr>
+<tr>
+<td><code>CircuitBreakerThreshold</code> is failures in a 30-second window (minimum 2); <code>CircuitBreakerDuration</code> minimum is 500 ms.</td>
+<td>Check very low thresholds or durations.</td>
+</tr>
+<tr>
+<td>New default User-Agent; no <code>Accept-Language</code>.</td>
+<td>Set them in <code>RequestHeaders</code> if an API needs them.</td>
+</tr>
+<tr>
+<td><code>AddWebSparkOpenTelemetry()</code> no longer sets <code>service.name</code>.</td>
+<td><code>services.AddOpenTelemetry().ConfigureResource(r =&gt; r.AddService(&quot;my-app&quot;))</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The full list is in the <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/blob/main/CHANGELOG.md">CHANGELOG</a>.</p>
+<h2>What did not change</h2>
+<ul>
+<li><strong>Failures as values.</strong> <code>HttpRequestResult&lt;T&gt;</code> still reports failures through <code>StatusCode</code> and <code>ErrorList</code> instead of throwing.</li>
+<li><strong>One-line setup.</strong> <code>AddHttpClientUtility()</code> and the presets still work; the client builder is now available as well.</li>
+<li><strong>.NET 8 support.</strong> Microsoft support for .NET 8 ended in November 2026, but dropping a target framework breaks consumers, and the new dependencies still support it. The packages target .NET 8, 9 and 10.</li>
+<li><strong>Newtonsoft.Json</strong> remains available through <code>UseNewtonsoftJson</code>.</li>
+</ul>
+<div class="cta-buttons">
+  <a href="/getting-started/" class="button primary">Get started</a>
+  <a href="https://httpclientdecorator.makeboldspark.com/WhatsNew" class="button secondary">See it in the live demo</a>
+</div>
+
+      </article>
+    </div>
+  </main>
+  
+
+  <footer class="site-footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-section footer-brand">
+        <img src="../assets/images/makebold-mark.svg" alt="" width="44" height="22">
+        <p>WebSpark.HttpClientUtility is a .NET library for HTTP calls with resilience, caching and telemetry built in. Version 2.5.1.</p>
+        
+      </div>
+
+      <div class="footer-section">
+        <h3>Docs</h3>
+        <ul class="footer-links">
+          
+          <li><a href="../">Home</a></li>
+          
+          <li><a href="../whats-new/">What&#39;s new</a></li>
+          
+          <li><a href="../features/">Features</a></li>
+          
+          <li><a href="../getting-started/">Getting started</a></li>
+          
+          <li><a href="../api-reference/">API reference</a></li>
+          
+          <li><a href="../examples/">Examples</a></li>
+          
+          <li><a href="../about/">About</a></li>
+          
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Project</h3>
+        <ul class="footer-links">
+          
+          <li>
+            <a href="https://httpclientdecorator.makeboldspark.com/" target="_blank" rel="noopener noreferrer">Live demo</a>
+          </li>
+          
+          <li>
+            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </li>
+          
+          <li>
+            <a href="https://www.nuget.org/packages/WebSpark.HttpClientUtility" target="_blank" rel="noopener noreferrer">NuGet</a>
+          </li>
+          
+          <li>
+            <a href="https://github.com/markhazleton/WebSpark.HttpClientUtility/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+          </li>
+          
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Make Bold</h3>
+        <ul class="footer-links">
+          <li><a href="https://makeboldspark.com" target="_blank" rel="noopener noreferrer">Make Bold Spark</a></li>
+          <li><a href="https://makeboldsolutions.com" target="_blank" rel="noopener noreferrer">Make Bold Solutions</a></li>
+          <li><a href="https://markhazleton.com" target="_blank" rel="noopener noreferrer">Mark Hazleton</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-base">
+      <span>&copy; 2026 Make Bold Spark. Released under the MIT license.</span>
+      <span>Built and maintained by Mark Hazleton.</span>
+    </div>
+  </div>
+</footer>
+
+
+  <!-- Scripts -->
+  <script src="../assets/js/prism.min.js" defer></script>
+</body>
+</html>
