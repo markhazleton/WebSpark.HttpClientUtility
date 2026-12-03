@@ -286,8 +286,8 @@ See `CHANGELOG.md` for full history.
 
 ### Key Decisions
 
-- **Lockstep Versioning**: Both packages always have identical version numbers
-- **Atomic Releases**: Single CI/CD workflow builds, tests, and publishes both packages atomically
+- **Lockstep Versioning**: All three packages (base, Crawler, Testing) always have identical version numbers
+- **Atomic Releases**: Single CI/CD workflow builds, tests, and publishes all three packages, using NuGet trusted publishing (no stored API key)
 - **Shared Signing Key**: Both packages signed with `HttpClientUtility.snk` for assembly compatibility
 - **Test Split**: Base and crawler tests live in separate MSTest projects (`WebSpark.HttpClientUtility.Test`, `WebSpark.HttpClientUtility.Crawler.Test`)
 - **Migration Path**: "Upgrading from v1.x" section of `README.md` (non-crawler users need no code changes)
@@ -297,9 +297,9 @@ See `CHANGELOG.md` for full history.
 When working in the split architecture:
 
 1. Follow constitution Principle VII (pipeline composition) as described in `.knowledge/architecture/http-pipeline.md`.
-2. Maintain lockstep versioning across base and crawler packages.
+2. Maintain lockstep versioning across the base, Crawler and Testing packages.
 3. Keep exact-version dependency from crawler package to base package.
-4. Keep CI/CD workflow atomic for build, test, pack, and publish of both packages.
+4. Keep CI/CD workflow atomic for build, test, pack, and publish of all three packages.
 5. Ensure changelog messaging distinguishes between core-only consumers and crawler consumers when changes differ.
 
 **Reference Documents**:
