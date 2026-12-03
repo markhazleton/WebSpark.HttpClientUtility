@@ -1,37 +1,23 @@
 <!--
 Sync Impact Report:
-Version: 1.2.0 → 2.0.0 (MAJOR: Principle VII's mandated decorator chain is redefined)
-Applied Amendments:
-  - CAP-2026-001 → Principle VII "Decorator Pattern Architecture" renamed and redefined as
-    "Pipeline Composition Architecture" (transport concerns as IHttpClientBuilder handlers,
-    result-level concerns around IHttpRequestResultService, Microsoft.Extensions.Http.Resilience,
-    additive registration, real-pipeline tests, transition clause for the 2.x line);
-    Principle I "Decorator-composable" → "Pipeline-composable"; Principle IV adds "Open pipeline";
-    Principle V adds "Host-owned telemetry configuration"; Compliance Review item replaced
-Modified Principles:
-  - I. Library-First Design: decorator bullet → pipeline-composable bullet
-  - IV. One-Line Developer Experience: added "Open pipeline" (IHttpClientBuilder access)
-  - V. Observability and Diagnostics: added "Host-owned telemetry configuration"
-  - VII. Decorator Pattern Architecture → VII. Pipeline Composition Architecture
-Added Sections:
-  - VIII. Genuine Fixes (Intent over Metrics) — developer-accepted suggested principle
+Version: 2.0.0 → 2.0.1 (PATCH: wording only; no principle or rule changes)
 Modified Sections:
-  - Pull Request Requirements / Constitution Check: decorator → pipeline composition
-  - Complexity Justification: example updated to pipeline composition
-  - Compliance Review: pipeline item replaces decorator item; genuine-fix item added
-  - Runtime Development Guidance: copilot-instructions described as pipeline specifics
+  - VII. Pipeline Composition Architecture: removed the 2.x transition clause. The 3.0 change
+    that implements the principle shipped in 3.0.0, so the exemption it granted no longer applies
+  - Output 3 (demo site) purpose: "decorator pattern" → "request pipeline"
+  - Runtime Development Guidance: integration points now name Microsoft.Extensions.Http.Resilience
+    and HybridCache instead of Polly and Memory Cache
+Added Sections: None
 Removed Sections: None
 Templates Status:
-  ✅ .devspark/templates/plan-template.md - no decorator/principle-VII references; aligned
-  ✅ .devspark/templates/spec-template.md - no decorator/principle-VII references; aligned
-  ✅ .devspark/templates/tasks-template.md - no decorator/principle-VII references; aligned
-  ✅ .github/copilot-instructions.md - constitutional-requirement wording updated to 2.0.0 with the
-     transition clause; its description of the current 2.x decorator code stays until the v3 change
-  ⚠ README.md, /src docs site, demo Resilience page - describe the shipped 2.x behavior; update in
-     the v3 change that implements Principle VII
-  ✅ .knowledge/governance/decisions/ - does not exist; nothing to correct
+  ✅ .devspark/templates/plan-template.md - no affected wording
+  ✅ .devspark/templates/spec-template.md - no affected wording
+  ✅ .devspark/templates/tasks-template.md - no affected wording
+  ✅ .github/copilot-instructions.md - already describes the 3.0 pipeline
 Follow-up TODOs:
-  - Decide the release that drops net8.0 (requires a MAJOR version, e.g. 3.0.0)
+  - Decide the MAJOR release that drops net8.0 (3.0.0 kept it)
+  - Principle III names net10.0 as the latest stable .NET; .NET 11 is released. Decide between
+    moving the demo to net11.0 and amending the rule to "latest LTS"
 -->
 
 
@@ -133,8 +119,6 @@ Feature composition MUST follow two layers:
 
 - Result caching SHOULD use `HybridCache` (stampede protection, optional distributed tier)
 - Response handling SHOULD use `HttpCompletionOption.ResponseHeadersRead` when streaming large payloads
-
-**Transition**: This principle applies to the 3.0 line. Until the change that implements it merges, the existing 2.x decorator chain (base → cache → Polly → telemetry) is acceptable as-is, but it MUST NOT be extended with new decorators for transport concerns.
 
 **Rationale**: The handler pipeline is where retries see real responses and where behavior composes additively; the 2.x position of the resilience decorator, outside a service that converts every failure into a result, meant it could never retry. Result-level concerns such as caching deserialized results still belong around the result service. Order still matters for correctness; it is expressed as the inside/outside-resilience placement rule.
 
@@ -296,7 +280,7 @@ This repository produces three primary, independently maintained deliverables. E
 
 - **URL**: <https://httpclientdecorator.makeboldspark.com/>
 - **Source**: `WebSpark.HttpClientUtility.Web/` (ASP.NET Core MVC)
-- **Purpose**: Live interactive demonstration of the decorator pattern, caching, resilience, crawling, batch execution
+- **Purpose**: Live interactive demonstration of the request pipeline, caching, resilience, crawling, batch execution
 - **Technology**: ASP.NET Core MVC + Vite (front-end assets)
 - **Target Framework**: `net10.0` only (single TFM — not multi-targeted; always the latest stable .NET)
 - **Cross-link**: MUST include a visible link to the GitHub Pages info site
@@ -355,9 +339,9 @@ For detailed development guidance during implementation, refer to `.github/copil
 
 - Architecture patterns (pipeline composition specifics)
 - Common pitfalls to avoid
-- Integration point details (Polly, SignalR, OpenTelemetry, Memory Cache)
+- Integration point details (Microsoft.Extensions.Http.Resilience, HybridCache, SignalR, OpenTelemetry)
 - File structure and key files for changes
 - Testing patterns and standards
 - Questions to ask before implementing
 
-**Version**: 2.0.0 | **Ratified**: 2025-11-02 | **Last Amended**: 2026-12-02
+**Version**: 2.0.1 | **Ratified**: 2025-11-02 | **Last Amended**: 2026-12-02
