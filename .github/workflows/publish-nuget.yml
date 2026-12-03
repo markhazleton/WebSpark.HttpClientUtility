@@ -124,6 +124,9 @@ jobs:
       - name: Pack crawler package
         run: dotnet pack WebSpark.HttpClientUtility.Crawler/WebSpark.HttpClientUtility.Crawler.csproj --configuration Release --no-build --output ./nupkg
 
+      - name: Pack testing package
+        run: dotnet pack WebSpark.HttpClientUtility.Testing/WebSpark.HttpClientUtility.Testing.csproj --configuration Release --no-build --output ./nupkg
+
       - name: Verify package contents
         run: |
           echo "Listing all packages in ./nupkg:"
@@ -134,6 +137,9 @@ jobs:
           echo ""
           echo "Crawler package contents:"
           unzip -l ./nupkg/WebSpark.HttpClientUtility.Crawler.[0-9]*.nupkg | grep "lib/" || echo "No lib/ entries found"
+          echo ""
+          echo "Testing package contents:"
+          unzip -l ./nupkg/WebSpark.HttpClientUtility.Testing.[0-9]*.nupkg | grep "lib/" || echo "No lib/ entries found"
 
       - name: Upload NuGet packages artifact
         uses: actions/upload-artifact@v4
@@ -154,14 +160,15 @@ jobs:
           user: markhazleton # nuget.org profile name of the package owner
 
       # Only publish on pushes to version tags, not PRs or branch pushes
-      # Both packages are published atomically in the same step
+      # All three packages are published in the same step, base first
       - name: Publish NuGet packages
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
-          dotnet nuget push ./nupkg/WebSpark.HttpClientUtility.*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
-          dotnet nuget push ./nupkg/WebSpark.HttpClientUtility.Crawler.*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push ./nupkg/WebSpark.HttpClientUtility.[0-9]*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push ./nupkg/WebSpark.HttpClientUtility.Crawler.[0-9]*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push ./nupkg/WebSpark.HttpClientUtility.Testing.[0-9]*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       # Create GitHub Release with CHANGELOG information
       - name: Create GitHub Release
